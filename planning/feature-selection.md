@@ -10,21 +10,21 @@ We select **16 points**, double the minimum. A feature only counts when all its 
 
 | Domain | Features | Points |
 |---|---|---|
-| Systems | SYS-OBS 3, SYS-HEALTH 1, SYS-BACKUP 2, SYS-SECRETS 1 | 7 |
-| Security | SEC-CRYPTO 2, SEC-DEPS 1, SEC-GDPR 2 | 5 |
-| Software engineering | ENG-RETRY 2, ENG-EXT 2 | 4 |
+| Software engineering | ENG-ADMIN 2, ENG-RETRY 2, ENG-EXT 2 | 6 |
+| Systems | SYS-OBS 3, SYS-HEALTH 1, SYS-SECRETS 1 | 5 |
+| Security | SEC-GDPR 2, SEC-CRYPTO 2, SEC-DEPS 1 | 5 |
 | **Total** | 9 features, 3 domains | **16** |
 
 ## Ownership
 
-4 points per person, so the effort is spread fairly. The subject asks us to choose against our weaknesses, so each owner writes what they are weak at and what the feature will teach them.
+4 points per person, so the effort is spread fairly. Every member works on both the clients and the server, so each bundle has a frontend part and a backend part. The subject asks us to choose against our weaknesses, so each owner writes what they are weak at and what the bundle will teach them.
 
-| Bundle | Features | Points | Owner | Weakness and what I will learn |
-|---|---|---|---|---|
-| 1. Watching the product | SYS-OBS, SYS-HEALTH | 4 | _to confirm_ | _owner writes_ |
-| 2. Never losing work | ENG-RETRY, SYS-BACKUP | 4 | _to confirm_ | _owner writes_ |
-| 3. Protecting secrets | SEC-CRYPTO, SYS-SECRETS, SEC-DEPS | 4 | _to confirm_ | _owner writes_ |
-| 4. Growing the product | ENG-EXT, SEC-GDPR | 4 | _to confirm_ | _owner writes_ |
+| Bundle | Features | Points | Frontend part | Backend part | Owner | Weakness and what I will learn |
+|---|---|---|---|---|---|---|
+| 1. Watching the product | SYS-OBS, SYS-HEALTH | 4 | web views of runs, failure rate, most failing AREA | run records, metrics, `/health` | _to confirm_ | _owner writes_ |
+| 2. Users' data | SEC-GDPR, SEC-CRYPTO | 4 | "export my data" and "delete my account" in the web client | token encryption, full deletion, token revocation | _to confirm_ | _owner writes_ |
+| 3. Running the product | ENG-ADMIN, ENG-RETRY | 4 | web administration area, failed runs with a replay action | roles, audit, retries, dead letter store | _to confirm_ | _owner writes_ |
+| 4. Growing the product | ENG-EXT, SYS-SECRETS, SEC-DEPS | 4 | web and mobile show the server catalogue, nothing hard-coded | common node interface, secrets, dependency scanning | _to confirm_ | _owner writes_ |
 
 ## Each feature: the real need and why we take it
 
@@ -44,19 +44,12 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Why for us:** the product runs as several containers with Docker Compose, so a failure can come from many places. The answer must stay under one second even when a part is unreachable.
 - **Depends on:** Docker Compose, the database, the hooks.
 
-### ENG-RETRY — Retries and idempotency (2)
+### SEC-GDPR — Personal data compliance (2)
 
-- **Customer:** "Transient errors should recover without performing the same side effect four times."
-- **Real need:** a short failure of a third-party service must neither lose a reaction nor make it happen twice (two emails, two messages).
-- **Why for us:** every REAction calls a third-party API, and hooks run with nobody watching, so nobody retries by hand. Failed work goes to a dead letter store where it can be inspected and replayed.
-- **Depends on:** the workflow engine, the database.
-
-### SYS-BACKUP — Backup and restore (2)
-
-- **Customer:** "Do not tell me you have backups; restore one."
-- **Real need:** lost data can be brought back with one command, and we know the worst-case loss in advance.
-- **Why for us:** users' workflows and service subscriptions exist only in our database.
-- **Depends on:** the database choice (ADR 0003), Docker Compose. Tokens inside backups must stay protected, which links it to SEC-CRYPTO.
+- **Customer:** "A user must be able to know what personal data we hold, export it and have it deleted without a developer."
+- **Real need:** users control their own data alone: see it, download it, delete it.
+- **Why for us:** we hold emails, passwords, third-party tokens, and run records that can copy content such as mail subjects.
+- **Depends on:** authentication, SEC-CRYPTO (deleting an account revokes its tokens), SYS-OBS (retention of run records). We also have to document what deletion means for database backups.
 
 ### SEC-CRYPTO — Encryption at rest (2)
 
@@ -64,6 +57,27 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Real need:** a stolen database must not give access to users' accounts on other services.
 - **Why for us:** the common base makes us store delegated OAuth2 credentials so hooks can run unattended. They are the most sensitive data we hold.
 - **Depends on:** OAuth2 subscription to services, the database. The key itself is handled by SYS-SECRETS.
+
+### ENG-ADMIN — Administration area (2)
+
+- **Customer:** "Support must administer the product without opening the database or stealing user credentials."
+- **Real need:** support can stop a problem (disable a user, disable a broken service) and look at a user's AREA from the product itself, without database access and without seeing third-party tokens.
+- **Why for us:** hooks run unattended for every user, so one broken service or abusive account affects everyone. Without an administration area, our only tool would be the database.
+- **Depends on:** authentication with roles, SEC-CRYPTO (tokens stay hidden), SYS-OBS (the area links to run records instead of copying them), ENG-RETRY (failed runs to replay).
+
+### ENG-RETRY — Retries and idempotency (2)
+
+- **Customer:** "Transient errors should recover without performing the same side effect four times."
+- **Real need:** a short failure of a third-party service must neither lose a reaction nor make it happen twice (two emails, two messages).
+- **Why for us:** every REAction calls a third-party API, and hooks run with nobody watching, so nobody retries by hand. Failed work goes to a dead letter store where it can be inspected and replayed.
+- **Depends on:** the workflow engine, the database.
+
+### ENG-EXT — Extensible connectors (2)
+
+- **Customer:** "A new integration should not require rewriting the engine."
+- **Real need:** adding a Service, Action or REAction touches only the new code and its registration.
+- **Why for us:** 5 services and 10 Actions + REActions will be written by 4 people in parallel. A common interface keeps them from all editing the engine, and the service discovery endpoint the common base requires can be built from the same registry, so both clients show new nodes without a code change.
+- **Depends on:** the workflow engine design, the service discovery endpoint.
 
 ### SYS-SECRETS — Secrets management (1)
 
@@ -79,28 +93,15 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Why for us:** we have three codebases (server, web, mobile), each with its own dependencies, and the common base already requires CI on every contribution.
 - **Depends on:** CI.
 
-### ENG-EXT — Extensible connectors (2)
-
-- **Customer:** "A new integration should not require rewriting the engine."
-- **Real need:** adding a Service, Action or REAction touches only the new code and its registration.
-- **Why for us:** 5 services and 10 Actions + REActions will be written by 4 people in parallel. A common interface keeps them from all editing the engine, and the service discovery endpoint the common base requires can be built from the same registry.
-- **Depends on:** the workflow engine design, the service discovery endpoint.
-
-### SEC-GDPR — Personal data compliance (2)
-
-- **Customer:** "A user must be able to know what personal data we hold, export it and have it deleted without a developer."
-- **Real need:** users control their own data alone: see it, download it, delete it.
-- **Why for us:** we hold emails, passwords, third-party tokens, and run records that can copy content such as mail subjects.
-- **Depends on:** authentication, SEC-CRYPTO (deleting an account revokes its tokens), SYS-OBS (retention of run records), SYS-BACKUP (what deletion means for backups).
-
 ## How the features support each other
 
 - SYS-SECRETS keeps the encryption key used by SEC-CRYPTO.
-- SEC-CRYPTO protects the tokens that SYS-BACKUP copies.
+- SEC-CRYPTO keeps tokens hidden from administrators in ENG-ADMIN.
+- ENG-ADMIN links to SYS-OBS run records and replays ENG-RETRY failed runs, without duplicating either.
 - SYS-OBS run records are the data SEC-GDPR must export and expire.
 - ENG-EXT's registry feeds the service discovery endpoint of the common base.
 
-SEC-CRYPTO, SEC-DEPS and SEC-GDPR each also need a security evidence note, following the provided template.
+SEC-GDPR, SEC-CRYPTO and SEC-DEPS each also need a security evidence note, following the provided template.
 
 ## Planned for the MVP (proposal)
 
@@ -117,6 +118,7 @@ The MVP asks for observable progress on at least a third of our points: 16 / 3, 
 
 ## Not selected
 
+- **SYS-BACKUP:** considered, then replaced by ENG-ADMIN so that every bundle has both frontend and backend work. First candidate if we add a feature at the MVP.
 - **AI features:** AI-EVAL requires AI-NODE (5 points on one topic), and a real model adds a cost we cannot bound yet.
 - **ENG-ASYNC, ENG-TEMPLATES, SYS-K8S, SEC-THREAT (3 each):** each adds a large new area on top of SYS-OBS. We keep one large feature for this selection and can revise at the MVP.
-- **SEC-AUTH, SEC-SSRF, ENG-ADMIN, SYS-RELEASE:** kept as candidates if we add a feature at the MVP.
+- **SEC-AUTH, SEC-SSRF, SYS-RELEASE:** kept as candidates if we add a feature at the MVP.
