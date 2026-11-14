@@ -23,7 +23,7 @@ We select **16 points**, double the minimum. A feature only counts when all its 
 |---|---|---|---|---|---|---|
 | 1. Watching the product | SYS-OBS, SYS-HEALTH | 4 | web views of runs, failure rate, most failing AREA | run records, metrics, `/health` | _to confirm_ | _owner writes_ |
 | 2. Users' data | SEC-GDPR, SEC-CRYPTO | 4 | "export my data" and "delete my account" in the web client | token encryption, full deletion, token revocation | _to confirm_ | _owner writes_ |
-| 3. Running the product | ENG-ADMIN, ENG-RETRY | 4 | web administration area, failed runs with a replay action | roles, audit, retries, dead letter store | _to confirm_ | _owner writes_ |
+| 3. Running the product | ENG-ADMIN, ENG-RETRY | 4 | web administration area, failed runs with a replay action | roles, audit, retries, dead letter store | kamal999A | I am a frontend developer and have never built server-side reliability. In my Go spike, saving 1000 AREAs at the same time without a lock kept only 762 to 978. I want to learn how a server retries failed work without losing it or doing it twice. The administration area keeps me on the web side I know, but on top of a server part I have never built: roles, audit and replaying failed runs. |
 | 4. Growing the product | ENG-EXT, SYS-SECRETS, SEC-DEPS | 4 | web and mobile show the server catalogue, nothing hard-coded | common node interface, secrets, dependency scanning | _to confirm_ | _owner writes_ |
 
 ## Each feature: the real need and why we take it
