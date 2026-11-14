@@ -19,12 +19,14 @@ We select **16 points**, double the minimum. A feature only counts when all its 
 
 4 points per person, so the effort is spread fairly. Every member works on both the clients and the server, so each bundle has a frontend part and a backend part. The subject asks us to choose against our weaknesses, so each owner writes what they are weak at and what the bundle will teach them.
 
+The owners of bundles 1, 2 and 4 are proposed by kamal999A, matching the issues each member already owns: the boards (#18 to #20) for vickyg-cmd, the database ADR (#23) for FranciscooGarciaa, the framework ADR (#22) for AlecBeausoleil. Each of them confirms or swaps.
+
 | Bundle | Features | Points | Frontend part | Backend part | Owner | Weakness and what I will learn |
 |---|---|---|---|---|---|---|
-| 1. Watching the product | SYS-OBS, SYS-HEALTH | 4 | web views of runs, failure rate, most failing AREA | run records, metrics, `/health` | _to confirm_ | _owner writes_ |
-| 2. Users' data | SEC-GDPR, SEC-CRYPTO | 4 | "export my data" and "delete my account" in the web client | token encryption, full deletion, token revocation | _to confirm_ | _owner writes_ |
+| 1. Watching the product | SYS-OBS, SYS-HEALTH | 4 | web views of runs, failure rate, most failing AREA | run records, metrics, `/health` | vickyg-cmd _(to confirm)_ | _owner writes_ |
+| 2. Users' data | SEC-GDPR, SEC-CRYPTO | 4 | "export my data" and "delete my account" in the web client | token encryption, full deletion, token revocation | FranciscooGarciaa _(to confirm)_ | _owner writes_ |
 | 3. Running the product | ENG-ADMIN, ENG-RETRY | 4 | web administration area, failed runs with a replay action | roles, audit, retries, dead letter store | kamal999A | I am a frontend developer and have never built server-side reliability. In my Go spike, saving 1000 AREAs at the same time without a lock kept only 762 to 978. I want to learn how a server retries failed work without losing it or doing it twice. The administration area keeps me on the web side I know, but on top of a server part I have never built: roles, audit and replaying failed runs. |
-| 4. Growing the product | ENG-EXT, SYS-SECRETS, SEC-DEPS | 4 | web and mobile show the server catalogue, nothing hard-coded | common node interface, secrets, dependency scanning | _to confirm_ | _owner writes_ |
+| 4. Growing the product | ENG-EXT, SYS-SECRETS, SEC-DEPS | 4 | web and mobile show the server catalogue, nothing hard-coded | common node interface, secrets, dependency scanning | AlecBeausoleil _(to confirm)_ | _owner writes_ |
 
 ## Each feature: the real need and why we take it
 
