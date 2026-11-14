@@ -1,0 +1,13 @@
+services:
+  database:
+    image: mariadb:11.4
+    container_name: area-mariadb-b
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+    ports:
+      - "${DB_HOST_PORT}:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+volumes:
+  mariadb-data:
