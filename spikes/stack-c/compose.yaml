@@ -1,0 +1,13 @@
+services:
+  database:
+    image: mongo:8.0
+    container_name: area-mongodb-c
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "${DB_HOST_PORT}:27017"
+    volumes:
+      - mongodb-data:/data/db
+volumes:
+  mongodb-data:
