@@ -35,6 +35,29 @@ _To write._
 
 _To write._
 
-## FranciscooGarciaa
+## FranciscooGarciaa — How do we keep users' OAuth2 tokens safe, while hooks can still use them when nobody is logged in?
 
-_To write._
+### Why it matters
+
+The subject says the tokens a user gives us "are persisted so hooks can act" while the user is away, and that we must document their lifecycle. These tokens open the user's mailbox, files and chats. If our database leaks, or an administrator looks at it, readable tokens would give full access to every user's accounts. But the hook must read them in clear text to call the service, so we cannot simply hash them like a password.
+
+### What I already know from my spike
+
+- **Stack C spike:** MongoDB accepts any document, so nothing in the database itself stops a token being saved in clear text. The server connected as the database root user, and the database password was written twice in `.env`.
+- **Same spike:** when the database was down, the full error with the database address went to the server log. Tokens must never end up in logs or error messages either.
+
+### Options to investigate
+
+| Option | Idea | What I need to find out |
+|---|---|---|
+| Encryption in the server | the server encrypts each token before saving it, with a key kept outside the database | where the key lives (SYS-SECRETS), and how to change the key without breaking every saved token |
+| Encryption by the database | the database encrypts the column or the field (`pgcrypto` for PostgreSQL, field encryption for MongoDB) | does the key still travel with every query, and is it visible in the database logs? |
+| Key manager | an outside service (Vault or a cloud key manager) holds the key and encrypts for us | is it worth one more service in Docker Compose for a project of our size? |
+
+For every option, I also need to know what happens to tokens over time: refreshing them when they expire, and revoking them at the provider when a user deletes their account.
+
+### How I will answer it
+
+During the MVP (task M13, OAuth2 subscription with encrypted tokens, in `planning/project-wbs.md`), I will save a real token from one service. Then I will copy the whole database and search the copy for the token: it must not be found. I will change the key and check that saved tokens still work. Finally, I will delete a test account and check at the provider that its access is gone. The result goes in an ADR.
+
+It is linked to my features: SEC-CRYPTO (tokens encrypted at rest) and SEC-GDPR (deleting an account must revoke its tokens), and to ENG-ADMIN, where administrators must not see tokens.
