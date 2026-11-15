@@ -31,9 +31,29 @@ It is linked to my feature ENG-RETRY: a retried REAction must not run twice eith
 
 _To write._
 
-## AlecBeausoleil
+## AlecBeausoleil — Can a Flutter Web client meet WCAG AA?
 
-_To write._
+### Why it matters
+
+The subject requires both clients to meet the AA level of WCAG, and an accessibility audit report that says what was measured, with which tool, and what was left unfixed. If the web client cannot reach AA, we find out in the last weeks, when changing the client framework would mean rewriting every page.
+
+### What I already know from my spike
+
+- **Stack B spike:** one Flutter project built both the web page and the Android app, and both showed the same screen. That is the reason to choose Flutter: one codebase for two clients.
+- Flutter Web draws the page itself instead of producing normal HTML elements. As far as I know this means a screen reader only sees what Flutter exposes, and I have not checked it yet.
+- I did not test accessibility in the spike. It is the main thing my stack did not cover.
+
+### Options to investigate
+
+| Option | Idea | What I need to find out |
+|---|---|---|
+| Flutter Web for the web client | keep one codebase and fix accessibility gaps in it | can a screen reader read the page, can I reach every control with the keyboard, are the contrast and text sizes enough? |
+| Flutter for mobile only | build the web client with a normal HTML framework, keep Flutter for Android | how much code do we lose by not sharing it, and is the workflow builder easier to make accessible in HTML? |
+| Decide after a small audit | build the register and login pages first and audit them | how long the audit takes, and which tool gives usable results |
+
+### How I will answer it
+
+During the MVP, when the web client skeleton is built (task M03 in `planning/project-wbs.md`), I will audit the register and login pages with an accessibility checker and a screen reader, and try to use them with the keyboard only. I will write down every failure and whether I could fix it in Flutter. If the failures cannot be fixed, we change the web client framework at the MVP revision, before the builder exists. The result goes in my ADR on the framework (#22).
 
 ## FranciscooGarciaa
 
