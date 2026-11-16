@@ -1,6 +1,6 @@
 # Comparison of the decision matrices
 
-Compared on 16/11/2026 in the team chat, after each matrix was posted with its score per criterion. Matrices: [kamal999A](matrix-kamal.md), [AlecBeausoleil](matrix-alec.md), FranciscooGarciaa, [vickyg-cmd](matrix-vickyg.md). Each was filled alone with the [template](template.md): 5 criteria, weights 1 to 3, scores 1 to 5.
+Compared on 16/11/2026 in the team chat, after each matrix was posted with its score per criterion. Matrices: [kamal999A](matrix-kamal.md), [AlecBeausoleil](matrix-alec.md), [FranciscooGarciaa](../../../decision/matrix-franciscoogarciaa.md), vickyg-cmd (scores posted in the team chat). Each was filled alone with the [template](template.md): 5 criteria, weights 1 to 3, scores 1 to 5.
 
 ## Scores side by side
 
