@@ -63,5 +63,5 @@ Survey answers from before the spikes (N = 0, T = 1, S = 2 points), for the 3 me
 
 - I ran the Stack A spike myself, so I may favour it. Stack A has the weakest proof of concept: its mobile app was never run.
 - The three spikes ran on three different machines (Windows, Linux, macOS), so I did not score build times, start times or memory against each other.
-- vickyg-cmd has not answered the survey yet, and Francisco's "T" for FastAPI may be N before his spike. Team strengths may move by one point.
+- Team strengths uses the survey answers available on 16/11, and Francisco's "T" for FastAPI may be N before his spike. It may move by one point if answers change.
 - Without Team strengths, A still leads: 30 against 26 for B and 27 for C.
