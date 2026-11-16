@@ -30,7 +30,7 @@ Each cell: score, then score × weight. The proof for every score is in the sect
 | Stack | Score | Proof |
 |---|---|---|
 | A | 3 | All 5 tests reached and 15 server tests passing. But test 5 was only compiled (type check and iPhone bundle build), never run on a device, so one test target was not demonstrated. |
-| B | 4 | All 5 tests reached: the Android app ran on an emulator and showed the status and the AREAs, and the web page was checked in a browser. Gap: no server tests, only 2 widget tests on the client. |
+| B | 4 | All 5 tests reached: the Android app ran on an emulator and showed the status and the AREAs, and the web page was checked in a browser. Server tests (15, against the real database) were added after the timebox, and the client has 2 widget tests. |
 | C | 4 | All 5 tests reached, the Android app run on an emulator, 25 automated tests in total, one of which caught an OpenAPI mismatch. Gap: the time is an estimate (about 40 minutes), with no time per test. |
 
 ## Security (weight 2)

@@ -136,7 +136,17 @@ Tested on an emulator, not on a physical phone.
 ## Automated tests
 
 - Client: 2 widget tests, passing (`flutter test`).
-- Server: **none written**. Only the empty test Spring Initializr generates. Stack A has 15 server tests, so the two stacks are not equal on this point.
+- Server: 15 tests passing (`./mvnw test`), **written after the timebox**. They use Spring's `MockMvc` against the real MariaDB, in a separate database (`area_test`, created on first run) so the app's own AREAs are never touched:
+  - `/ping`: exact 15-byte body and JSON label, `POST` refused with `405`, unknown route `404`
+  - `/areas`: an AREA is saved with an id and listed, and read back from the database and not from memory
+  - bad input: six bad bodies (interval 0, empty message, missing field, misspelled field, text instead of a number, JSON cut in the middle) and a missing body are each refused with `400` and none is saved; the invalid field is named in the error
+  - the hook fires a saved AREA with no client call
+  - CORS: our web client's origin is allowed, another site gets `403`
+  - the OpenAPI description lists `/ping` and `/areas`
+
+  The tests skip themselves when `DB_ROOT_PASSWORD` is not set, so `./mvnw test` still passes without a database (10 methods skipped). I checked that they can fail: changing `WEB_CLIENT_ADDRESS` made the CORS test fail with `expected 200 but was 403`. I also checked that the app's own database kept its 2 AREAs after a full run.
+
+  Not covered: a real server restart and a missing `PORT` (both checked by hand in tests 1 and 2), and whether the OpenAPI description documents the `400` answers.
 
 `flutter analyze`: 1 info (the deprecated import above).
 
@@ -172,15 +182,15 @@ Linux (Fedora 41), 24 cores, 31 GB of memory, not the Windows machine of Stack A
 | Web build | 41 MB | `du -sh build/web` |
 | Debug Android app | 142 MiB (149 MB) | `ls -l app-debug.apk` |
 | MariaDB image | 334 MB | `docker images mariadb:11.4` |
-| Lines I wrote | server 218 (Java and properties, including the 16-line `ServerApplication` that Spring Initializr generated), client 107 + 35 tests | `wc -l` |
+| Lines I wrote | server 218 (Java and properties, including the 16-line `ServerApplication` that Spring Initializr generated), client 107 + 35 tests, server tests 153 (added after the timebox) | `wc -l` |
 
 A first warm build series showed 0.96 s: those runs had failed instantly (`maven-clean-plugin` is not cached offline) and left the previous jar in place. I discarded them and removed `clean` from the command.
 
 ## Limits I know about
 
 - The app was not run on a physical phone, only on an emulator.
-- The server has no tests of its own.
-- The tests use the app's own database. The server connects as the MariaDB `root` user, and the tables are built from the code (`ddl-auto=update`). A real project needs a limited user and migrations.
+- The server tests were written after the timebox, so they say nothing about how long this stack takes to test.
+- The server connects as the MariaDB `root` user, and the tables are built from the code (`ddl-auto=update`). A real project needs a limited user and migrations.
 - AREAs cannot be deleted. The hook has a one-second resolution.
 - Memory is high for what the server does (448 MB, against 118 MB for Stack A's Node server). The JVM sizes its heap from the machine's memory, so a limit would be set in Docker.
 - Accessibility: Flutter Web draws on a canvas. I did not test WCAG AA, which the subject requires. It is the main unknown of this stack.
@@ -190,7 +200,7 @@ A first warm build series showed 0.96 s: those runs had failed instantly (`maven
 
 - Audit the web page for WCAG AA (screen reader and an accessibility tool).
 - Run the app on a physical phone.
-- Add server tests with a separate test database, and migrations instead of `ddl-auto`.
+- Migrations instead of `ddl-auto`, and a limited database user.
 - Try OAuth2 and OIDC login with Spring Security, and the `https` setup the mobile app will need.
 
 ## How to run it
@@ -202,6 +212,7 @@ docker compose up -d database
 cd server && ./mvnw -q -DskipTests package
 set -a; source ../.env; set +a
 java -jar target/server-0.0.1-SNAPSHOT.jar           # http://localhost:8081/swagger-ui.html
+./mvnw test                                          # server tests, need the database above
 cd ../client && flutter build web                    # serve build/web, e.g. on port 5173
 flutter build apk --debug                            # build/app/outputs/flutter-apk/app-debug.apk
 ```
