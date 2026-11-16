@@ -25,6 +25,25 @@ One Flutter project (`client/`) serves tests 4 and 5, instead of the separate `w
 
 Setup done **before** the clock (as agreed, install time does not count): Flutter SDK, Android SDK and emulator, Docker images. Not counted, but it was the largest cost of this stack: the Flutter and Android toolchain is several GB, and the old `sdkmanager --licenses` step no longer exists in the new Android command-line tools.
 
+## What consumed the most minutes
+
+I stopped because all five tests were reached, not because the 60 minutes ran out. From the time log (8 minutes 47 seconds in total):
+
+| Test | Minutes | What took the time |
+|---|---|---|
+| 5. Mobile app | 3 min 55 s | the first Android build, 3 min 11 s of it: Gradle and the Android NDK were downloaded during the timebox. Then installing the app, starting it and tapping "Check" |
+| 1. `/ping` | 1 min 55 s | generating the project, one failed build, and starting MariaDB |
+| 4. Web page | 1 min 31 s | writing the screen and two widget tests, a 15 s web build, and the CORS setting |
+| 3. Hook and OpenAPI | 37 s | adding springdoc and the scheduled task |
+| 2. Database, bad input, restart | 19 s | the six bad requests and the restart check |
+
+The rows add up to 8 min 17 s; the other 30 s are the gaps between tests.
+
+Two things cost more than their size, and both would cost a new member of the team the same:
+
+- **The Android toolchain.** The Flutter and Android downloads are the largest cost of this stack. Only the SDK was installed before the clock, so the NDK and Gradle came in the middle of test 5.
+- **A server that cannot start without its database.** With JPA and MariaDB on the classpath, Spring refuses to start without a database, so MariaDB had to be running before `/ping` could be tested at all. The one failed build came from the version id that Spring Initializr gave (`4.1.2.RELEASE`), which does not exist on Maven Central: the artifact is `4.1.2`.
+
 ## Test 1 — `/ping`
 
 ```
