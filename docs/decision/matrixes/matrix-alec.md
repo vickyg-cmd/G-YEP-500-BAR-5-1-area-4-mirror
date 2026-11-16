@@ -14,8 +14,8 @@ Each cell: score, then score × weight. The proof for every score is in the sect
 | Proof of concept | ×2 | 3 → 6 | 4 → 8 | 4 → 8 |
 | Security | ×2 | 4 → 8 | 3 → 6 | 3 → 6 |
 | Ecosystem | ×1 | 4 → 4 | 4 → 4 | 4 → 4 |
-| Team strengths | ×1 | 5 → 5 | 2 → 2 | 1 → 1 |
-| **Weighted total** (max 45) | | **35** | **29** | **28** |
+| Team strengths | ×1 | 5 → 5 | 2 → 2 | 2 → 2 |
+| **Weighted total** (max 45) | | **35** | **29** | **29** |
 
 ## Fits the need (weight 3)
 
@@ -51,18 +51,18 @@ Each cell: score, then score × weight. The proof for every score is in the sect
 
 ## Team strengths (weight 1)
 
-Survey answers from before the spikes (N = 0, T = 1, S = 2 points). Only the two answers posted on Teams so far are counted: mine and one teammate's. Maximum 16 points per stack.
+Survey answers of the four members, from before the spikes (N = 0, T = 1, S = 2 points). Maximum 32 points per stack. I first scored with the two answers that were posted at the time (11, 3 and 2 points out of 16), then recounted with all four.
 
 | Stack | Score | Proof |
 |---|---|---|
-| A | 5 | 11 points: I have shipped all four technologies, and the other answer is tried for React, React Native and PostgreSQL. |
-| B | 2 | 3 points: Flutter Web and Flutter tried by me, Flutter tried by the other member, Spring Boot and MariaDB never used by either of us. |
-| C | 1 | 2 points: MongoDB tried by me, FastAPI tried by the other member, Vue and Kotlin never used by either of us. |
+| A | 5 | 26 points: I have shipped all four technologies, three members had shipped React, React Native and PostgreSQL, and two had shipped NestJS. |
+| B | 2 | 8 points: Flutter tried by all four, Flutter Web shipped by one member, Spring Boot and MariaDB never used by anyone. |
+| C | 2 | 9 points, level with B: Vue and Kotlin shipped by one member, MongoDB tried by three, FastAPI by two. Most of the experience rests on one person. My first score was 1, when only two answers were counted. |
 
 ## Notes
 
-- I ran the Stack B spike, so I may favour it. Its score is only 29, second of three.
+- I ran the Stack B spike, so I may favour it. Its score is 29, level with C and 6 points behind A.
 - I did not score build times, start times or memory against each other: the three spikes ran on three different machines (Windows, Linux, macOS), and the times were taken in different ways.
-- Team strengths will move when Kamal and Vicky send their survey answers. With A at 11 of 16 and B and C below 4, I do not expect the scores to change.
+- Team strengths now uses the four survey answers. Francisco's "T" for FastAPI may have been "N" before his spike; Stack C would then have 8 points, and its score would stay 2.
 - Stack B's two weak points are Flutter Web accessibility and the MariaDB driver findings. The first is the most serious, because switching the web client later means rewriting every page.
 - Without Team strengths, A still leads: 30 against 27 for B and 27 for C.
