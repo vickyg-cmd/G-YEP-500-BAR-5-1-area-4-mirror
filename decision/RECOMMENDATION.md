@@ -2,15 +2,16 @@
 
 Issue #11, task P08. Date: 16/11/2026. Written by FranciscooGarciaa.
 
-Status: **decided**, in the team chat on 16/11 (#10). The team locked the criteria and weights on 16/11, and three matrices were compared criterion by criterion:
+Status: **decided**, in the team chat on 16/11 (#10). The team locked the criteria and weights on 16/11, and the four matrices were compared criterion by criterion ([`comparison.md`](../docs/decision/matrixes/comparison.md)):
 
 | Matrix | A | B | C |
 |---|---|---|---|
-| kamal999A | 35 | 28 | 28 |
-| AlecBeausoleil | 35 | 29 | 28 |
-| FranciscooGarciaa ([`matrix-franciscoogarciaa.md`](matrix-franciscoogarciaa.md)) | 34 | 28 | 24 |
+| kamal999A ([`matrix-kamal.md`](../docs/decision/matrixes/matrix-kamal.md)) | 35 | 28 | 29 |
+| AlecBeausoleil ([`matrix-alec.md`](../docs/decision/matrixes/matrix-alec.md)) | 35 | 29 | 28 |
+| FranciscooGarciaa ([`matrix-francisco.md`](../docs/decision/matrixes/matrix-francisco.md)) | 34 | 28 | 24 |
+| vickyg-cmd (scores posted in the team chat) | 34 | 28 | 27 |
 
-All three put A first, and no criterion differs by more than 2 points between two of us, so there was nothing to flag for a meeting. vickyg-cmd's matrix (#6) is still to come: if one of her scores differs by more than 2 points, we discuss that criterion.
+All four put A first, and no criterion differs by more than 2 points between two of us, so there was nothing to flag for a meeting.
 
 ## Recommendation
 
@@ -28,7 +29,7 @@ All three put A first, and no criterion differs by more than 2 points between tw
 2. **One language everywhere.** Server, web and mobile are all TypeScript. Four people can review each other's code, and types for the API can be shared. Stack C needs two client languages, Vue and Kotlin.
 3. **The safest result in the scan.** 0 vulnerabilities in server and web, 1 MEDIUM in the mobile tools. Stack B has 4 in its database driver.
 4. **The team knows it best.** In the survey so far, it is the only stack where someone has shipped every part (AlecBeausoleil), and I have tried three of its four parts. kamal999A and AlecBeausoleil gave A 5 out of 5 on team strengths (19 of 24 survey points, against 5 for B and 3 for C).
-5. **It stays first whatever the weights.** A is first in all three matrices. In my matrix it also stays first with all weights equal (19, 15, 14 out of 25) and without team strengths (30, 26, 22 out of 40).
+5. **It stays first whatever the weights.** A is first in all four matrices. In my matrix it also stays first with all weights equal (19, 15, 14 out of 25) and without team strengths (30, 26, 22 out of 40).
 
 ## Why not the others
 
