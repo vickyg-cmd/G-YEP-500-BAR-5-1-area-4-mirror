@@ -46,22 +46,22 @@ What the MVP must show: a product deployable with Docker Compose, a workflow run
 
 | Id | Task | Duration | Predecessors | Owner | Dates |
 |---|---|---|---|---|---|
-| M01 | Server skeleton in the chosen stack: repo layout, `/ping` | 1 d | P15 | AlecBeausoleil | 17/11 |
+| **M01** | Server skeleton in the chosen stack: repo layout, `/ping` | 1 d | P15 | AlecBeausoleil | 17/11 |
 | M02 | Database schema v1: users, subscriptions, workflows, nodes, runs | 1 d | P15 | vickyg-cmd | 17/11 |
 | M03 | Web client skeleton: routing, 2 languages | 2 d | P15 | kamal999A | 17/11–18/11 |
-| M04 | Node interface, registry and `about.json`, first version (ENG-EXT) | 1 d | M01 | AlecBeausoleil | 18/11 |
+| **M04** | Node interface, registry and `about.json`, first version (ENG-EXT) | 1 d | M01 | AlecBeausoleil | 18/11 |
 | M05 | CI: lint, tests and build on every contribution | 1 d | M01 | vickyg-cmd | 18/11 |
 | M06 | Register our app with the OAuth2 services and the OIDC provider | 1 d | P15 | FranciscooGarciaa | 17/11 |
 | M07 | Docker Compose: server, database, web client | 1 d | M01, M02, M03 | vickyg-cmd | 19/11 |
 | M08 | Local auth: register, confirm account, login | 2 d | M02 | FranciscooGarciaa | 18/11–19/11 |
-| M09 | Workflow model and save-time validation (structure, key paths) | 2 d | M02, M04 | AlecBeausoleil | 19/11–20/11 |
+| **M09** | Workflow model and save-time validation (structure, key paths) | 2 d | M02, M04 | AlecBeausoleil | 19/11–20/11 |
 | M10 | Timer service: 1 Action | 1 d | M04 | kamal999A | 19/11 |
 | M11 | Web pages: register, confirm, login | 1 d | M03, M08 | FranciscooGarciaa | 20/11 |
 | M12 | Mobile client skeleton: server address setting, 2 languages | 2 d | P15 | vickyg-cmd | 20/11–23/11 |
 | M13 | OAuth2 service subscription, tokens stored encrypted (SEC-CRYPTO) | 2 d | M06, M08 | FranciscooGarciaa | 23/11–24/11 |
-| M14 | Workflow API: create, list, enable, disable | 1 d | M08, M09 | AlecBeausoleil | 23/11 |
+| **M14** | Workflow API: create, list, enable, disable | 1 d | M08, M09 | AlecBeausoleil | 23/11 |
 | M15 | Hook scheduler, with already-seen events skipped | 2 d | M02, M04 | kamal999A | 20/11–23/11 |
-| M16 | Engine: linear chain, condition, key-path substitution | 2 d | M09 | AlecBeausoleil | 24/11–25/11 |
+| **M16** | Engine: linear chain, condition, key-path substitution | 2 d | M09 | AlecBeausoleil | 24/11–25/11 |
 | M17 | Service 1: 2 REActions for the MVP workflow | 2 d | M04, M13 | vickyg-cmd | 25/11–26/11 |
 | M18 | Web workflow builder, first version | 2 d | M03, M04, M14 | kamal999A | 24/11–25/11 |
 | M19 | Web page: list workflows, enable and disable | 1 d | M03, M14 | kamal999A | 26/11 |
@@ -72,9 +72,9 @@ What the MVP must show: a product deployable with Docker Compose, a workflow run
 | M25 | `/health`: database and login provider (SYS-HEALTH) | 1 d | M07 | vickyg-cmd | 24/11 |
 | M26 | OpenAPI description, browsable UI, contract test | 1 d | M08, M14 | FranciscooGarciaa | 26/11 |
 | M27 | Core architecture documentation v1 | 1 d | M16 | AlecBeausoleil | 27/11 |
-| M28 | MVP workflow end to end: trigger, condition, 2 reactions | 1 d | M10, M15 to M19, M21 to M27 | All | 30/11 |
-| M29 | Updated plan and analysis of changes | 0.5 d | M28 | kamal999A | 01/12 |
-| M30 | **MVP delivery** | 0.5 d | M29 | All | 01/12 |
+| **M28** | MVP workflow end to end: trigger, condition, 2 reactions | 1 d | M10, M15 to M19, M21 to M27 | All | 30/11 |
+| **M29** | Updated plan and analysis of changes | 0.5 d | M28 | kamal999A | 01/12 |
+| **M30** | **MVP delivery** | 0.5 d | M29 | All | 01/12 |
 
 Feature points with progress at the MVP: ENG-EXT (M04), ENG-RETRY (M22), SYS-HEALTH (M25), SYS-SECRETS and SEC-DEPS (M24) = 7 points, plus a first part of SEC-CRYPTO (M13) and SYS-OBS (M21).
 
@@ -121,3 +121,40 @@ Feature points with progress at the MVP: ENG-EXT (M04), ENG-RETRY (M22), SYS-HEA
 Days available for own tasks: 17/11 to 27/11 plus half of 01/12 for the MVP, 02/12 to 22/12 for the Final. The other days are shared tasks that everyone does together (M28 to M30, F22 to F25). Every member has both frontend and backend work in the project.
 
 The Final phase is almost fully booked: only AlecBeausoleil has one free day. If one estimate is wrong there, a feature has to be dropped at the MVP revision or the schedule moves.
+
+## Critical path
+
+**Method.** For every task, we computed its slack: how many working days it can slip before it moves the MVP (01/12) or the Final (05/01). A task waits for its predecessors, and also for its owner to finish their previous task, because one person cannot do two tasks at once. A task with 0 days of slack is critical.
+
+**The longest chain** (bold in the MVP table) is the workflow engine, almost all owned by AlecBeausoleil:
+
+**M01** server skeleton → **M04** node interface → **M09** workflow model → **M14** workflow API → **M16** engine → **M28** MVP workflow end to end → **M29** updated plan → **M30** MVP delivery
+
+It runs from 17/11 to 01/12 with no slack. M14 comes before M16 because the web builder (M18) waits for the workflow API, and both tasks belong to the same person.
+
+**What the slack shows**
+
+| Phase | Tasks with 0 slack | Most slack |
+|---|---|---|
+| MVP (17/11 to 01/12) | 27 of 29 | 1 day: M23 and M26 (FranciscooGarciaa) |
+| Final (02/12 to 05/01) | none | 2 days: all of AlecBeausoleil's tasks (F04, F13, F14, F16, F21, F26); 1 day for everyone else |
+
+The MVP has no buffer: every member is fully booked until 27/11 and the whole team meets on 30/11. Any late task before the MVP moves the MVP.
+
+## Answers
+
+**Which task can slip by two days without moving the deadline?**
+F21, README and technical documentation (AlecBeausoleil, 17/12 to 21/12), has 2 days of slack, like every other task of AlecBeausoleil in the Final phase. No task before the MVP can slip two days: the most is 1 day, for M23 and M26.
+
+**Which task moves everything the moment it slips?**
+M01, the server skeleton (17/11). It is the first task of the longest chain and has no slack. The node interface (M04), the CI (M05) and Docker Compose (M07) wait for it directly, and almost every other MVP task waits for them. If M01 takes one hour longer, the whole chain starts one hour later.
+
+**Where do two tasks fight for the same person on the same day?**
+
+| Day | Person | Tasks ready at the same time | What we did | Cost |
+|---|---|---|---|---|
+| 17/11 | vickyg-cmd | M02 database schema, M12 mobile skeleton | M02 first, because M07 and M08 wait for it | M12 starts 3 days after it could |
+| 19/11 | kamal999A | M10 Timer service, M15 hook scheduler | M10 first, it takes one day | M15 starts one day later |
+| 23/11 | AlecBeausoleil | M14 workflow API, M16 engine | M14 first, because the builder (M18) waits for it | M16 starts one day later, and it is on the critical path |
+
+The last conflict is the most dangerous one: two critical tasks belong to the same person on the same day. Giving M14 or M16 to someone else would only help if that person had free days, and nobody does before the MVP. If the engine is late at the MVP checkpoint, this is the first thing to change.
