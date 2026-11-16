@@ -14,8 +14,8 @@ Each cell: score, then score × weight. The proof for every score is in the sect
 | Proof of concept | ×2 | 3 → 6 | 4 → 8 | 4 → 8 |
 | Security | ×2 | 4 → 8 | 3 → 6 | 3 → 6 |
 | Ecosystem | ×1 | 4 → 4 | 3 → 3 | 4 → 4 |
-| Team strengths | ×1 | 5 → 5 | 2 → 2 | 1 → 1 |
-| **Weighted total** (max 45) | | **35** | **28** | **28** |
+| Team strengths | ×1 | 5 → 5 | 2 → 2 | 2 → 2 |
+| **Weighted total** (max 45) | | **35** | **28** | **29** |
 
 ## Fits the need (weight 3)
 
@@ -51,17 +51,17 @@ Each cell: score, then score × weight. The proof for every score is in the sect
 
 ## Team strengths (weight 1)
 
-Survey answers from before the spikes (N = 0, T = 1, S = 2 points), for the 3 members who answered. Maximum 24 per stack.
+Survey answers of the four members, from before the spikes (N = 0, T = 1, S = 2 points). Maximum 32 per stack.
 
 | Stack | Score | Proof |
 |---|---|---|
-| A | 5 | 19 points: two members had shipped all four technologies. |
-| B | 2 | 5 points: Flutter tried by three members, Spring Boot and MariaDB never used. |
-| C | 1 | 3 points: only MongoDB tried by two members, FastAPI by one. |
+| A | 5 | 26 points: three members had shipped React, React Native and PostgreSQL, two had shipped NestJS. |
+| B | 2 | 8 points: Flutter tried by all four, Flutter Web shipped by one member, Spring Boot and MariaDB never used. |
+| C | 2 | 9 points, level with B: one member had shipped Vue and Kotlin, MongoDB tried by three, FastAPI by two. Most of the experience rests on one person. |
 
 ## Notes
 
 - I ran the Stack A spike myself, so I may favour it. Stack A has the weakest proof of concept: its mobile app was never run.
 - The three spikes ran on three different machines (Windows, Linux, macOS), so I did not score build times, start times or memory against each other.
-- Team strengths uses the survey answers available on 16/11, and Francisco's "T" for FastAPI may be N before his spike. It may move by one point if answers change.
+- Team strengths uses the four survey answers. Francisco's "T" for FastAPI may be N before his spike; Stack C would then have 8 points, and its score would stay 2.
 - Without Team strengths, A still leads: 30 against 26 for B and 27 for C.

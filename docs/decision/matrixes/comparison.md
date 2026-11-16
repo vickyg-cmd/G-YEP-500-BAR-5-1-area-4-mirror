@@ -12,8 +12,8 @@ Each cell: Stack A / Stack B / Stack C.
 | Proof of concept | ×2 | 3 / 4 / 4 | 3 / 4 / 4 | 3 / 5 / 4 | 1 point (B) |
 | Security | ×2 | 4 / 3 / 3 | 4 / 3 / 3 | 4 / 2 / 2 | 1 point (B and C) |
 | Ecosystem | ×1 | 4 / 3 / 4 | 4 / 4 / 4 | 4 / 3 / 4 | 1 point (B) |
-| Team strengths | ×1 | 5 / 2 / 1 | 5 / 2 / 1 | 4 / 2 / 2 | 1 point (A and C) |
-| **Weighted total** (max 45) | | **35 / 28 / 28** | **35 / 29 / 28** | **34 / 28 / 24** | |
+| Team strengths | ×1 | 5 / 2 / 2 | 5 / 2 / 1 | 4 / 2 / 2 | 1 point (A and C) |
+| **Weighted total** (max 45) | | **35 / 28 / 29** | **35 / 29 / 28** | **34 / 28 / 24** | |
 
 ## Divergences over 2 points
 
@@ -23,7 +23,7 @@ Each cell: Stack A / Stack B / Stack C.
 
 The bootstrap reads a gap as "the two of you are not evaluating the same thing". Our 1-point gaps have three causes:
 
-1. **Team strengths: two methods for the same data.** kamal999A and AlecBeausoleil turned the survey into points (never used 0, tried 1, shipped 2) and scored from the total. FranciscooGarciaa scored from the table directly, and counted that NestJS was new to him. This explains the gaps on A and C: the data was the same, the reading was not.
+1. **Team strengths: two methods, and survey answers arriving one by one.** kamal999A and AlecBeausoleil turned the survey into points (never used 0, tried 1, shipped 2) and scored from the total. FranciscooGarciaa scored from the table directly, and counted that NestJS was new to him. The matrices were also filled with 2, 3 or 4 answers: with all four, Stack C has 9 points out of 32, level with B, and kamal999A moved C from 1 to 2. The reading of the data differed, and so did the data itself.
 2. **Security: how much a fixable finding costs.** FranciscooGarciaa gives B and C a 2: a root database user and secrets repeated in `.env` count as several risks for him. The other two count them as one real risk (3). The findings themselves are the same in the three matrices.
 3. **Proof of concept for B, and Ecosystem for B: how much setup counts.** FranciscooGarciaa gives B a 5 for reaching all five tests fastest. The others keep it at 4 because B has no server tests. AlecBeausoleil gives B's ecosystem a 4, the others a 3 for the Spring Initializr version problem and the deprecated Flutter import.
 
@@ -40,4 +40,4 @@ Two members had already shipped the four technologies of Stack A, and the bootst
 
 ## Result for the recommendation
 
-Stack A comes first in all three matrices, by 6 or 7 points over the second. The criteria that decide it are **Fits the need** (all three give A a 4, B and C at most a 3) and **Security** (A a 4 in every matrix). Stack A's weakest point is the same in all three: Proof of concept, because its mobile app was never run.
+Stack A comes first in all three matrices, by 6 points over the second. The criteria that decide it are **Fits the need** (all three give A a 4, B and C at most a 3) and **Security** (A a 4 in every matrix). Stack A's weakest point is the same in all three: Proof of concept, because its mobile app was never run.
