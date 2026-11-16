@@ -158,3 +158,23 @@ M01, the server skeleton (17/11). It is the first task of the longest chain and 
 | 23/11 | AlecBeausoleil | M14 workflow API, M16 engine | M14 first, because the builder (M18) waits for it | M16 starts one day later, and it is on the critical path |
 
 The last conflict is the most dangerous one: two critical tasks belong to the same person on the same day. Giving M14 or M16 to someone else would only help if that person had free days, and nobody does before the MVP. If the engine is late at the MVP checkpoint, this is the first thing to change.
+
+## Compared with the moving WBS
+
+The bootstrap asks us to compare this plan with [moving-wbs.md](moving-wbs.md), and warns that the second one "is always the one people get wrong".
+
+| | Moving WBS | Project WBS |
+|---|---|---|
+| Tasks | 33, some of them waits | 70: 15 Plan, 29 MVP, 26 Final |
+| Task size | half a day at most | 0.5 to 2 days before the MVP, up to 5 days after |
+| People | one person, two friends on moving day | four owners, one task each at a time |
+| How the critical path was found | from dependencies only, then a separate resource check | dependencies and people together |
+| Margin | about 4 days out of 15: 11 days of work against 15 available | none before the MVP: 27 of 29 tasks have 0 days of slack |
+| What drives the date | outside parties: buyers collecting items, paint drying | our own load: the engine chain and one person per task |
+
+What we learn from the difference:
+
+- **People, not dependencies, set our date.** The moving WBS found a critical path of 8.75 days, then its resource check showed 11 days of real work, because one person cannot do two things at once. We counted people from the start, which is why almost every MVP task is critical.
+- **Our tasks are bigger, so our estimates are weaker.** The moving tasks are half a day at most, as the bootstrap asks. Ours go up to 5 days after the MVP, for parts none of us has built before, such as the workflow engine and its hooks. A 5-day task hides work we have not thought of yet. We split the Final tasks to half a day to two days when we re-plan at the MVP.
+- **The move has a margin, our project does not.** The moving plan keeps 4 days for surprises. Ours has none before 01/12, so the first late task moves the MVP. This is the mistake the bootstrap warns about: a plan that only works if every estimate is right.
+- **The uncertain parts are different.** For the move, it is strangers: buyers who may not come. For us, it is the parts none of us has built before (the engine, the hooks), the third-party services behind OAuth2 (task M06), and the mobile client, which was the hardest part of every stack spike ([DISTANCE.md](../spikes/DISTANCE.md)).
