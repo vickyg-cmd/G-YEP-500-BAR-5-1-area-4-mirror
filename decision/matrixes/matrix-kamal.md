@@ -1,4 +1,4 @@
-# Decision matrix — kamal999A
+# Decision matrix   kamal999A
 
 Filled alone on 16/11, following [template.md](template.md), before the comparison meeting (#10). Sources: [Stack A](../../spikes/stack-a/SPIKE.md), [Stack B](../../spikes/stack-b/SPIKE.md), [Stack C](../../spikes/stack-c/SPIKE.md) and the team survey.
 
