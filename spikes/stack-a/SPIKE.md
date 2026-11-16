@@ -23,6 +23,16 @@ Date: 14 November 2026. Tested by kamal999A, following [`../PROTOCOL.md`](../PRO
 
 The two minutes between tests 1 and 2 were Docker Desktop starting.
 
+## What consumed the most minutes
+
+Test 1 took 10 of the 31 minutes, a third of the run, for the smallest target. The time went into three things:
+
+- **comparing before choosing**: creating the project with the official generator (90 s) and by hand (19 s), then running the same `/ping` on Express and on Fastify;
+- **installs**: the generator alone installed 337 packages;
+- **a false result**: my first curl on port 8080 was answered by an older server still running, so I had to find the port's owner and run again.
+
+The next largest was test 5 (6 minutes): installing Expo took 88 s for 453 packages, before writing a single line of the app. Tests 3 and 4 took 2 and 3 minutes, because the server and the official NestJS packages were already in place.
+
 ## Test 1 — `/ping` on port 8080
 
 ```
