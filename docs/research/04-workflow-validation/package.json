@@ -1,0 +1,20 @@
+{
+  "name": "research-04-workflow-validation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run",
+    "typecheck": "tsc --noEmit",
+    "bench": "vitest run --config vitest.bench.config.ts"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

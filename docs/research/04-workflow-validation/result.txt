@@ -1,0 +1,39 @@
+== npm test (with coverage) — 2026-11-26T12:17:36Z
+ Test Files  3 passed (3)
+      Tests  117 passed (117)
+   Duration  557ms (tests 75%, import 12%, worker 8%, transform 4%)
+ % Coverage report from v8
+Statements   : 100% ( 157/157 )
+Branches     : 100% ( 126/126 )
+Functions    : 100% ( 18/18 )
+Lines        : 100% ( 139/139 )
+
+== npm run mutation
+  key-path-attacks.spec.ts
+[Survived] StringLiteral
+src/key-path.ts:35:42
+-     const rest = text.replace(PLACEHOLDER, '');
++     const rest = text.replace(PLACEHOLDER, "Stryker was here!");
+[Survived] ConditionalExpression
+src/validate-workflow.ts:38:27
+-       if (isObject(node) && typeof node.id === 'string') ids.add(node.id);
++       if (isObject(node) && true) ids.add(node.id);
+[Survived] ConditionalExpression
+src/validate-workflow.ts:115:25
+-       const description = typeof value.type === 'string' ? catalogue.get(value.type) : undefined;
++       const description = true ? catalogue.get(value.type) : undefined;
+[Survived] ConditionalExpression
+src/validate-workflow.ts:147:12
+-       return id !== undefined && description?.kind === expectedKind
++       return true && description?.kind === expectedKind
+[Survived] ConditionalExpression
+src/validate-workflow.ts:193:11
+-         if (typeof condition.operator !== 'string' || !OPERATORS.includes(condition.operator)) {
++         if (false || !OPERATORS.includes(condition.operator)) {
+                      | % Mutation score |          |           |            |          |          |
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+All files             |  98.75 |   98.75 |      396 |         0 |          5 |        0 |        0 |
+ key-path.ts          |  96.55 |   96.55 |       28 |         0 |          1 |        0 |        0 |
+ substitute.ts        | 100.00 |  100.00 |       20 |         0 |          0 |        0 |        0 |
+ validate-workflow.ts |  98.86 |   98.86 |      348 |         0 |          4 |        0 |        0 |
+13:17:48 (68766) INFO MutationTestReportHelper Final mutation score of 98.75 is greater than or equal to break threshold 80

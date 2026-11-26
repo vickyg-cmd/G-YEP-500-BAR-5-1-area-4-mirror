@@ -1,0 +1,6 @@
+Machine: Apple M3 Pro, Node v26.13.1, 2026-11-26T12:17:00.980Z
+    1 reactions: 0.008 ms
+    4 reactions: 0.009 ms
+   20 reactions: 0.026 ms
+  200 reactions: 0.206 ms
+ 2000 reactions: 1.982 ms
