@@ -1,0 +1,31 @@
+
+> start
+> node experiment.mjs
+
+Machine: Apple M3 Pro, Node v26.13.1, PostgreSQL 17 in Docker
+Date: 2026-11-25T15:41:17.140Z
+
+1. Fresh tokens of an existing user
+   A JWT, signature only : accepted (user 1)
+   B JWT + load the user : accepted (user 1)
+   C opaque session      : accepted (user 1)
+
+2. Cost of one check, median of 1000, in milliseconds
+   A JWT, signature only : 0.025
+   B JWT + load the user : 0.481
+   C opaque session      : 0.395
+
+3. Tampered tokens
+   JWT with sub changed to another user : refused (ERR_JWS_SIGNATURE_VERIFICATION_FAILED)
+   JWT with "alg": "none", no signature : refused (ERR_JOSE_ALG_NOT_ALLOWED)
+   JWT with its last character changed : refused (ERR_JWS_SIGNATURE_VERIFICATION_FAILED)
+   opaque token with one character changed: refused (no session)
+
+4. Expired token
+   JWT expired 1 s ago : refused (ERR_JWT_EXPIRED)
+
+5. The user deletes their account (ON DELETE CASCADE removes their sessions)
+   A JWT, signature only : accepted (user 1)   <- still works until it expires
+   B JWT + load the user : refused (user no longer exists)
+   C opaque session      : refused (no session)
+   sessions left in the database: 0

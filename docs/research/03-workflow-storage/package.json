@@ -1,0 +1,11 @@
+{
+  "name": "research-03-workflow-storage",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node experiment.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

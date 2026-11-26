@@ -1,0 +1,12 @@
+{
+  "name": "research-01-password-hashing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node experiment.mjs"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
+    "@node-rs/bcrypt": "^1.10.7"
+  }
+}

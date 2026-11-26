@@ -1,0 +1,48 @@
+
+> start
+> node experiment.mjs
+
+Machine: Apple M3 Pro, Node v26.13.1, PostgreSQL 17 in Docker
+Date: 2026-11-25T15:53:59.339Z
+
+1. Broken workflows inserted directly, without our validation code
+   valid: trigger, reaction, condition with 1 reaction per branch
+      rows  : accepted
+      JSONB : accepted
+   two triggers
+      rows  : REFUSED (workflow_nodes_check)
+      JSONB : REFUSED (workflows_json_definition_check)
+   two conditions
+      rows  : REFUSED (one_condition)
+      JSONB : accepted
+   condition nested inside a branch
+      rows  : REFUSED (workflow_nodes_check1)
+      JSONB : accepted
+   unknown node kind
+      rows  : REFUSED (workflow_nodes_kind_check)
+      JSONB : accepted
+   two nodes at the same place
+      rows  : REFUSED (workflow_nodes_workflow_id_branch_position_key)
+      JSONB : not applicable (no separate rows)
+   node of a workflow that does not exist
+      rows  : REFUSED (workflow_nodes_workflow_id_fkey)
+      JSONB : not applicable (no separate rows)
+   branch nodes but no condition
+      rows  : accepted
+      JSONB : accepted
+   reaction after the condition in the main chain (branches must end the workflow)
+      rows  : accepted
+      JSONB : accepted
+
+2. Saving one workflow (one transaction), median of 300, in ms
+     1 reactions: rows 1.567 ms, JSONB 1.137 ms
+     4 reactions: rows 1.622 ms, JSONB 1.145 ms
+    20 reactions: rows 1.778 ms, JSONB 1.163 ms
+   200 reactions: rows 3.559 ms, JSONB 1.269 ms
+
+3. "Which workflows use slack.post?" over 10 000 workflows, median of 50
+   rows : 100 found, 0.557 ms
+   JSONB, top-level containment (misses branches): 0 found, 3.664 ms
+   JSONB, jsonpath at any depth (correct): 100 found, 27.681 ms
+
+4. After deleting the user: 0 workflows, 0 nodes, 0 JSONB workflows left
