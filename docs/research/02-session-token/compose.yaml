@@ -1,0 +1,10 @@
+# Throw-away database for experiment 02 only. Not the project database.
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: research
+      POSTGRES_USER: research
+      POSTGRES_PASSWORD: ${RESEARCH_DB_PASSWORD:?set RESEARCH_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
