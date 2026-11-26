@@ -1,0 +1,26 @@
+
+> start
+> node experiment.mjs
+
+Machine: Apple M3 Pro, 11 cores, Node v26.13.1
+Date: 2026-11-25T15:37:42.088Z
+Each time is the median of 20 runs, in milliseconds.
+
+1. Time to hash one password
+   argon2id m=19 MiB t=2 p=1 (OWASP minimum): 12.9 ms
+   argon2id m=64 MiB t=3 p=1               : 101.0 ms
+   bcrypt cost 10 (OWASP minimum)           : 71.2 ms
+   bcrypt cost 12                           : 284.6 ms
+
+2. A user registers with password A, an attacker logs in with password B
+   (A and B share their first 72 bytes, then differ)
+   bcrypt   accepts B: true
+   argon2id accepts B: false
+   bcrypt, 18 emoji + "secret-part", login with only the 18 emoji: true
+
+3. Login answer time: existing user with a wrong password vs unknown user
+   naive     , existing user : 12.2 ms
+   naive     , unknown user  : 0.0 ms
+   protected , existing user : 10.8 ms
+   protected , unknown user  : 10.8 ms
+   protected , unknown user, correct password of fran: false (must be false)
