@@ -35,6 +35,34 @@ curl -i localhost:8080/auth/me                                   # 401
 curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 ```
 
+## Workflows: what is checked when one is saved
+
+`validateWorkflow(body, catalogue)` in `src/workflows/definition/` is a pure function: no NestJS and no database. It receives the raw JSON body and returns every problem with its path, for example `steps[1].params.message`. The catalogue comes from the node registry (#61): for each node type, its `kind` (trigger or reaction), its parameters with `required`, and the keys it publishes. The condition is not a node type: it is the `condition` field of the workflow.
+
+```json
+{
+  "trigger":   { "id": "trigger", "type": "gmail.new_mail", "params": {} },
+  "steps":     [ { "id": "save_mail", "type": "drive.store", "params": { "name": "{{ trigger.subject }}.txt" } } ],
+  "condition": { "left": "trigger.subject", "operator": "contains", "right": "invoice",
+                 "then": [ ], "else": [ ] }
+}
+```
+
+| Rule | Decision |
+|---|---|
+| shape | one trigger, then a linear chain of reactions (`steps`), then at most one `condition`. A branch only holds reactions, so conditions are not nested, and nothing comes after the branches, so they never merge |
+| number of reactions | at least one, in the steps or a branch. No maximum |
+| empty branch | **one** empty branch is valid: the condition works as a filter ("only if the subject contains invoice"). **Two** empty branches are refused, because the condition would do nothing |
+| condition | `<key path> equals\|contains <literal>`. The literal holds no placeholder |
+| ids | the trigger is always `trigger`. Other ids: `[a-z][a-z0-9_]*`, at most 32 characters, unique in the workflow |
+| `{{ node.key }}` | the node must run earlier on the same path (a branch never reads the other branch), and must publish that key. Anything else is refused with the path of the parameter |
+| params | only those the node type declares, each a string. Required ones must be present |
+| unknown fields | refused everywhere, `__proto__` included |
+
+`substitute()` replaces `{{ node.key }}` at run time, for the engine (#64). It inserts each value as text, in one pass, and never evaluates it.
+
+Why these choices, the 25 hostile placeholders that are refused, and the mutation testing score are in [research 04](../docs/research/04-workflow-validation.md).
+
 ## Check
 
 ```sh
