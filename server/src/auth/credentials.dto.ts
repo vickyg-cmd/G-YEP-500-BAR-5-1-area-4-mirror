@@ -18,14 +18,16 @@ function normalizeEmail({ value }: { value: unknown }): unknown {
 
 // 254 characters is the longest address an e-mail server accepts.
 const EMAIL_MAX_LENGTH = 254;
-// OWASP ASVS: at least 8 characters, and long passphrases must be allowed.
+// At least 15 characters, as NIST SP 800-63B-4 asks when the password is the
+// only factor, and no composition rule (research 06). Passphrases are welcome.
 // The maximum only stops someone from sending megabytes for argon2id to hash.
-const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MIN_LENGTH = 15;
 const PASSWORD_MAX_LENGTH = 128;
 
 export class RegisterBody {
   @ApiProperty({
     example: 'ana@example.com',
+    format: 'email',
     maxLength: EMAIL_MAX_LENGTH,
     description: 'Compared in lower case',
   })
