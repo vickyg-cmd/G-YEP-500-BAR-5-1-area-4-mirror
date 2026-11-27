@@ -2,6 +2,11 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
+import {
+  describeValidationErrors,
+  invalidRequest,
+} from './errors/invalid-request.js';
+import { serveOpenApiPage } from './openapi/openapi.js';
 import { readRequiredEnvironmentVariable } from './environment/read-required-environment-variable.js';
 
 export async function createApplication(): Promise<NestExpressApplication> {
@@ -12,6 +17,7 @@ export async function createApplication(): Promise<NestExpressApplication> {
   hideFrameworkName(application);
   allowCallsFromWebClient(application, webClientAddress);
   checkEveryRequestBody(application);
+  serveOpenApiPage(application);
   return application;
 }
 
@@ -24,6 +30,11 @@ function checkEveryRequestBody(application: NestExpressApplication) {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: (errors) =>
+        invalidRequest(
+          'Invalid request body',
+          describeValidationErrors(errors),
+        ),
     }),
   );
 }

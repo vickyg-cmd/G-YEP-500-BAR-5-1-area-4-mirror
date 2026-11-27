@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
@@ -23,11 +24,21 @@ const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
 
 export class RegisterBody {
+  @ApiProperty({
+    example: 'ana@example.com',
+    maxLength: EMAIL_MAX_LENGTH,
+    description: 'Compared in lower case',
+  })
   @Transform(normalizeEmail)
   @IsEmail({}, { message: 'email must be a valid e-mail address' })
   @MaxLength(EMAIL_MAX_LENGTH)
   email: string;
 
+  @ApiProperty({
+    example: 'correct horse battery staple',
+    minLength: PASSWORD_MIN_LENGTH,
+    maxLength: PASSWORD_MAX_LENGTH,
+  })
   @IsString()
   @MinLength(PASSWORD_MIN_LENGTH)
   @MaxLength(PASSWORD_MAX_LENGTH)
@@ -36,12 +47,17 @@ export class RegisterBody {
 
 // Login does not repeat the password rules: a wrong password is a 401, not a 400.
 export class LoginBody {
+  @ApiProperty({ example: 'ana@example.com', maxLength: EMAIL_MAX_LENGTH })
   @Transform(normalizeEmail)
   @IsString()
   @IsNotEmpty()
   @MaxLength(EMAIL_MAX_LENGTH)
   email: string;
 
+  @ApiProperty({
+    example: 'correct horse battery staple',
+    maxLength: PASSWORD_MAX_LENGTH,
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(PASSWORD_MAX_LENGTH)
