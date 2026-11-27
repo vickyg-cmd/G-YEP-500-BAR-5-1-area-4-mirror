@@ -1,0 +1,31 @@
+Server: http://localhost:8095
+Machine: Apple M3 Pro, Node v26.13.1
+Date: 2026-11-27T12:16:51.121Z
+
+1. Bob asks for Ana's workflow, and for an id that does not exist
+   Ana's workflow : status 404, body {"message":"Workflow not found","error":"Not Found","statusCode":404}
+   unknown id     : status 404, body {"message":"Workflow not found","error":"Not Found","statusCode":404}
+   identical status and body in all 200 pairs: true
+   median time, Ana's workflow: 0.22 ms
+   median time, unknown id    : 0.22 ms
+   Bob disables it: status 404; still enabled for Ana: true
+
+2. Guessing ids
+   Bob's own id: f6aabb9c-9a80-4ab0-a71b-6aa1d522f856 (UUID v4, 122 random bits)
+   2000 random guesses: 0 found a workflow
+   With auto-increment integers, Bob's id minus 1 would be the previous workflow of the database.
+   GET /workflows/1: status 400, body {"statusCode":400,"error":"Bad Request","message":"The id is not a UUID","errors":[{"path":"id","message":"The id is not a UUID"}]}
+
+3. Shape of every error
+   400  same shape  register, email already used   keys: error,errors,message,statusCode fields: email
+   400  same shape  register, short password       keys: error,errors,message,statusCode fields: password
+   400  same shape  register, unknown field        keys: error,errors,message,statusCode fields: isAdmin
+   400  same shape  register, body is not JSON     keys: error,message,statusCode       fields: -
+   401  same shape  login, wrong password          keys: error,message,statusCode       fields: -
+   401  same shape  workflows, no token            keys: error,message,statusCode       fields: -
+   401  same shape  workflows, bad token           keys: error,message,statusCode       fields: -
+   400  same shape  workflow, broken definition    keys: error,errors,message,statusCode fields: definition.trigger.id, definition.trigger.type, definition.trigger.params, definition.steps
+   400  same shape  workflow, id not a UUID        keys: error,errors,message,statusCode fields: id
+   404  same shape  workflow, not found            keys: error,message,statusCode       fields: -
+   404  same shape  unknown route                  keys: error,message,statusCode       fields: -
+   11 of 11 errors have the shared shape { statusCode, error, message, errors? }
