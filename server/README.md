@@ -67,6 +67,17 @@ Another user's workflow answers `404 Workflow not found`, exactly like one that 
 
 **Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. The node types come from a stand-in list in `src/workflows/node-catalogue.ts` (a Timer trigger and a Todoist reaction) until the registry (#61) replaces it.
 
+## API description (OpenAPI)
+
+With the server running: the browsable page is at `localhost:8080/docs`, and the JSON description at `localhost:8080/docs/openapi.json`. It covers every route, with its `400`, `401` and `404` answers, and is the contract for the web and mobile clients.
+
+It is built from decorators (`@ApiProperty`, `@ApiOkResponse`...), so a forgotten decorator would make it wrong. `test/openapi.spec.ts` fails when:
+- a route exists in the code but not in the description, or the other way round;
+- a body field is validated by the server but missing from the description, or described but refused by the server, or its "required" differs;
+- a protected route does not document its `401` and token, a route with a body or an id its `400`, or a route with an id its `404`.
+
+To see it fail, remove the `@ApiProperty` of `password` in `src/auth/credentials.dto.ts` and run `npm test`.
+
 ## Errors
 
 Every error has the same JSON shape, for both clients:
