@@ -17,7 +17,7 @@ curl localhost:8080/ping    # {"status":"ok"}
 
 | Route | Needs a session | Answers |
 |---|---|---|
-| `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 8 or longer than 128 characters, unknown field) |
+| `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 15 or longer than 128 characters, unknown field) |
 | `POST /auth/login` `{ "email", "password" }` | no | `200 { token, expiresAt }`, or `401 Invalid email or password` |
 | `GET /auth/me` | yes | `200 { id, email }` |
 | `POST /auth/logout` | yes | `204`: this token stops working, the other devices stay logged in |
@@ -122,8 +122,11 @@ Why these choices, the 25 hostile placeholders that are refused, and the mutatio
 ```sh
 npm run lint
 npm test
+npm run coverage   # lines and branches covered by the tests
 npm run build
 ```
+
+Coverage on 27/11: 99 % of lines. The validator (`src/workflows/definition/`) is at 100 % of lines and branches. Most branches left are in decorators: TypeScript adds a hidden branch to each decorated property type. The others are code that only runs on a bug, such as `@Session()` used on a public route.
 
 ## Docker
 
