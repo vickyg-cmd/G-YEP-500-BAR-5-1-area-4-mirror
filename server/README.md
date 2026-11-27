@@ -35,6 +35,33 @@ curl -i localhost:8080/auth/me                                   # 401
 curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 ```
 
+## Workflow API
+
+Every route needs a session, and only reaches the workflows of that session's user.
+
+| Route | Answers |
+|---|---|
+| `POST /workflows` `{ "name", "definition" }` | `201` the workflow, enabled. `400` if the definition breaks a rule below, with the path of each problem |
+| `GET /workflows` | `200` the user's workflows, oldest first, without their definitions |
+| `GET /workflows/:id` | `200` the whole workflow |
+| `PATCH /workflows/:id` `{ "enabled": false }` | `200` the workflow, disabled (or enabled with `true`) |
+| `GET /workflows/:id/runs` | `200` its runs, most recent first |
+
+Another user's workflow answers `404 Workflow not found`, exactly like one that does not exist, so an id does not tell whether it exists. An id that is not a UUID is a `400`.
+
+**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. The node types come from a stand-in list in `src/workflows/node-catalogue.ts` (a Timer trigger and a Todoist reaction) until the registry (#61) replaces it.
+
+## Errors
+
+Every error has the same JSON shape, for both clients:
+
+```json
+{ "statusCode": 400, "error": "Bad Request", "message": "Invalid workflow",
+  "errors": [ { "path": "definition.steps[0].params.content", "message": "..." } ] }
+```
+
+`errors` only comes with a `400`, one entry per problem, so a form can show each message next to its field. `401` and `404` have `statusCode`, `error` and `message`.
+
 ## Workflows: what is checked when one is saved
 
 `validateWorkflow(body, catalogue)` in `src/workflows/definition/` is a pure function: no NestJS and no database. It receives the raw JSON body and returns every problem with its path, for example `steps[1].params.message`. The catalogue comes from the node registry (#61): for each node type, its `kind` (trigger or reaction), its parameters with `required`, and the keys it publishes. The condition is not a node type: it is the `condition` field of the workflow.
