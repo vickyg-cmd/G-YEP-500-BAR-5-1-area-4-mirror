@@ -47,6 +47,22 @@ Every route needs a session, and only reaches the workflows of that session's us
 | `PATCH /workflows/:id` `{ "enabled": false }` | `200` the workflow, disabled (or enabled with `true`) |
 | `GET /workflows/:id/runs` | `200` its runs, most recent first |
 
+With `$TOKEN` from the login example above:
+
+```sh
+AUTH="Authorization: Bearer $TOKEN"
+curl -i -X POST localhost:8080/workflows -H "$AUTH" -H 'Content-Type: application/json' -d '{
+  "name": "Every 5 minutes",
+  "definition": {
+    "trigger": { "id": "trigger", "type": "timer.every_minutes", "params": { "minutes": "5" } },
+    "steps": [ { "id": "first_task", "type": "todoist.create_task",
+                 "params": { "content": "Fired on {{ trigger.weekday }}" } } ] } }'
+curl -i localhost:8080/workflows -H "$AUTH"
+curl -i -X PATCH localhost:8080/workflows/<id> -H "$AUTH" -H 'Content-Type: application/json' -d '{"enabled":false}'
+```
+
+Replace `trigger.weekday` with `trigger.password` and the save is refused: the trigger does not publish that key.
+
 Another user's workflow answers `404 Workflow not found`, exactly like one that does not exist, so an id does not tell whether it exists. An id that is not a UUID is a `400`.
 
 **Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. The node types come from a stand-in list in `src/workflows/node-catalogue.ts` (a Timer trigger and a Todoist reaction) until the registry (#61) replaces it.
