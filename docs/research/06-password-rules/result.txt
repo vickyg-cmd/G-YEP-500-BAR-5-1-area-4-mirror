@@ -1,0 +1,12 @@
+List: https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/10k-most-common.txt
+Machine: Apple M3 Pro, Node v26.13.1, 2026-11-27T12:21:50.228Z
+10001 passwords, most common first.
+
+Accepted by a minimum length (maximum 128), among the 10 000 most common passwords
+   at least  8:  2087 accepted (20.9 %), 14 of the top 100: password, 12345678, baseball, football, jennifer
+   at least 10:    51 accepted ( 0.5 %),  0 of the top 100
+   at least 12:    10 accepted ( 0.1 %),  0 of the top 100
+   at least 15:     1 accepted ( 0.0 %),  0 of the top 100
+
+   at least 8 with a letter and a digit: 340 accepted. Most common: trustno1, rush2112, jordan23, passw0rd, 1q2w3e4r
+   longest password of the list: 18 characters

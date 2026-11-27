@@ -80,3 +80,7 @@ Raising the memory to 64 MiB costs 101 ms per login. That is acceptable, but wit
 - The times come from one laptop. The server in Docker may be slower; we measure again at the MVP.
 - The timing protection covers the hash only. Registration still reveals that a username is taken ("username already used"). That is accepted, because a user needs that message, and it is the reason SEC-AUTH (rate limiting) exists. We did not select SEC-AUTH.
 - 20 runs give an order of magnitude, not a precise benchmark.
+
+## Follow-up
+
+Which passwords are accepted at registration (length, composition rules) is decided in [research 06](06-password-rules.md): at least 15 characters, at most 128.
