@@ -7,7 +7,7 @@ on:
 
 jobs:
   server:
-    name: Server — lint, test, build
+    name: "Server: lint, test, build"
     runs-on: ubuntu-latest
 
     services:
@@ -55,9 +55,9 @@ jobs:
         working-directory: server
 
   web:
-    name: Web — lint, test, build
+    name: "Web: lint, test, build"
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('web/package.json') != '' }}
+    if: hashFiles('web/package.json') != ''
 
     steps:
       - uses: actions/checkout@v4
@@ -81,9 +81,9 @@ jobs:
         working-directory: web
 
   mobile:
-    name: Mobile — type-check
+    name: "Mobile: type-check"
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('mobile/package.json') != '' }}
+    if: hashFiles('mobile/package.json') != ''
 
     steps:
       - uses: actions/checkout@v4
