@@ -22,6 +22,8 @@ export class ApiError extends Error {
   }
 }
 
+export const SERVER_UNREACHABLE_STATUS = 0;
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -32,11 +34,7 @@ export async function callServer<ResponseBody>(
   path: string,
   options: RequestOptions = {},
 ): Promise<ResponseBody> {
-  const response = await fetch(new URL(path, serverAddress), {
-    method: options.method ?? 'GET',
-    headers: buildHeaders(options),
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+  const response = await sendRequest(path, options);
   if (!response.ok) {
     throw await readServerError(response);
   }
@@ -45,6 +43,25 @@ export async function callServer<ResponseBody>(
     return undefined as ResponseBody;
   }
   return (await response.json()) as ResponseBody;
+}
+
+async function sendRequest(
+  path: string,
+  options: RequestOptions,
+): Promise<Response> {
+  try {
+    return await fetch(`${serverAddress}${path}`, {
+      method: options.method ?? 'GET',
+      headers: buildHeaders(options),
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+  } catch {
+    throw new ApiError(
+      SERVER_UNREACHABLE_STATUS,
+      `The server at ${serverAddress} cannot be reached`,
+      [],
+    );
+  }
 }
 
 function buildHeaders(options: RequestOptions): Record<string, string> {
