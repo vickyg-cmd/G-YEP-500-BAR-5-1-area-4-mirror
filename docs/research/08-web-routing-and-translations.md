@@ -73,6 +73,6 @@ The same dictionary works in React Native, so the mobile client (#75) can use th
 ## Limits
 
 - **Plurals and dates are written by hand.** If a third language with complex plural rules is added, or texts grow into the hundreds, react-i18next becomes worth its size: the texts can be moved into its JSON files, one object per language.
-- **The language is chosen in the page, not detected** from the browser for now. Remembering the choice and setting `<html lang>` (WCAG 3.1.1) is done when the second language arrives (FIN-22).
+- **The language is chosen in the page, not detected** from the browser for now. Remembering the choice and setting `<html lang>` (WCAG 3.1.1) is done when the second language arrives (FIN-21).
 - **React Router 8.5 asks for Node 22.22 or later.** It installs and builds on 22.17 with a warning, and CI uses the latest Node 22. Update Node locally to remove the warning.
 - Sizes are measured for a minimal page. On the real client, both libraries' share of the total shrinks as our own code grows; the ranking does not change.
