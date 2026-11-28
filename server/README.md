@@ -102,6 +102,23 @@ Nothing else changes: saving a workflow and `about.json` read the same registry.
 
 The condition is not a node type. It is the `condition` field of a workflow, run by the engine.
 
+## How a workflow runs
+
+`WorkflowEngine.run(workflow, values, context)` in `src/engine/` runs a saved workflow once its Action has fired. `values` is what the Action published. The engine answers the outcome and what each node received and produced. It stores nothing: the caller saves the run.
+
+1. The trigger comes first, then the steps in order.
+2. If there is a condition, the engine reads its key path. `equals` and `contains` compare text exactly, so `Monday` and `monday` are different. `true` runs `then`, `false` runs `else`. An empty branch does nothing, and the run succeeds.
+3. Before a node runs, each `{{ node.key }}` in its parameters is replaced by the value, as plain text, once. Nothing is evaluated.
+
+| Case | What happens |
+|---|---|
+| a value is missing (the node that should have published it did not) | the node does **not** run, and its record says which values are missing. The run is `failed` and stops |
+| the condition's value is missing | no branch runs. The run is `failed`, and `condition.error` says which value is missing |
+| a node throws an error | the run is `failed` and stops, and the node's record has the error message |
+| a node type is not registered anymore | the same: the node fails with a reason |
+
+Nodes that already ran are not undone. There is no retry yet (#69).
+
 ## API description (OpenAPI)
 
 With the server running: the browsable page is at `localhost:8080/docs`, and the JSON description at `localhost:8080/docs/openapi.json`. It covers every route, with its `400`, `401` and `404` answers, and is the contract for the web and mobile clients.
