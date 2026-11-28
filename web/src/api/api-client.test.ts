@@ -1,4 +1,8 @@
-import { ApiError, callServer } from './api-client.ts';
+import {
+  ApiError,
+  callServer,
+  SERVER_UNREACHABLE_STATUS,
+} from './api-client.ts';
 
 const fakeFetch = vi.fn<typeof fetch>();
 
@@ -32,8 +36,27 @@ describe('callServer', () => {
     const answer = await callServer<{ status: string }>('/ping');
 
     expect(answer).toEqual({ status: 'ok' });
-    expect(sentRequest().address).toBe('http://server.test/ping');
     expect(sentRequest().request.method).toBe('GET');
+  });
+
+  it('keeps the path of the server address, without a double slash', async () => {
+    answerWith(200, { status: 'ok' });
+
+    await callServer('/ping');
+
+    expect(sentRequest().address).toBe('http://server.test/api/ping');
+  });
+
+  it('turns an unreachable server into an ApiError', async () => {
+    fakeFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const failedCall = callServer('/ping');
+
+    await expect(failedCall).rejects.toMatchObject({
+      name: 'ApiError',
+      statusCode: SERVER_UNREACHABLE_STATUS,
+      fieldErrors: [],
+    });
   });
 
   it('sends the body as JSON and the session token as a bearer token', async () => {
