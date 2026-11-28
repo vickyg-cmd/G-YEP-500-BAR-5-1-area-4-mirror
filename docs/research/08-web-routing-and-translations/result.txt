@@ -1,0 +1,16 @@
+1. Gzipped JavaScript of each candidate, and what it adds to plain React
+   baseline           65.9 KiB   +0.0 KiB
+   react-router       78.6 KiB   +12.8 KiB
+   tanstack-router    91.4 KiB   +25.5 KiB
+   react-i18next      83.6 KiB   +17.7 KiB
+   dictionary         65.9 KiB   +0.1 KiB
+
+2. Type errors for a forgotten translation and a misspelled key (2 mistakes per file)
+   dictionary-mistakes.ts       2 of 2 caught
+      mistakes/dictionary-mistakes.ts(4,3): error TS2741: Property 'title' is missing in type '{}' but required in type '{ title: string; }'.
+      mistakes/dictionary-mistakes.ts(7,44): error TS2551: Property 'titel' does not exist on type '{ title: string; }'. Did you mean 'title'?
+   react-i18next-mistakes.ts    0 of 2 caught
+
+3. What react-i18next shows at runtime, with no error
+   forgotten French text: "login.title"
+   misspelled key:        "login.titel"
