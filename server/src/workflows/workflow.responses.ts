@@ -107,6 +107,19 @@ export class RunNodeResponse {
 
   @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
   output: Record<string, string>;
+
+  @ApiPropertyOptional({ description: 'Why this node failed' })
+  error?: string;
+}
+
+export class RunConditionResponse {
+  @ApiPropertyOptional({
+    description: 'true ran "then", false ran "else". Missing if it failed',
+  })
+  result?: boolean;
+
+  @ApiPropertyOptional({ description: 'Why the condition failed' })
+  error?: string;
 }
 
 export class RunResponse {
@@ -130,4 +143,10 @@ export class RunResponse {
 
   @ApiProperty({ type: [RunNodeResponse] })
   nodes: RunNodeResponse[];
+
+  @ApiPropertyOptional({
+    type: RunConditionResponse,
+    description: 'Only for a run that reached the condition',
+  })
+  condition?: RunConditionResponse;
 }
