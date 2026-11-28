@@ -30,7 +30,7 @@ async function logInAs(email: string): Promise<string> {
   return `Bearer ${(login.body as { token: string }).token}`;
 }
 
-/** Uses the interim catalogue of node-catalogue.ts. */
+/** Uses node types of the registered services. */
 function validDefinition() {
   return {
     trigger: {
