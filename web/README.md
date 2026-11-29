@@ -13,10 +13,11 @@ npm run dev     # http://localhost:5173
 
 | Address | Page |
 |---|---|
-| `/login` | log in (form in #72) |
-| `/register` | create an account (form in #72) |
-| `/workflows` | the user's workflows (list in #74) |
-| `/workflows/new` | the builder: create a workflow |
+| `/login` | log in |
+| `/register` | create an account, then log in |
+| `/workflows` | the user's workflows, each with its state and an enable or disable button, and a link to the builder. Needs a session |
+| `/workflows/new` | the builder: create a workflow. Needs a session |
+| `/workflows/:id` | one workflow: its state, its runs, and for each run what every node received and produced. Needs a session |
 | `/` | sends to `/workflows` |
 | anything else | page not found |
 
@@ -52,10 +53,13 @@ Without `VITE_SERVER_ADDRESS`, the build still passes, because CI builds without
 
 | File | What |
 |---|---|
+| `pages/WorkflowBuilderPage.tsx` | loads `about.json` with `useServerData()`, then shows the form |
+| `builder/WorkflowBuilderForm.tsx` | the form: it holds the workflow being built and saves it with `useServer()`, so the session token is sent |
 | `builder/workflow-draft.ts` | the form's data, and pure functions: the request sent to `POST /workflows`, the `{{ node.key }}` values each node can use |
 | `builder/NodeFields.tsx` | one trigger or REAction: its type, its parameters, the values it can use and what it offers |
 | `builder/ReactionList.tsx` | a list of REActions with "add" and "remove": the steps, or one branch of the condition |
 | `builder/ConditionFields.tsx` | the optional condition and its two branches |
+| `builder/SaveErrorSummary.tsx` | the list of everything the server refused, at the top of the form |
 
 The Actions and REActions come only from `about.json`. Each field's `id` is the path the server uses in its errors, such as `definition.steps[0].params.content`, so a `400` is shown next to its field.
 
@@ -78,6 +82,18 @@ Every failure is an `ApiError`, with `statusCode`, `message` and `fieldErrors`, 
 | `400` | a field is wrong | one `{ path, message }` per field (the server's error shape), to show next to each field |
 | `401`, `404`, ... | the server refused | empty |
 | `0` (`SERVER_UNREACHABLE_STATUS`) | the server cannot be reached: it is stopped, or the address is wrong | empty |
+
+### The session
+
+After login, the token is kept in `sessionStorage` (`src/session/stored-session.ts`): it survives a reload, and the browser forgets it when the tab is closed. Why not `localStorage`, memory or a cookie, with an experiment: [research 09](../docs/research/09-web-session-storage.md).
+
+| Need | Use |
+|---|---|
+| a page that needs a session | put its `<Route>` inside `<RequireSession />` in `AppRoutes.tsx`: without a session, it sends to `/login`, then back after login |
+| call the server as the user | `const callWithSession = useServer();` then `await callWithSession('/workflows')`: the token is added. A `401` forgets the session and opens `/login` |
+| who is logged in | `const { session } = useSession();` |
+
+"Log out" in the menu deletes the session on the server too, so the token stops working everywhere.
 
 ### Texts
 

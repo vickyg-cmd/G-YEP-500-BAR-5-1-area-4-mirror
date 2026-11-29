@@ -4,19 +4,28 @@ import { LoginPage } from './pages/LoginPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage.tsx';
+import { WorkflowPage } from './pages/WorkflowPage.tsx';
 import { WorkflowsPage } from './pages/WorkflowsPage.tsx';
+import { RequireSession } from './session/RequireSession.tsx';
+import { SessionProvider } from './session/SessionProvider.tsx';
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/workflows" replace />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="register" element={<RegisterPage />} />
-        <Route path="workflows" element={<WorkflowsPage />} />
-        <Route path="workflows/new" element={<WorkflowBuilderPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <SessionProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<Navigate to="/workflows" replace />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+          {/* Every page that needs a session goes inside this route. */}
+          <Route element={<RequireSession />}>
+            <Route path="workflows" element={<WorkflowsPage />} />
+            <Route path="workflows/new" element={<WorkflowBuilderPage />} />
+            <Route path="workflows/:workflowId" element={<WorkflowPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </SessionProvider>
   );
 }
