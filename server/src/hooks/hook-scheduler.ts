@@ -22,10 +22,14 @@ import {
   HANDLED_EVENTS_REPOSITORY,
   type HandledEventsRepository,
 } from './handled-events.repository.js';
+import {
+  DEFAULT_HOOK_SETTINGS,
+  HOOK_SETTINGS,
+  type HookSettings,
+} from './hook-settings.js';
 import { withTimeout } from './with-timeout.js';
 
-export const CHECK_INTERVAL_IN_MILLISECONDS = 30_000;
-export const ACTION_TIMEOUT_IN_MILLISECONDS = 10_000;
+const MILLISECONDS_PER_SECOND = 1000;
 
 @Injectable()
 export class HookScheduler
@@ -44,12 +48,14 @@ export class HookScheduler
     private readonly runs: RunsRepository,
     private readonly registry: NodeRegistry,
     private readonly engine: WorkflowEngine,
+    @Inject(HOOK_SETTINGS)
+    private readonly settings: HookSettings = DEFAULT_HOOK_SETTINGS,
   ) {}
 
   onApplicationBootstrap() {
     this.checkTimer = setInterval(
       () => void this.checkAllWorkflows(new Date()),
-      CHECK_INTERVAL_IN_MILLISECONDS,
+      this.settings.checkIntervalInSeconds * MILLISECONDS_PER_SECOND,
     );
     this.checkTimer.unref();
   }
@@ -116,8 +122,8 @@ export class HookScheduler
     try {
       return await withTimeout(
         triggerType.execute(trigger.params, context),
-        ACTION_TIMEOUT_IN_MILLISECONDS,
-        `no answer within ${ACTION_TIMEOUT_IN_MILLISECONDS / 1000} seconds`,
+        this.settings.actionTimeoutInSeconds * MILLISECONDS_PER_SECOND,
+        `no answer within ${this.settings.actionTimeoutInSeconds} seconds`,
       );
     } catch (error) {
       this.logger.warn(
