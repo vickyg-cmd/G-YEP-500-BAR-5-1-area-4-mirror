@@ -117,7 +117,26 @@ The condition is not a node type. It is the `condition` field of a workflow, run
 | a node throws an error | the run is `failed` and stops, and the node's record has the error message |
 | a node type is not registered anymore | the same: the node fails with a reason |
 
-Nodes that already ran are not undone. There is no retry yet (#69).
+Nodes that already ran are not undone. A REAction that throws is first retried (see Retries below): the run only fails once every attempt has failed.
+
+## Retries
+
+When a REAction fails, it is tried again, with a longer wait each time. With the default policy:
+
+| Attempt | Waits before it |
+|---|---|
+| 1 | nothing |
+| 2 | 1 second |
+| 3 | 2 seconds |
+
+If the 3rd attempt fails too, the node fails with `failed after 3 attempts: <last error>`, and the run is `failed`. Each failed attempt is written in the server log. Actions are not retried: the hook scheduler asks them again 30 seconds later.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RETRY_MAX_ATTEMPTS` | `3` | attempts in total, the first one included |
+| `RETRY_FIRST_DELAY_IN_MILLISECONDS` | `1000` | wait before the 2nd attempt. Each next wait is twice the one before |
+
+The retries live in `src/retries/` and wrap each REAction when the registry is built (`src/nodes/nodes.module.ts`). The engine does not know about them: removing the folder and that line removes the feature. Why this design, and its limits (a REAction may run twice if its answer is lost): [research 11](../docs/research/11-retries.md).
 
 ## Hooks
 
