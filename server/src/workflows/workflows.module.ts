@@ -13,5 +13,6 @@ import { WorkflowsService } from './workflows.service.js';
     WorkflowsService,
     { provide: WORKFLOWS_REPOSITORY, useClass: InMemoryWorkflowsRepository },
   ],
+  exports: [WORKFLOWS_REPOSITORY],
 })
 export class WorkflowsModule {}

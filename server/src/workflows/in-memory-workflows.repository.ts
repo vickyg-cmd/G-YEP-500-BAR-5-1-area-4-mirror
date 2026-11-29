@@ -35,6 +35,13 @@ export class InMemoryWorkflowsRepository implements WorkflowsRepository {
     return Promise.resolve(structuredClone(workflows));
   }
 
+  listEnabledWorkflows(): Promise<Workflow[]> {
+    const workflows = [...this.workflowsById.values()].filter(
+      (workflow) => workflow.enabled,
+    );
+    return Promise.resolve(structuredClone(workflows));
+  }
+
   findWorkflowOfOwner(
     ownerId: string,
     id: string,

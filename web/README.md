@@ -94,3 +94,16 @@ npm run build
 ```
 
 The tests replace `fetch` with a fake, so they need no running server.
+
+## Docker
+
+```sh
+docker build --build-arg VITE_SERVER_ADDRESS=http://localhost:8080 -t area-web .
+docker run --rm -p 5173:5173 area-web     # http://localhost:5173
+```
+
+The image has two steps. The first builds the page with Node. The second only holds the built page, served by nginx on port 5173 as a non-root user, so the final image has no sources and no development tools.
+
+- `VITE_SERVER_ADDRESS` is a **build argument**, not a setting read when the container starts: Vite writes it into the page when it builds. To change the server address, build the image again. Without it, the build stops with a message naming it.
+- Every address that is not a file answers `index.html` (`nginx.conf`), so opening or reloading `/workflows/new` shows the page instead of a 404.
+- The port stays 5173, so `WEB_CLIENT_ADDRESS` (the only website the server accepts) does not change between `npm run dev` and Docker.
