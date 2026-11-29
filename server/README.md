@@ -127,7 +127,7 @@ The hook scheduler in `src/hooks/` starts workflows with no client open. It star
 2. it asks each workflow's Action for its events (`execute` of the trigger);
 3. for each event, it records `(workflow id, event id)` as handled. Only if that pair is new does it start the run, through the engine.
 
-So an event starts **at most once**, even if the server stops in the middle of its run and starts again. Why this design, and its limits: [research 09](../docs/research/09-hook-events.md).
+So an event starts **at most once**, even if the server stops in the middle of its run and starts again. Why this design, and its limits: [research 10](../docs/research/10-hook-events.md).
 
 | Case | What happens |
 |---|---|

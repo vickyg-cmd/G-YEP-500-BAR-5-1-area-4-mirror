@@ -1,4 +1,4 @@
-# Research 09: how a hook avoids handling the same event twice, even after a restart
+# Research 10: how a hook avoids handling the same event twice, even after a restart
 
 Issue #62 (Timer service and hook scheduler). Date: 29/11/2026. Owner: kamal999A. Status: **decided**. This answers my architecture question in [`architecture-questions.md`](../architecture-questions.md). It affects ENG-RETRY (#69 and the Final), which needs the same "already done" record.
 
@@ -46,7 +46,7 @@ npx vitest run test/hooks test/nodes/timer.spec.ts --reporter=verbose
 
 [`hook-scheduler.spec.ts`](../../server/test/hooks/hook-scheduler.spec.ts) runs the real scheduler and the real engine with a fake Action, whose events the test chooses, and a fake REAction that counts how many times it starts. A "restart" is a second scheduler, created with either the same store of handled events or a new empty one. To stop "in the middle of a run", the REAction never finishes.
 
-Windows 11, Node 22.17.0, 29/11/2026. Full output in [`result.txt`](09-hook-events/result.txt).
+Windows 11, Node 22.17.0, 29/11/2026. Full output in [`result.txt`](10-hook-events/result.txt).
 
 | Case | Times the workflow started |
 |---|---|
