@@ -27,13 +27,15 @@ services:
       db:
         condition: service_healthy
 
-  # web:
-  #   build: ./web
-  #   env_file: .env
-  #   ports:
-  #     - "5173:5173"
-  #   depends_on:
-  #     - server
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_SERVER_ADDRESS: ${VITE_SERVER_ADDRESS}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
 
 volumes:
   db-data:

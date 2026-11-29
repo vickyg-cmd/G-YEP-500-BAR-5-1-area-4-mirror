@@ -17,8 +17,7 @@ curl localhost:8080/ping    # {"status":"ok"}
 |---------|------|
 | Server  | 8080 (or `PORT` in `.env`) |
 | Database | 5432 |
-
-The web client runs separately for now (`npm run dev` in `web/`). Its Docker service will be added when a Dockerfile exists.
+| Web | 5173 |
 
 ## Run locally (without Docker)
 
