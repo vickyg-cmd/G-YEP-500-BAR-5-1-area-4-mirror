@@ -17,8 +17,10 @@ import {
   HANDLED_EVENTS_REPOSITORY,
   type HandledEventsRepository,
 } from './handled-events.repository.js';
+import { withTimeout } from './with-timeout.js';
 
 export const CHECK_INTERVAL_IN_MILLISECONDS = 30_000;
+export const ACTION_TIMEOUT_IN_MILLISECONDS = 10_000;
 
 @Injectable()
 export class HookScheduler
@@ -57,10 +59,24 @@ export class HookScheduler
     try {
       const enabledWorkflows = await this.workflows.listEnabledWorkflows();
       for (const workflow of enabledWorkflows) {
-        await this.checkWorkflow(workflow, now);
+        await this.checkWorkflowSafely(workflow, now);
       }
+    } catch (error) {
+      this.logger.error(
+        `The enabled workflows could not be listed: ${describeError(error)}`,
+      );
     } finally {
       this.isChecking = false;
+    }
+  }
+
+  private async checkWorkflowSafely(workflow: Workflow, now: Date) {
+    try {
+      await this.checkWorkflow(workflow, now);
+    } catch (error) {
+      this.logger.error(
+        `Workflow ${workflow.id} could not be checked: ${describeError(error)}`,
+      );
     }
   }
 
@@ -91,10 +107,15 @@ export class HookScheduler
       return [];
     }
     try {
-      return await triggerType.execute(trigger.params, context);
+      return await withTimeout(
+        triggerType.execute(trigger.params, context),
+        ACTION_TIMEOUT_IN_MILLISECONDS,
+        `no answer within ${ACTION_TIMEOUT_IN_MILLISECONDS / 1000} seconds`,
+      );
     } catch (error) {
-      const reason = error instanceof Error ? error.message : 'unknown error';
-      this.logger.warn(`Workflow ${workflow.id}: its Action failed: ${reason}`);
+      this.logger.warn(
+        `Workflow ${workflow.id}: its Action failed: ${describeError(error)}`,
+      );
       return [];
     }
   }
@@ -104,13 +125,23 @@ export class HookScheduler
     occurrence: Occurrence,
     context: NodeContext,
   ) {
-    const result = await this.engine.run(
-      workflow.definition,
-      occurrence.values,
-      context,
-    );
-    this.logger.log(
-      `Workflow ${workflow.id}, event ${occurrence.id}: ${result.outcome}`,
-    );
+    try {
+      const result = await this.engine.run(
+        workflow.definition,
+        occurrence.values,
+        context,
+      );
+      this.logger.log(
+        `Workflow ${workflow.id}, event ${occurrence.id}: ${result.outcome}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Workflow ${workflow.id}, event ${occurrence.id}: the run stopped: ${describeError(error)}`,
+      );
+    }
   }
+}
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : 'unknown error';
 }
