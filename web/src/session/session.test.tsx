@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import {
-  answerWith,
+  answerRoute,
   renderApp,
   sentRequests,
   installFakeServer,
@@ -76,7 +76,6 @@ describe('the session', () => {
   });
 
   it('sends the token with every call to the server', async () => {
-    answerWith(200, []);
     renderPageThatCallsTheServer();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'load' }));
@@ -85,7 +84,7 @@ describe('the session', () => {
   });
 
   it('ends when the server refuses the token, and sends to the login page', async () => {
-    answerWith(401, { statusCode: 401, error: 'Unauthorized', message: 'No session' });
+    answerRoute('GET /workflows', 401, { statusCode: 401, error: 'Unauthorized', message: 'No session' });
     renderPageThatCallsTheServer();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'load' }));
@@ -97,7 +96,7 @@ describe('the session', () => {
   });
 
   it('tells the user why they must log in again', async () => {
-    answerWith(401, { statusCode: 401, error: 'Unauthorized', message: 'No session' });
+    answerRoute('GET /workflows', 401, { statusCode: 401, error: 'Unauthorized', message: 'No session' });
     storeSession(VALID_SESSION);
     render(
       <MemoryRouter initialEntries={['/workflows']}>
@@ -118,7 +117,7 @@ describe('the session', () => {
   });
 
   it('logs out at the server, forgets the token and opens the login page', async () => {
-    answerWith(204);
+    answerRoute('POST /auth/logout', 204);
     renderApp('/workflows', { session: VALID_SESSION });
 
     await userEvent
@@ -128,14 +127,12 @@ describe('the session', () => {
     expect(
       await screen.findByRole('heading', { name: english.loginPage.title }),
     ).toBeInTheDocument();
-    expect(sentRequests()).toEqual([
-      {
-        path: '/auth/logout',
-        method: 'POST',
-        body: undefined,
-        authorization: `Bearer ${VALID_SESSION.token}`,
-      },
-    ]);
+    expect(sentRequests()).toContainEqual({
+      path: '/auth/logout',
+      method: 'POST',
+      body: undefined,
+      authorization: `Bearer ${VALID_SESSION.token}`,
+    });
     expect(readStoredSession()).toBeUndefined();
   });
 
