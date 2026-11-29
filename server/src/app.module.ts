@@ -3,10 +3,19 @@ import { AboutModule } from './about/about.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { EngineModule } from './engine/engine.module.js';
 import { HealthModule } from './health/health.module.js';
+import { HooksModule } from './hooks/hooks.module.js';
 import { PingModule } from './ping/ping.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
 
 @Module({
-  imports: [AboutModule, AuthModule, EngineModule, HealthModule, PingModule, WorkflowsModule],
+  imports: [
+    AboutModule,
+    AuthModule,
+    EngineModule,
+    HealthModule,
+    HooksModule,
+    PingModule,
+    WorkflowsModule,
+  ],
 })
 export class AppModule {}

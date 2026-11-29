@@ -65,7 +65,7 @@ Replace `trigger.weekday` with `trigger.password` and the save is refused: the t
 
 Another user's workflow answers `404 Workflow not found`, exactly like one that does not exist, so an id does not tell whether it exists. An id that is not a UUID is a `400`.
 
-**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. `timer.every_minutes` and `todoist.create_task` are declared, so workflows can be saved, but they do nothing yet: their code comes with #62 and #66.
+**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. The Timer Actions fire (see Hooks below), but `todoist.create_task` does nothing yet: its code comes with #66.
 
 ## Services, Actions and REActions
 
@@ -118,6 +118,37 @@ The condition is not a node type. It is the `condition` field of a workflow, run
 | a node type is not registered anymore | the same: the node fails with a reason |
 
 Nodes that already ran are not undone. There is no retry yet (#69).
+
+## Hooks
+
+The hook scheduler in `src/hooks/` starts workflows with no client open. It starts with the server, and every 30 seconds:
+
+1. it lists the enabled workflows of every user;
+2. it asks each workflow's Action for its events (`execute` of the trigger);
+3. for each event, it records `(workflow id, event id)` as handled. Only if that pair is new does it start the run, through the engine.
+
+So an event starts **at most once**, even if the server stops in the middle of its run and starts again. Why this design, and its limits: [research 10](../docs/research/10-hook-events.md).
+
+| Case | What happens |
+|---|---|
+| the same event at the next check | skipped |
+| an Action fails, for example its service is down | a warning in the log, and the other workflows are still checked |
+| an Action does not answer within 10 seconds | it counts as failed for this check, and the other workflows are still checked |
+| a workflow cannot be checked, for example the database fails while recording its event | an error in the log, and the other workflows are still checked. The server keeps running |
+| the enabled workflows cannot be listed | an error in the log, and the next check tries again 30 seconds later |
+| a run is slow | the next checks do not wait for it |
+| a workflow is disabled | its Action is not asked anymore |
+
+The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekday` (`Monday` to `Sunday`), in UTC.
+
+| Action | Parameter | Fires |
+|---|---|---|
+| `timer.every_minutes` | `minutes`, from 1 to 1440 | once per period of that length, counted from midnight UTC |
+| `timer.daily_at` | `time`, `HH:MM` in UTC | once a day, at the first check in the hour after that time |
+
+`timer.every_minutes` also fires at the first check after the workflow is saved, because the current period has already started. "Every 60 minutes" saved at 10:59 fires at about 10:59, then at 11:00.
+
+**Kept in memory for now:** the handled events, until the database (#89). A real restart of the server empties them today; the `handled_events` table comes next, behind the same `HandledEventsRepository`.
 
 ## API description (OpenAPI)
 
