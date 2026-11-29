@@ -1,6 +1,8 @@
 export const english = {
   application: {
     name: 'AREA',
+    /** How dates are written (Intl.DateTimeFormat). */
+    locale: 'en-GB',
   },
   navigation: {
     label: 'Main menu',
@@ -35,8 +37,39 @@ export const english = {
       'The server cannot be reached. Check your connection and try again.',
     unexpected: 'Something went wrong. Please try again.',
   },
+  workflows: {
+    loading: 'Loading…',
+    enabled: 'Enabled',
+    disabled: 'Disabled',
+    enable: 'Enable',
+    disable: 'Disable',
+    saveFailed: 'The change was not saved. Please try again.',
+  },
   workflowsPage: {
     title: 'Your workflows',
+    empty: 'You have no workflows yet.',
+  },
+  workflowPage: {
+    title: 'Workflow',
+    notFoundTitle: 'Workflow not found',
+    notFound: 'This workflow does not exist, or it is not yours.',
+    backToList: 'Back to your workflows',
+    runsTitle: 'Runs',
+    noRuns: 'This workflow has not run yet.',
+    outcome: {
+      running: 'Running',
+      succeeded: 'Succeeded',
+      failed: 'Failed',
+    },
+    received: 'Received',
+    produced: 'Produced',
+    key: 'Key',
+    value: 'Value',
+    nothing: 'Nothing',
+    nodeError: 'Error',
+    condition: 'Condition',
+    conditionTrue: 'true, the "then" steps ran',
+    conditionFalse: 'false, the "else" steps ran',
   },
   notFoundPage: {
     title: 'Page not found',

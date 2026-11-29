@@ -3,6 +3,7 @@ import { AppLayout } from './layout/AppLayout.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
+import { WorkflowPage } from './pages/WorkflowPage.tsx';
 import { WorkflowsPage } from './pages/WorkflowsPage.tsx';
 import { RequireSession } from './session/RequireSession.tsx';
 import { SessionProvider } from './session/SessionProvider.tsx';
@@ -18,6 +19,7 @@ export function AppRoutes() {
           {/* Every page that needs a session goes inside this route. */}
           <Route element={<RequireSession />}>
             <Route path="workflows" element={<WorkflowsPage />} />
+            <Route path="workflows/:workflowId" element={<WorkflowPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -1,6 +1,12 @@
 import { screen } from '@testing-library/react';
-import { renderApp, VALID_SESSION } from './testing/render-app.tsx';
+import {
+  installFakeServer,
+  renderApp,
+  VALID_SESSION,
+} from './testing/render-app.tsx';
 import { english } from './translations/english.ts';
+
+installFakeServer();
 
 function pageHeading() {
   return screen.getByRole('heading', { level: 1 });
