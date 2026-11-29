@@ -33,7 +33,7 @@ export class AuthController {
   @Post('register')
   @ApiCreatedResponse({ type: PublicUserResponse })
   @ApiInvalidRequest(
-    'Email already used, invalid email, password shorter than 8 or longer than 128 characters, or unknown field',
+    'Email already used, invalid email, password shorter than 15 or longer than 128 characters, or unknown field',
   )
   register(@Body() body: RegisterBody): Promise<PublicUser> {
     return this.authService.register(body.email, body.password);

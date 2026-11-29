@@ -15,6 +15,7 @@
     "start:prod": "node dist/main.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "migration:run": "typeorm-ts-node-esm migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-esm migration:revert -d src/database/data-source.ts",
     "migration:generate": "typeorm-ts-node-esm migration:generate -d src/database/data-source.ts"
@@ -40,6 +41,7 @@
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "dotenv": "^18.0.10",
     "fast-check": "^4.11.0",
     "oxlint": "^1.58.0",

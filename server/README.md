@@ -56,7 +56,7 @@ This is required by the SEC-GDPR feature. If a table must survive its user being
 
 | Route | Needs a session | Answers |
 |---|---|---|
-| `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 8 or longer than 128 characters, unknown field) |
+| `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 15 or longer than 128 characters, unknown field) |
 | `POST /auth/login` `{ "email", "password" }` | no | `200 { token, expiresAt }`, or `401 Invalid email or password` |
 | `GET /auth/me` | yes | `200 { id, email }` |
 | `POST /auth/logout` | yes | `204`: this token stops working, the other devices stay logged in |
@@ -104,7 +104,59 @@ Replace `trigger.weekday` with `trigger.password` and the save is refused: the t
 
 Another user's workflow answers `404 Workflow not found`, exactly like one that does not exist, so an id does not tell whether it exists. An id that is not a UUID is a `400`.
 
-**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. The node types come from a stand-in list in `src/workflows/node-catalogue.ts` (a Timer trigger and a Todoist reaction) until the registry (#61) replaces it.
+**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. `timer.every_minutes` and `todoist.create_task` are declared, so workflows can be saved, but they do nothing yet: their code comes with #62 and #66.
+
+## Services, Actions and REActions
+
+`GET /about.json` needs no session. It lists what this server offers, so the clients hard-code no catalogue:
+
+```json
+{ "version": 1, "services": [ {
+  "id": "todoist", "name": "Todoist", "description": "A to-do list.",
+  "actions": [],
+  "reactions": [ {
+    "id": "todoist.create_task", "description": "Create a task",
+    "parameters": [ { "name": "content", "description": "Text of the task", "required": true } ],
+    "publishes": ["task_id", "url"] } ] } ] }
+```
+
+Adding a node type does not change this shape. If the shape changes, `version` goes up.
+
+### Adding a node type
+
+Every Action and REAction follows the interface in [`src/nodes/node-type.ts`](src/nodes/node-type.ts):
+
+| Part | What it is |
+|---|---|
+| `id`, `kind`, `description` | `<service>.<name>`, then `trigger` (an Action) or `reaction` |
+| `parameters` | what the user fills in, each with a description and `required` |
+| `publishes` | the keys later nodes read as `{{ <node id>.<key> }}` |
+| `validateParameters` | checks the plain values when a workflow is saved. Empty required values are already refused |
+| `execute` | an Action answers the events it found, each with an id that stays the same for the same event. A REAction does its work and answers a value for each published key |
+
+1. Add the node type to its file in `src/nodes/services/`.
+2. For a new service, also create that file and add one line to [`src/nodes/registered-services.ts`](src/nodes/registered-services.ts).
+
+Nothing else changes: saving a workflow and `about.json` read the same registry. A wrong declaration (an id used twice, an id that does not start with its service) stops the server at start-up.
+
+The condition is not a node type. It is the `condition` field of a workflow, run by the engine.
+
+## How a workflow runs
+
+`WorkflowEngine.run(workflow, values, context)` in `src/engine/` runs a saved workflow once its Action has fired. `values` is what the Action published. The engine answers the outcome and what each node received and produced. It stores nothing: the caller saves the run.
+
+1. The trigger comes first, then the steps in order.
+2. If there is a condition, the engine reads its key path. `equals` and `contains` compare text exactly, so `Monday` and `monday` are different. `true` runs `then`, `false` runs `else`. An empty branch does nothing, and the run succeeds.
+3. Before a node runs, each `{{ node.key }}` in its parameters is replaced by the value, as plain text, once. Nothing is evaluated.
+
+| Case | What happens |
+|---|---|
+| a value is missing (the node that should have published it did not) | the node does **not** run, and its record says which values are missing. The run is `failed` and stops |
+| the condition's value is missing | no branch runs. The run is `failed`, and `condition.error` says which value is missing |
+| a node throws an error | the run is `failed` and stops, and the node's record has the error message |
+| a node type is not registered anymore | the same: the node fails with a reason |
+
+Nodes that already ran are not undone. There is no retry yet (#69).
 
 ## API description (OpenAPI)
 
@@ -130,7 +182,7 @@ Every error has the same JSON shape, for both clients:
 
 ## Workflows: what is checked when one is saved
 
-`validateWorkflow(body, catalogue)` in `src/workflows/definition/` is a pure function: no NestJS and no database. It receives the raw JSON body and returns every problem with its path, for example `steps[1].params.message`. The catalogue comes from the node registry (#61): for each node type, its `kind` (trigger or reaction), its parameters with `required`, and the keys it publishes. The condition is not a node type: it is the `condition` field of the workflow.
+`validateWorkflow(body, catalogue)` in `src/workflows/definition/` is a pure function: no NestJS and no database. It receives the raw JSON body and returns every problem with its path, for example `steps[1].params.message`. The catalogue comes from the node registry: for each node type, its `kind` (trigger or reaction), its parameters with `required`, and the keys it publishes. The condition is not a node type: it is the `condition` field of the workflow.
 
 ```json
 {
@@ -161,8 +213,11 @@ Why these choices, the 25 hostile placeholders that are refused, and the mutatio
 ```sh
 npm run lint
 npm test
+npm run coverage   # lines and branches covered by the tests
 npm run build
 ```
+
+Coverage on 27/11: 99 % of lines. The validator (`src/workflows/definition/`) is at 100 % of lines and branches. Most branches left are in decorators: TypeScript adds a hidden branch to each decorated property type. The others are code that only runs on a bug, such as `@Session()` used on a public route.
 
 ## Docker
 

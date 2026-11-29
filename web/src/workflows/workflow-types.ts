@@ -1,0 +1,27 @@
+// The workflow API's answers, as the server's OpenAPI description gives them
+// (/docs on the server). Dates arrive as ISO strings.
+
+export interface WorkflowSummary {
+  id: string;
+  name: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RunNode {
+  nodeId: string;
+  input: Record<string, string>;
+  output: Record<string, string>;
+  error?: string;
+}
+
+export interface Run {
+  id: string;
+  workflowId: string;
+  startedAt: string;
+  finishedAt?: string;
+  outcome: 'running' | 'succeeded' | 'failed';
+  nodes: RunNode[];
+  condition?: { result?: boolean; error?: string };
+}

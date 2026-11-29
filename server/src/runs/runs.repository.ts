@@ -4,6 +4,14 @@ export interface RunNode {
   nodeId: string;
   input: Record<string, string>;
   output: Record<string, string>;
+  /** Why this node failed. Only the last node of a failed run can have it. */
+  error?: string;
+}
+
+export interface RunCondition {
+  /** Which branch ran: true is "then". Missing when the condition failed. */
+  result?: boolean;
+  error?: string;
 }
 
 export interface Run {
@@ -13,6 +21,8 @@ export interface Run {
   finishedAt: Date | undefined;
   outcome: 'running' | 'succeeded' | 'failed';
   nodes: RunNode[];
+  /** Only for a run that reached the condition. */
+  condition?: RunCondition;
 }
 
 export interface RunsRepository {

@@ -4,7 +4,7 @@ Status: **proposed**, to confirm by the whole team. Date: 16/11/2026.
 
 ## Method: Kanban with WIP limits, inside the subject's milestones
 
-We work from one shared **GitHub Projects** board. Each task of [project-wbs.md](project-wbs.md) is a GitHub issue, assigned to its owner, that moves through **To do → Doing → Review → Done**, with a **Blocked** column for anything waiting on someone else. The milestones (Plan 16/11, MVP 01/12, Final 05/01) are our only fixed dates; we do not add sprints on top of them.
+We work from one shared **GitHub Projects** board. Each task of [project-wbs.md](project-wbs.md) is a GitHub issue, assigned to its owner, that moves through **Backlog → Ready → Doing → Review → Done**, with a **Blocked** column for anything waiting on someone else. The milestones (Plan 16/11, MVP 01/12, Final 03/01) are our only fixed dates; we do not add sprints on top of them.
 
 ### Why Kanban, for this project
 
@@ -32,7 +32,7 @@ This is a reasoned choice, not a measured one: we have not run the project under
 
 ## How a task moves
 
-1. Take an issue from To do, assign yourself, move it to Doing.
+1. Take one of your issues from Ready, check that you are assigned, move it to Doing.
 2. Create the branch from an up-to-date `main`, named `<issue number>-<short name>`.
 3. Several small commits, split by kind of work: code, tests, documentation.
 4. A pull request with `Closes #<issue>`, reviewed by at least one other member. Move the issue to Review.
@@ -50,7 +50,7 @@ For each need: the options we compared, why we chose one for this project, and w
 | Trello | a second place to keep up to date: the status of a card has to be copied by hand from the pull request, and the two drift apart |
 | Jira | made for larger teams, with configuration time and its own accounts. It only connects to GitHub through an extra app |
 
-**Chosen: GitHub Issues and GitHub Projects.** Issues are proven: we used them during the Plan week. The board is not set up yet; we create it on 17/11, and check at the MVP that every issue in Doing has an assignee and every closed issue has its pull request.
+**Chosen: GitHub Issues and GitHub Projects.** Issues are proven: we used them during the Plan week. The board is set up as the GitHub project "AREA — G-YEP-500". We check at the MVP that every issue in Doing has an assignee and every closed issue has its pull request.
 
 ### Code and review
 
@@ -59,7 +59,14 @@ For each need: the options we compared, why we chose one for this project, and w
 | **One branch and one pull request per task, one review before merging** | someone else reads every change before it reaches `main`, and the pull request keeps the discussion next to the code |
 | Pushing directly to `main` | faster, but nobody checks the change, and two people can break each other's work |
 
-**Chosen: branches and pull requests, proven.** 18 pull requests were merged between 14/11 and 16/11, by two different members. Two commits still went directly to `main`, so we turn on **branch protection** on `main`: a pull request and one approval are required, and later a green CI. Check: a direct push to `main` is refused.
+**Chosen: branches and pull requests, proven.** 18 pull requests were merged between 14/11 and 16/11, by two different members. Two commits still went directly to `main`, so we wanted to turn on **branch protection** on `main`. We cannot: only an administrator of the repository can, and we have write access only. So the team follows this **rule for `main`**:
+
+- nobody pushes to `main`;
+- every change goes through a pull request;
+- one other member reviews and approves it before it is merged;
+- once CI exists, it is merged only when CI is green.
+
+GitHub does not enforce the rule, so each reviewer checks it before merging. Check: every change on `main` since this rule has its approved pull request.
 
 ### Automated checks (CI)
 
@@ -69,7 +76,7 @@ For each need: the options we compared, why we chose one for this project, and w
 | Jenkins | needs its own server, installed, hosted and kept up to date by us. The machine of the Stack B spike already runs one, which shows it is a service of its own |
 | GitLab CI | would mean moving the repository away from GitHub |
 
-**Chosen: GitHub Actions, not proven yet.** It is set up in task M05 (18/11), with lint, tests and build. Check: a pull request with a failing test shows a red check and cannot be merged.
+**Chosen: GitHub Actions, not proven yet.** It is set up in task M05 (18/11), with lint, tests and build. Check: a pull request with a failing test shows a red check, and we do not merge it.
 
 ### Team discussion
 
@@ -111,7 +118,7 @@ For each need: the options we compared, why we chose one for this project, and w
 
 | Practice | Why |
 |---|---|
-| pushing directly to `main` | the change is never reviewed. Branch protection makes it impossible |
+| pushing directly to `main` | the change is never reviewed. Our rule for `main` forbids it |
 | `git add .` | it can add `.env` or `node_modules` by mistake. We add files by name |
 | force-pushing a branch others use | it rewrites history that someone else has already built on |
 | one pull request for several tasks | it cannot be reviewed properly, and one problem blocks everything in it |
@@ -122,6 +129,6 @@ For each need: the options we compared, why we chose one for this project, and w
 - Did the Doing limit hold? How many issues were in Doing at the same time, at most.
 - How long a pull request waited for a review, on average. If it is more than one day, Review becomes our bottleneck and we change the rule.
 - How many blocked issues there were, and how long each stayed blocked.
-- The checks above: branch protection refuses a direct push, CI blocks a failing pull request, and every closed issue has its pull request.
+- The checks above: no direct push to `main`, no pull request merged without an approval or with a red CI, and every closed issue has its pull request.
 
 If the numbers show the method or a tool does not fit, we change it at the MVP and write down why.
