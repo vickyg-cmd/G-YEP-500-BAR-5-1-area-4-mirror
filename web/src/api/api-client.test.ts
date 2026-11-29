@@ -1,8 +1,5 @@
-import {
-  ApiError,
-  callServer,
-  SERVER_UNREACHABLE_STATUS,
-} from './api-client.ts';
+import { callServer } from './api-client.ts';
+import { ApiError, SERVER_UNREACHABLE_STATUS } from './api-error.ts';
 
 const fakeFetch = vi.fn<typeof fetch>();
 
