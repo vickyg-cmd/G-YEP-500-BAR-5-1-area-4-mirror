@@ -134,15 +134,15 @@ export class HookScheduler
   ) {
     const id = randomUUID();
     const startedAt = new Date();
-    await this.runs.saveRun({
-      id,
-      workflowId: workflow.id,
-      startedAt,
-      finishedAt: undefined,
-      outcome: 'running',
-      nodes: [],
-    });
     try {
+      await this.runs.saveRun({
+        id,
+        workflowId: workflow.id,
+        startedAt,
+        finishedAt: undefined,
+        outcome: 'running',
+        nodes: [],
+      });
       const result = await this.engine.run(
         workflow.definition,
         occurrence.values,
