@@ -1,0 +1,193 @@
+import { WorkflowEngine } from '../../src/engine/workflow-engine.js';
+import type { HandledEventsRepository } from '../../src/hooks/handled-events.repository.js';
+import { HookScheduler } from '../../src/hooks/hook-scheduler.js';
+import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
+import { NodeRegistry } from '../../src/nodes/node-registry.js';
+import type { Occurrence, Service } from '../../src/nodes/node-type.js';
+import type { WorkflowDefinition } from '../../src/workflows/definition/workflow-definition.js';
+import { InMemoryWorkflowsRepository } from '../../src/workflows/in-memory-workflows.repository.js';
+
+const NOW = new Date('2026-11-30T09:00:00.000Z');
+const NEW_MAIL: Occurrence = { id: 'mail-1', values: { subject: 'Invoice' } };
+const OTHER_MAIL: Occurrence = { id: 'mail-2', values: { subject: 'Hello' } };
+
+let eventsFoundByTheAction: Occurrence[];
+let runsNeverFinish: boolean;
+let startedRuns: string[];
+
+const fakeServices: Service[] = [
+  {
+    id: 'fake',
+    name: 'Fake',
+    description: 'A fake service',
+    nodeTypes: [
+      {
+        id: 'fake.new_mail',
+        kind: 'trigger',
+        description: 'A new mail',
+        parameters: {},
+        publishes: ['subject'],
+        validateParameters: () => [],
+        execute: () => Promise.resolve(eventsFoundByTheAction),
+      },
+      {
+        id: 'fake.broken_action',
+        kind: 'trigger',
+        description: 'An Action whose service is down',
+        parameters: {},
+        publishes: ['subject'],
+        validateParameters: () => [],
+        execute: () => Promise.reject(new Error('The service is down')),
+      },
+      {
+        id: 'fake.remember',
+        kind: 'reaction',
+        description: 'Remembers the text it receives',
+        parameters: { text: { description: 'Any text', required: true } },
+        publishes: [],
+        validateParameters: () => [],
+        execute: async ({ text }) => {
+          startedRuns.push(text!);
+          if (runsNeverFinish) {
+            await new Promise(() => {});
+          }
+          return {};
+        },
+      },
+    ],
+  },
+];
+
+const registry = new NodeRegistry(fakeServices);
+const engine = new WorkflowEngine(registry);
+let workflows: InMemoryWorkflowsRepository;
+
+function workflowStartedBy(actionType: string): WorkflowDefinition {
+  return {
+    trigger: { id: 'trigger', type: actionType, params: {} },
+    steps: [
+      {
+        id: 'remember_subject',
+        type: 'fake.remember',
+        params: { text: '{{ trigger.subject }}' },
+      },
+    ],
+  };
+}
+
+function saveWorkflow(ownerId: string, actionType = 'fake.new_mail') {
+  return workflows.createWorkflow({
+    ownerId,
+    name: 'Remember new mails',
+    definition: workflowStartedBy(actionType),
+  });
+}
+
+function startServer(handledEvents: HandledEventsRepository): HookScheduler {
+  return new HookScheduler(workflows, handledEvents, registry, engine);
+}
+
+function waitForStartedRuns() {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+async function check(scheduler: HookScheduler) {
+  await scheduler.checkAllWorkflows(NOW);
+  await waitForStartedRuns();
+}
+
+beforeEach(() => {
+  workflows = new InMemoryWorkflowsRepository();
+  eventsFoundByTheAction = [NEW_MAIL];
+  runsNeverFinish = false;
+  startedRuns = [];
+});
+
+describe('the hook scheduler', () => {
+  it('starts the workflow for a new event, with the values of the event', async () => {
+    await saveWorkflow('ana');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    await check(scheduler);
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+
+  it('does not start the same event again at the next check', async () => {
+    await saveWorkflow('ana');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    await check(scheduler);
+    await check(scheduler);
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+
+  it('starts the workflow again for a different event', async () => {
+    await saveWorkflow('ana');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    await check(scheduler);
+    eventsFoundByTheAction = [NEW_MAIL, OTHER_MAIL];
+    await check(scheduler);
+
+    expect(startedRuns).toEqual(['Invoice', 'Hello']);
+  });
+
+  it('checks the enabled workflows of every user, and skips disabled ones', async () => {
+    await saveWorkflow('ana');
+    await saveWorkflow('bob');
+    const disabledWorkflow = await saveWorkflow('carl');
+    await workflows.setWorkflowEnabled('carl', disabledWorkflow.id, false);
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    await check(scheduler);
+
+    expect(startedRuns).toEqual(['Invoice', 'Invoice']);
+  });
+
+  it('keeps checking the other workflows when one Action fails', async () => {
+    await saveWorkflow('ana', 'fake.broken_action');
+    await saveWorkflow('bob');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    await check(scheduler);
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+});
+
+describe('a restart of the server', () => {
+  it('does not start an event again when the server stops in the middle of its run', async () => {
+    await saveWorkflow('ana');
+    runsNeverFinish = true;
+    const storedHandledEvents = new InMemoryHandledEventsRepository();
+
+    await check(startServer(storedHandledEvents));
+    await check(startServer(storedHandledEvents));
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+
+  it('starts the same event twice if the handled events are not kept across the restart', async () => {
+    await saveWorkflow('ana');
+    runsNeverFinish = true;
+
+    await check(startServer(new InMemoryHandledEventsRepository()));
+    await check(startServer(new InMemoryHandledEventsRepository()));
+
+    expect(startedRuns).toEqual(['Invoice', 'Invoice']);
+  });
+
+  it('starts an event once when two servers check at the same moment', async () => {
+    await saveWorkflow('ana');
+    const sharedHandledEvents = new InMemoryHandledEventsRepository();
+
+    await Promise.all([
+      check(startServer(sharedHandledEvents)),
+      check(startServer(sharedHandledEvents)),
+    ]);
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+});
