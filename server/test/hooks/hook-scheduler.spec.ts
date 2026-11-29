@@ -1,6 +1,9 @@
 import { WorkflowEngine } from '../../src/engine/workflow-engine.js';
 import type { HandledEventsRepository } from '../../src/hooks/handled-events.repository.js';
-import { HookScheduler } from '../../src/hooks/hook-scheduler.js';
+import {
+  ACTION_TIMEOUT_IN_MILLISECONDS,
+  HookScheduler,
+} from '../../src/hooks/hook-scheduler.js';
 import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
 import { NodeRegistry } from '../../src/nodes/node-registry.js';
 import type { Occurrence, Service } from '../../src/nodes/node-type.js';
@@ -38,6 +41,15 @@ const fakeServices: Service[] = [
         publishes: ['subject'],
         validateParameters: () => [],
         execute: () => Promise.reject(new Error('The service is down')),
+      },
+      {
+        id: 'fake.silent_action',
+        kind: 'trigger',
+        description: 'An Action whose service never answers',
+        parameters: {},
+        publishes: ['subject'],
+        validateParameters: () => [],
+        execute: () => new Promise(() => {}),
       },
       {
         id: 'fake.remember',
@@ -187,6 +199,48 @@ describe('a restart of the server', () => {
       check(startServer(sharedHandledEvents)),
       check(startServer(sharedHandledEvents)),
     ]);
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+});
+
+describe('a failure during a check', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps the server running when the workflows cannot be listed', async () => {
+    vi.spyOn(workflows, 'listEnabledWorkflows').mockRejectedValueOnce(
+      new Error('The database is down'),
+    );
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    await expect(scheduler.checkAllWorkflows(NOW)).resolves.toBeUndefined();
+  });
+
+  it('still starts the other workflows when one cannot be recorded', async () => {
+    await saveWorkflow('ana');
+    await saveWorkflow('bob');
+    const handledEvents = new InMemoryHandledEventsRepository();
+    vi.spyOn(handledEvents, 'recordIfNew').mockRejectedValueOnce(
+      new Error('The database is down'),
+    );
+
+    await check(startServer(handledEvents));
+
+    expect(startedRuns).toEqual(['Invoice']);
+  });
+
+  it('gives up on an Action that does not answer, and checks the next workflows', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await saveWorkflow('ana', 'fake.silent_action');
+    await saveWorkflow('bob');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+
+    const checking = scheduler.checkAllWorkflows(NOW);
+    await vi.advanceTimersByTimeAsync(ACTION_TIMEOUT_IN_MILLISECONDS);
+    await checking;
+    await waitForStartedRuns();
 
     expect(startedRuns).toEqual(['Invoice']);
   });
