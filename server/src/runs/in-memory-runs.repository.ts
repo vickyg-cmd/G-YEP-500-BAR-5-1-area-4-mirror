@@ -6,7 +6,15 @@ export class InMemoryRunsRepository implements RunsRepository {
   private readonly runs: Run[] = [];
 
   saveRun(run: Run): Promise<void> {
-    this.runs.push(structuredClone(run));
+    const existing = this.runs.findIndex((r) => r.id === run.id);
+    if (existing !== -1) {
+      if (this.runs[existing]!.outcome !== 'running') {
+        return Promise.reject(new Error(`Run ${run.id} is already finished`));
+      }
+      this.runs[existing] = structuredClone(run);
+    } else {
+      this.runs.push(structuredClone(run));
+    }
     return Promise.resolve();
   }
 

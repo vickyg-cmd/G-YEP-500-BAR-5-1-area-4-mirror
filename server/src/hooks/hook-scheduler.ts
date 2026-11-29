@@ -132,23 +132,31 @@ export class HookScheduler
     occurrence: Occurrence,
     context: NodeContext,
   ) {
-    const startedAt = context.now;
+    const id = randomUUID();
+    const startedAt = new Date();
+    await this.runs.saveRun({
+      id,
+      workflowId: workflow.id,
+      startedAt,
+      finishedAt: undefined,
+      outcome: 'running',
+      nodes: [],
+    });
     try {
       const result = await this.engine.run(
         workflow.definition,
         occurrence.values,
         context,
       );
-      const run = {
-        id: randomUUID(),
+      await this.runs.saveRun({
+        id,
         workflowId: workflow.id,
         startedAt,
         finishedAt: new Date(),
         outcome: result.outcome,
         nodes: result.nodes,
         condition: result.condition,
-      };
-      await this.runs.saveRun(run);
+      });
       this.logger.log(
         `Workflow ${workflow.id}, event ${occurrence.id}: ${result.outcome}`,
       );
