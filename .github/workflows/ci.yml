@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  server:
+    name: "Server: lint, test, build"
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: area_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+        working-directory: server
+
+      - run: npm run lint
+        working-directory: server
+
+      - name: Test
+        working-directory: server
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: area_test
+          TEST_DB_NAME: area_test
+        run: npm test
+
+      - run: npm run build
+        working-directory: server
+
+  web:
+    name: "Web: lint, test, build"
+    runs-on: ubuntu-latest
+    if: hashFiles('web/package.json') != ''
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+        working-directory: web
+
+      - run: npm run lint
+        working-directory: web
+
+      - run: npm test
+        working-directory: web
+
+      - run: npm run build
+        working-directory: web
+
+  scan:
+    name: "Dependency scan (Trivy)"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan server
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: server
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          pkg-types: library
+
+      - name: Scan web
+        if: hashFiles('web/package.json') != ''
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: web
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          pkg-types: library
+
+      - name: Scan mobile
+        if: hashFiles('mobile/package.json') != ''
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: mobile
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          pkg-types: library
