@@ -84,7 +84,10 @@ describe('POST /auth/register', () => {
     });
 
     expect(response.status).toBe(400);
-    expect(response.body).toMatchObject({ message: 'Email already used' });
+    expect(response.body).toMatchObject({
+      message: 'Email already used',
+      errors: [{ path: 'email', message: 'Email already used' }],
+    });
   });
 
   it.each([
@@ -92,7 +95,9 @@ describe('POST /auth/register', () => {
     ['a missing password', { email: EMAIL }],
     ['an empty body', {}],
     ['an email that is not an address', { email: 'ana', password: PASSWORD }],
-    ['a password of 7 characters', { email: EMAIL, password: '1234567' }],
+    ['a password of 14 characters', { email: EMAIL, password: 'a'.repeat(14) }],
+    // One of the 10 most common passwords (research 06).
+    ['the password 12345678', { email: EMAIL, password: '12345678' }],
     [
       'a password of 129 characters',
       { email: EMAIL, password: 'a'.repeat(129) },
@@ -105,8 +110,8 @@ describe('POST /auth/register', () => {
     expect(response.status).toBe(400);
   });
 
-  it('accepts a password of exactly 8 characters', async () => {
-    const response = await register({ email: EMAIL, password: '12345678' });
+  it('accepts a password of exactly 15 characters', async () => {
+    const response = await register({ email: EMAIL, password: 'a'.repeat(15) });
 
     expect(response.status).toBe(201);
   });

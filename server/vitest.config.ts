@@ -7,5 +7,12 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['test/**/*.spec.ts'],
+    // main.ts only starts the server; the tests build the same application
+    // through createApplication().
+    coverage: {
+      include: ['src/**/*.ts'],
+      exclude: ['src/main.ts'],
+      reporter: ['text'],
+    },
   },
 });

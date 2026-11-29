@@ -1,0 +1,96 @@
+# Web client
+
+React with Vite and TypeScript (ADR 0001). The router is React Router and the texts are a typed dictionary: why, with measurements, in [research 08](../docs/research/08-web-routing-and-translations.md).
+
+## Run
+
+Copy `../.env.example` to `../.env` (the web client and the server share it), start the server (see `../server/README.md`), then from `web/`:
+
+```sh
+npm install
+npm run dev     # http://localhost:5173
+```
+
+| Address | Page |
+|---|---|
+| `/login` | log in |
+| `/register` | create an account, then log in |
+| `/workflows` | the user's workflows, each with its state and an enable or disable button (the builder comes in #73). Needs a session |
+| `/workflows/:id` | one workflow: its state, its runs, and for each run what every node received and produced. Needs a session |
+| `/` | sends to `/workflows` |
+| anything else | page not found |
+
+The server only accepts calls from `WEB_CLIENT_ADDRESS`, so keep it equal to the address `npm run dev` prints.
+
+## Settings
+
+| Variable | Used for |
+|---|---|
+| `VITE_SERVER_ADDRESS` | the address of the server, for example `http://localhost:8080`. A path is kept: `http://host/api` calls `http://host/api/ping` |
+
+Vite writes `VITE_` variables into the page when it builds it, so anyone can read them: never put a secret in one.
+
+Without `VITE_SERVER_ADDRESS`, the build still passes, because CI builds without a `.env` file. The page then stays blank, and the browser console shows `VITE_SERVER_ADDRESS is not set`. If the page is blank, open the console first.
+
+## Where things go
+
+| Folder | What |
+|---|---|
+| `src/AppRoutes.tsx` | every page and its address. A new page is one more `<Route>` |
+| `src/pages/` | one file per page. Each page starts with `<PageTitle>`: the browser tab title (WCAG 2.4.2) and its `<h1>` |
+| `src/layout/` | the menu and the frame around every page |
+| `src/api/api-client.ts` | `callServer()`, the only place that calls the server |
+| `src/translations/english.ts` | every text shown to the user |
+
+### Calling the server
+
+```ts
+import { ApiError, callServer } from '../api/api-client.ts';
+
+const session = await callServer<{ token: string; expiresAt: string }>('/auth/login', {
+  method: 'POST',
+  body: { email, password },
+});
+await callServer('/workflows', { sessionToken: session.token });
+```
+
+Every failure is an `ApiError`, with `statusCode`, `message` and `fieldErrors`, so a page handles only one kind of error:
+
+| `statusCode` | Meaning | `fieldErrors` |
+|---|---|---|
+| `400` | a field is wrong | one `{ path, message }` per field (the server's error shape), to show next to each field |
+| `401`, `404`, ... | the server refused | empty |
+| `0` (`SERVER_UNREACHABLE_STATUS`) | the server cannot be reached: it is stopped, or the address is wrong | empty |
+
+### The session
+
+After login, the token is kept in `sessionStorage` (`src/session/stored-session.ts`): it survives a reload, and the browser forgets it when the tab is closed. Why not `localStorage`, memory or a cookie, with an experiment: [research 09](../docs/research/09-web-session-storage.md).
+
+| Need | Use |
+|---|---|
+| a page that needs a session | put its `<Route>` inside `<RequireSession />` in `AppRoutes.tsx`: without a session, it sends to `/login`, then back after login |
+| call the server as the user | `const callWithSession = useServer();` then `await callWithSession('/workflows')`: the token is added. A `401` forgets the session and opens `/login` |
+| who is logged in | `const { session } = useSession();` |
+
+"Log out" in the menu deletes the session on the server too, so the token stops working everywhere.
+
+### Texts
+
+A page never writes a text itself. It reads it from `english.ts`:
+
+```tsx
+const texts = useTexts();
+return <button>{texts.loginPage.submit}</button>;
+```
+
+Add the text to `english.ts` first. The second language (FIN-21) will be a file `const french: Texts = { ... }`: if a text is missing or misspelled there, the build fails instead of showing a broken text.
+
+## Check
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+The tests replace `fetch` with a fake, so they need no running server.

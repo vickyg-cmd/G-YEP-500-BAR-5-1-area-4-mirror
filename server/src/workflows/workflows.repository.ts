@@ -22,6 +22,7 @@ export interface NewWorkflow {
 export interface WorkflowsRepository {
   createWorkflow(workflow: NewWorkflow): Promise<Workflow>;
   listWorkflowsOfOwner(ownerId: string): Promise<Workflow[]>;
+  listEnabledWorkflows(): Promise<Workflow[]>;
   findWorkflowOfOwner(
     ownerId: string,
     id: string,

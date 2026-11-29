@@ -1,13 +1,13 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { invalidRequest } from '../errors/invalid-request.js';
+import { invalidRequest, type ErrorDetail } from '../errors/invalid-request.js';
+import { checkParameterValues } from '../nodes/check-parameters.js';
+import { NodeRegistry } from '../nodes/node-registry.js';
 import {
   RUNS_REPOSITORY,
   type Run,
   type RunsRepository,
 } from '../runs/runs.repository.js';
 import { validateWorkflow } from './definition/validate-workflow.js';
-import type { NodeCatalogue } from './definition/workflow-definition.js';
-import { NODE_CATALOGUE } from './node-catalogue.js';
 import {
   WORKFLOWS_REPOSITORY,
   type Workflow,
@@ -29,7 +29,7 @@ export class WorkflowsService {
     @Inject(WORKFLOWS_REPOSITORY)
     private readonly workflows: WorkflowsRepository,
     @Inject(RUNS_REPOSITORY) private readonly runs: RunsRepository,
-    @Inject(NODE_CATALOGUE) private readonly catalogue: NodeCatalogue,
+    private readonly registry: NodeRegistry,
   ) {}
 
   async createWorkflow(
@@ -37,15 +37,14 @@ export class WorkflowsService {
     name: string,
     definition: unknown,
   ): Promise<PublicWorkflow> {
-    const result = validateWorkflow(definition, this.catalogue);
+    const result = validateWorkflow(definition, this.registry.catalogue);
     if (!result.ok) {
-      throw invalidRequest(
-        'Invalid workflow',
-        result.errors.map((error) => ({
-          path: error.path ? `definition.${error.path}` : 'definition',
-          message: error.message,
-        })),
-      );
+      throw invalidDefinition(result.errors);
+    }
+    // The values are checked once the shape is known to be right.
+    const valueProblems = checkParameterValues(result.workflow, this.registry);
+    if (valueProblems.length > 0) {
+      throw invalidDefinition(valueProblems);
     }
     const workflow = await this.workflows.createWorkflow({
       ownerId,
@@ -97,6 +96,16 @@ export class WorkflowsService {
     }
     return workflow;
   }
+}
+
+function invalidDefinition(errors: ErrorDetail[]) {
+  return invalidRequest(
+    'Invalid workflow',
+    errors.map((error) => ({
+      path: error.path ? `definition.${error.path}` : 'definition',
+      message: error.message,
+    })),
+  );
 }
 
 function toPublicWorkflow({
