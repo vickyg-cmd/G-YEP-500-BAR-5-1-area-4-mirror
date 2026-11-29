@@ -30,7 +30,7 @@ async function logInAs(email: string): Promise<string> {
   return `Bearer ${(login.body as { token: string }).token}`;
 }
 
-/** Uses the interim catalogue of node-catalogue.ts. */
+/** Uses node types of the registered services. */
 function validDefinition() {
   return {
     trigger: {
@@ -125,6 +125,18 @@ describe('POST /workflows', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ message: 'Invalid workflow' });
+  });
+
+  it('refuses a definition that is not an object, at the path "definition"', async () => {
+    const ana = await logInAs('ana@example.com');
+
+    const response = await createWorkflow(ana, 'not a workflow');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      message: 'Invalid workflow',
+      errors: [{ path: 'definition' }],
+    });
   });
 
   it('refuses a workflow without any reaction', async () => {
@@ -266,6 +278,10 @@ describe('GET /workflows/:id', () => {
       .set('Authorization', ana);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      message: 'The id is not a UUID',
+      errors: [{ path: 'id' }],
+    });
   });
 });
 

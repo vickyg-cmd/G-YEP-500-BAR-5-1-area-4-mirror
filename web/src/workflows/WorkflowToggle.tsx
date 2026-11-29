@@ -1,0 +1,60 @@
+import { useState } from 'react';
+import { useServer } from '../session/use-server.ts';
+import { useTexts } from '../translations/use-texts.ts';
+import type { WorkflowSummary } from './workflow-types.ts';
+
+interface WorkflowToggleProps {
+  workflow: WorkflowSummary;
+  /**
+   * The id of the element that names the workflow, read with the button, so
+   * "Disable" in a list says which workflow. Not needed when the page's title
+   * is the workflow's name.
+   */
+  nameId?: string;
+  onChange: (workflow: WorkflowSummary) => void;
+}
+
+/**
+ * The state of a workflow, in words (not only a colour, WCAG 1.4.1), and the
+ * button that changes it. The page shows the new state only once the server
+ * has saved it.
+ */
+export function WorkflowToggle({ workflow, nameId, onChange }: WorkflowToggleProps) {
+  const texts = useTexts();
+  const callWithSession = useServer();
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  async function toggle() {
+    setIsSaving(true);
+    setHasFailed(false);
+    try {
+      const saved = await callWithSession<WorkflowSummary>(
+        `/workflows/${workflow.id}`,
+        { method: 'PATCH', body: { enabled: !workflow.enabled } },
+      );
+      onChange(saved);
+    } catch {
+      setHasFailed(true);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <>
+      <span>
+        {workflow.enabled ? texts.workflows.enabled : texts.workflows.disabled}
+      </span>{' '}
+      <button
+        type="button"
+        onClick={() => void toggle()}
+        disabled={isSaving}
+        aria-describedby={nameId}
+      >
+        {workflow.enabled ? texts.workflows.disable : texts.workflows.enable}
+      </button>
+      {hasFailed && <span role="alert">{texts.workflows.saveFailed}</span>}
+    </>
+  );
+}
