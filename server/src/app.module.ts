@@ -5,6 +5,11 @@ import { PingModule } from './ping/ping.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, PingModule, WorkflowsModule],
+  imports: [
+    ...(process.env.DB_HOST ? [DatabaseModule] : []),
+    AuthModule,
+    PingModule,
+    WorkflowsModule,
+  ],
 })
 export class AppModule {}

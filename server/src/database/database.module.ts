@@ -9,8 +9,6 @@ export const DatabaseModule = TypeOrmModule.forRootAsync({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     synchronize: false,
-    migrationsRun: true,
-    migrations: ['dist/migrations/*.js'],
     entities: [],
   }),
 });

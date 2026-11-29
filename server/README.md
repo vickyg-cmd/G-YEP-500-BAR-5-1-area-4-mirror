@@ -20,7 +20,7 @@ curl localhost:8080/ping    # {"status":"ok"}
 1. Start PostgreSQL (or `docker compose up db` once Compose is ready).
 2. Create the limited server user as the PostgreSQL administrator:
    ```sh
-   DB_PASSWORD=change_me psql -U postgres -f database/init-db-user.sql
+   psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
    ```
 3. Create the application database and the test database:
    ```sh
@@ -41,8 +41,6 @@ Run all pending migrations:
 ```sh
 npm run migration:run
 ```
-
-Migrations also run automatically at server start-up (`migrationsRun: true`).
 
 ### Convention: foreign keys
 
