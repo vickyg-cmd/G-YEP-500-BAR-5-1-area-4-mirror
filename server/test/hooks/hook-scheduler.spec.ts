@@ -1,9 +1,7 @@
 import { WorkflowEngine } from '../../src/engine/workflow-engine.js';
 import type { HandledEventsRepository } from '../../src/hooks/handled-events.repository.js';
-import {
-  ACTION_TIMEOUT_IN_MILLISECONDS,
-  HookScheduler,
-} from '../../src/hooks/hook-scheduler.js';
+import { HookScheduler } from '../../src/hooks/hook-scheduler.js';
+import type { HookSettings } from '../../src/hooks/hook-settings.js';
 import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
 import { NodeRegistry } from '../../src/nodes/node-registry.js';
 import type { Occurrence, Service } from '../../src/nodes/node-type.js';
@@ -247,14 +245,27 @@ describe('a failure during a check', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('gives up on an Action that does not answer, and checks the next workflows', async () => {
+  it('gives up on an Action that does not answer within the configured timeout, and checks the next workflows', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await saveWorkflow('ana', 'fake.silent_action');
     await saveWorkflow('bob');
-    const scheduler = startServer(new InMemoryHandledEventsRepository());
+    const settings: HookSettings = {
+      checkIntervalInSeconds: 30,
+      actionTimeoutInSeconds: 2,
+    };
+    const scheduler = new HookScheduler(
+      workflows,
+      new InMemoryHandledEventsRepository(),
+      new InMemoryRunsRepository(),
+      registry,
+      engine,
+      settings,
+    );
 
     const checking = scheduler.checkAllWorkflows(NOW);
-    await vi.advanceTimersByTimeAsync(ACTION_TIMEOUT_IN_MILLISECONDS);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(startedRuns).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
     await checking;
     await waitForStartedRuns();
 
