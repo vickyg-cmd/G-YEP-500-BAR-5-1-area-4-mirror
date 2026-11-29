@@ -1,0 +1,24 @@
+ ✓ test/nodes/timer.spec.ts > timer.every_minutes > gives the start of the current period, with its weekday 23ms
+ ✓ test/nodes/timer.spec.ts > timer.every_minutes > gives the same event during the whole period 2ms
+ ✓ test/nodes/timer.spec.ts > timer.every_minutes > gives a new event in the next period 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > fires during the hour after the time, with the time of the day as id 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > does not fire before the time 0ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > does not fire an hour after the time 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > gives a new event the next day 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > accepts the time 09:00 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > accepts the time 00:00 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > accepts the time 23:59 0ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > refuses the time 9:00 1ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > refuses the time 24:00 0ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > refuses the time 12:60 0ms
+ ✓ test/nodes/timer.spec.ts > timer.daily_at > refuses the time noon 0ms
+ ✓ test/hooks/hook-scheduler.spec.ts > the hook scheduler > starts the workflow for a new event, with the values of the event 5ms
+ ✓ test/hooks/hook-scheduler.spec.ts > the hook scheduler > does not start the same event again at the next check 1ms
+ ✓ test/hooks/hook-scheduler.spec.ts > the hook scheduler > starts the workflow again for a different event 1ms
+ ✓ test/hooks/hook-scheduler.spec.ts > the hook scheduler > checks the enabled workflows of every user, and skips disabled ones 1ms
+ ✓ test/hooks/hook-scheduler.spec.ts > the hook scheduler > keeps checking the other workflows when one Action fails 1ms
+ ✓ test/hooks/hook-scheduler.spec.ts > a restart of the server > does not start an event again when the server stops in the middle of its run 1ms
+ ✓ test/hooks/hook-scheduler.spec.ts > a restart of the server > starts the same event twice if the handled events are not kept across the restart 1ms
+ ✓ test/hooks/hook-scheduler.spec.ts > a restart of the server > starts an event once when two servers check at the same moment 1ms
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
