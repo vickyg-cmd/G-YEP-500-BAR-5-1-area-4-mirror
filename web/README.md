@@ -15,7 +15,8 @@ npm run dev     # http://localhost:5173
 |---|---|
 | `/login` | log in (form in #72) |
 | `/register` | create an account (form in #72) |
-| `/workflows` | the user's workflows (list in #74, builder in #73) |
+| `/workflows` | the user's workflows (list in #74) |
+| `/workflows/new` | the builder: create a workflow |
 | `/` | sends to `/workflows` |
 | anything else | page not found |
 
@@ -36,15 +37,32 @@ Without `VITE_SERVER_ADDRESS`, the build still passes, because CI builds without
 | Folder | What |
 |---|---|
 | `src/AppRoutes.tsx` | every page and its address. A new page is one more `<Route>` |
-| `src/pages/` | one file per page. Each page starts with `<PageTitle>`: the browser tab title (WCAG 2.4.2) and its `<h1>` |
+| `src/pages/` | one file per page. Each page starts with `<PageTitle>` |
+| `src/components/` | small parts used by several pages. `PageTitle`: the browser tab title (WCAG 2.4.2) and the `<h1>` |
 | `src/layout/` | the menu and the frame around every page |
 | `src/api/api-client.ts` | `callServer()`, the only place that calls the server |
+| `src/api/api-error.ts` | `ApiError`, the one kind of error `callServer()` throws |
+| `src/catalogue/` | `about.json`: the Services, Actions and REActions the server offers |
+| `src/builder/` | the parts of the workflow builder |
 | `src/translations/english.ts` | every text shown to the user |
+
+### The workflow builder
+
+`/workflows/new` is one form, with the steps as a list. Why this form and not a canvas or a wizard: [ADR 0006](../docs/adr/0006-workflow-builder.md).
+
+| File | What |
+|---|---|
+| `builder/workflow-draft.ts` | the form's data, and pure functions: the request sent to `POST /workflows`, the `{{ node.key }}` values each node can use |
+| `builder/NodeFields.tsx` | one trigger or REAction: its type, its parameters, the values it can use and what it offers |
+| `builder/ReactionList.tsx` | a list of REActions with "add" and "remove": the steps, or one branch of the condition |
+| `builder/ConditionFields.tsx` | the optional condition and its two branches |
+
+The Actions and REActions come only from `about.json`. Each field's `id` is the path the server uses in its errors, such as `definition.steps[0].params.content`, so a `400` is shown next to its field.
 
 ### Calling the server
 
 ```ts
-import { ApiError, callServer } from '../api/api-client.ts';
+import { callServer } from '../api/api-client.ts';
 
 const session = await callServer<{ token: string; expiresAt: string }>('/auth/login', {
   method: 'POST',
