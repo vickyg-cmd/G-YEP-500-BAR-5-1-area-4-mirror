@@ -15,7 +15,8 @@ npm run dev     # http://localhost:5173
 |---|---|
 | `/login` | log in |
 | `/register` | create an account, then log in |
-| `/workflows` | the user's workflows (list in #74, builder in #73). Needs a session |
+| `/workflows` | the user's workflows, each with its state and an enable or disable button (the builder comes in #73). Needs a session |
+| `/workflows/:id` | one workflow: its state, its runs, and for each run what every node received and produced. Needs a session |
 | `/` | sends to `/workflows` |
 | anything else | page not found |
 
