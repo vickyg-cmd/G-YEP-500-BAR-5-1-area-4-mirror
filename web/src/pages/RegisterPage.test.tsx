@@ -30,11 +30,12 @@ describe('the register page', () => {
     await register('ana@example.com', 'correct horse battery staple');
 
     expect(
-      await screen.findByRole('heading', { name: english.workflowsPage.title }),
+      await screen.findByText(english.workflowsPage.empty),
     ).toBeInTheDocument();
     expect(sentRequests().map((request) => request.path)).toEqual([
       '/auth/register',
       '/auth/login',
+      '/workflows',
     ]);
     expect(readStoredSession()?.token).toBe(VALID_SESSION.token);
   });

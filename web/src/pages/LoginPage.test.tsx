@@ -28,7 +28,7 @@ describe('the login page', () => {
     await logIn('ana@example.com', 'correct horse battery staple');
 
     expect(
-      await screen.findByRole('heading', { name: english.workflowsPage.title }),
+      await screen.findByText(english.workflowsPage.empty),
     ).toBeInTheDocument();
     expect(sentRequests()).toEqual([
       {
@@ -36,6 +36,13 @@ describe('the login page', () => {
         method: 'POST',
         body: { email: 'ana@example.com', password: 'correct horse battery staple' },
         authorization: undefined,
+      },
+      // The workflows page, already with the new token.
+      {
+        path: '/workflows',
+        method: 'GET',
+        body: undefined,
+        authorization: `Bearer ${VALID_SESSION.token}`,
       },
     ]);
     expect(readStoredSession()?.token).toBe(VALID_SESSION.token);
