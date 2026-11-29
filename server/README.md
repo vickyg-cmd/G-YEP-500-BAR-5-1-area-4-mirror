@@ -144,7 +144,7 @@ So an event starts **at most once**, even if the server stops in the middle of i
 | `HOOK_CHECK_INTERVAL_IN_SECONDS` | `30` | time between two checks. Shorter detects events sooner, but asks the services more often |
 | `HOOK_ACTION_TIMEOUT_IN_SECONDS` | `10` | how long one Action may take to answer, before it counts as failed for that check |
 
-Both are optional. A value that is not a whole number from 1 stops the server at start-up with a message naming it. They are read in `src/hooks/hook-settings.ts`.
+Both are optional. A value that is not a whole number from 1 to 86400 (one day) stops the server at start-up with a message naming it. They are read in `src/hooks/hook-settings.ts`.
 
 The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekday` (`Monday` to `Sunday`), in UTC.
 
