@@ -14,6 +14,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Session, type CurrentSession } from '../auth/session.guard.js';
+import { invalidRequest } from '../errors/invalid-request.js';
 import {
   ApiInvalidRequest,
   ApiSessionRequired,
@@ -28,6 +29,12 @@ import {
 import { WorkflowsService } from './workflows.service.js';
 
 const INVALID_ID = 'The id is not a UUID';
+
+// The id in the address, with the same error shape as a body field.
+const workflowId = new ParseUUIDPipe({
+  exceptionFactory: () =>
+    invalidRequest(INVALID_ID, [{ path: 'id', message: INVALID_ID }]),
+});
 
 // Every route here needs a session (the global SessionGuard), and only reaches
 // the workflows of the user who owns that session.
@@ -72,7 +79,7 @@ export class WorkflowsController {
   @ApiWorkflowNotFound()
   readWorkflow(
     @Session() session: CurrentSession,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', workflowId) id: string,
   ) {
     return this.workflowsService.readWorkflow(session.user.id, id);
   }
@@ -87,7 +94,7 @@ export class WorkflowsController {
   @ApiWorkflowNotFound()
   updateWorkflow(
     @Session() session: CurrentSession,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', workflowId) id: string,
     @Body() body: UpdateWorkflowBody,
   ) {
     return this.workflowsService.setWorkflowEnabled(
@@ -104,7 +111,7 @@ export class WorkflowsController {
   @ApiWorkflowNotFound()
   listRuns(
     @Session() session: CurrentSession,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', workflowId) id: string,
   ) {
     return this.workflowsService.listRuns(session.user.id, id);
   }
