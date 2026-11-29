@@ -1,12 +1,17 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
-import { AppRoutes } from '../AppRoutes.tsx';
 import type { Catalogue } from '../catalogue/catalogue.ts';
+import {
+  answerRoute,
+  answerWith,
+  installFakeServer,
+  renderApp,
+  sentRequests,
+  VALID_SESSION,
+} from '../testing/render-app.tsx';
 import { english } from '../translations/english.ts';
 
 const texts = english.builderPage;
-const fakeFetch = vi.fn<typeof fetch>();
 
 const CATALOGUE: Catalogue = {
   version: 1,
@@ -46,36 +51,11 @@ const CATALOGUE: Catalogue = {
   ],
 };
 
-beforeEach(() => {
-  fakeFetch.mockReset();
-  vi.stubGlobal('fetch', fakeFetch);
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-function answerWith(status: number, body: unknown) {
-  fakeFetch.mockResolvedValueOnce(
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { 'Content-Type': 'application/json' },
-    }),
-  );
-}
-
-function sentBodyOfCall(callIndex: number): unknown {
-  const request = fakeFetch.mock.calls[callIndex]![1]!;
-  return JSON.parse(request.body as string);
-}
+installFakeServer();
 
 async function openBuilder(catalogue: Catalogue = CATALOGUE) {
-  answerWith(200, catalogue);
-  render(
-    <MemoryRouter initialEntries={['/workflows/new']}>
-      <AppRoutes />
-    </MemoryRouter>,
-  );
+  answerRoute('GET /about.json', 200, catalogue);
+  renderApp('/workflows/new', { session: VALID_SESSION });
   await screen.findByLabelText(texts.name);
   return userEvent.setup();
 }
@@ -99,6 +79,12 @@ async function fillReaction(
   );
   await user.click(group(legend).getByLabelText('content'));
   await user.paste(content);
+}
+
+function savedWorkflowRequest() {
+  return sentRequests().find(
+    (request) => request.method === 'POST' && request.path === '/workflows',
+  );
 }
 
 describe('the workflow builder', () => {
@@ -131,7 +117,7 @@ describe('the workflow builder', () => {
     ).toBeInTheDocument();
   });
 
-  it('builds and saves the MVP workflow: a trigger, a condition and its REActions', async () => {
+  it('builds and saves the MVP workflow with the session: a trigger, a condition and its REActions', async () => {
     const user = await openBuilder();
 
     await user.type(screen.getByLabelText(texts.name), 'Plan my week');
@@ -157,17 +143,22 @@ describe('the workflow builder', () => {
       type: 'todoist.create_task',
       params: { content },
     });
-    expect(sentBodyOfCall(1)).toEqual({
-      name: 'Plan my week',
-      definition: {
-        trigger: { id: 'trigger', type: 'timer.every_minutes', params: { minutes: '5' } },
-        steps: [task('reaction_1', 'Fired on {{ trigger.weekday }}')],
-        condition: {
-          left: 'trigger.weekday',
-          operator: 'equals',
-          right: 'Monday',
-          then: [task('reaction_2', 'Plan the week')],
-          else: [task('reaction_3', 'Plan the day')],
+    expect(savedWorkflowRequest()).toEqual({
+      path: '/workflows',
+      method: 'POST',
+      authorization: `Bearer ${VALID_SESSION.token}`,
+      body: {
+        name: 'Plan my week',
+        definition: {
+          trigger: { id: 'trigger', type: 'timer.every_minutes', params: { minutes: '5' } },
+          steps: [task('reaction_1', 'Fired on {{ trigger.weekday }}')],
+          condition: {
+            left: 'trigger.weekday',
+            operator: 'equals',
+            right: 'Monday',
+            then: [task('reaction_2', 'Plan the week')],
+            else: [task('reaction_3', 'Plan the day')],
+          },
         },
       },
     });
@@ -222,14 +213,20 @@ describe('the workflow builder', () => {
   });
 
   it('says so when the list of services cannot be loaded', async () => {
-    fakeFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    answerRoute('GET /about.json', 500, { statusCode: 500, message: 'Oops' });
 
-    render(
-      <MemoryRouter initialEntries={['/workflows/new']}>
-        <AppRoutes />
-      </MemoryRouter>,
+    renderApp('/workflows/new', { session: VALID_SESSION });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      english.errors.unexpected,
     );
+  });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(texts.loadFailed);
+  it('sends a user without a session to the login page', async () => {
+    renderApp('/workflows/new');
+
+    expect(
+      await screen.findByRole('heading', { name: english.loginPage.title }),
+    ).toBeInTheDocument();
   });
 });
