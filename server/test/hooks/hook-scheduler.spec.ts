@@ -7,6 +7,7 @@ import {
 import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
 import { NodeRegistry } from '../../src/nodes/node-registry.js';
 import type { Occurrence, Service } from '../../src/nodes/node-type.js';
+import { InMemoryRunsRepository } from '../../src/runs/in-memory-runs.repository.js';
 import type { WorkflowDefinition } from '../../src/workflows/definition/workflow-definition.js';
 import { InMemoryWorkflowsRepository } from '../../src/workflows/in-memory-workflows.repository.js';
 
@@ -95,8 +96,11 @@ function saveWorkflow(ownerId: string, actionType = 'fake.new_mail') {
   });
 }
 
-function startServer(handledEvents: HandledEventsRepository): HookScheduler {
-  return new HookScheduler(workflows, handledEvents, registry, engine);
+function startServer(
+  handledEvents: HandledEventsRepository,
+  runs = new InMemoryRunsRepository(),
+): HookScheduler {
+  return new HookScheduler(workflows, handledEvents, runs, registry, engine);
 }
 
 function waitForStartedRuns() {
@@ -229,6 +233,18 @@ describe('a failure during a check', () => {
     await check(startServer(handledEvents));
 
     expect(startedRuns).toEqual(['Invoice']);
+  });
+
+  it('keeps the server running when saving the initial run record fails', async () => {
+    await saveWorkflow('ana');
+    const runs = new InMemoryRunsRepository();
+    vi.spyOn(runs, 'saveRun').mockRejectedValueOnce(
+      new Error('The database is down'),
+    );
+
+    await expect(
+      check(startServer(new InMemoryHandledEventsRepository(), runs)),
+    ).resolves.toBeUndefined();
   });
 
   it('gives up on an Action that does not answer, and checks the next workflows', async () => {
