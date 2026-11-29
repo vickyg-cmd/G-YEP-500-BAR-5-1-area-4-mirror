@@ -13,9 +13,10 @@ npm run dev     # http://localhost:5173
 
 | Address | Page |
 |---|---|
-| `/login` | log in (form in #72) |
-| `/register` | create an account (form in #72) |
-| `/workflows` | the user's workflows (list in #74, builder in #73) |
+| `/login` | log in |
+| `/register` | create an account, then log in |
+| `/workflows` | the user's workflows, each with its state and an enable or disable button (the builder comes in #73). Needs a session |
+| `/workflows/:id` | one workflow: its state, its runs, and for each run what every node received and produced. Needs a session |
 | `/` | sends to `/workflows` |
 | anything else | page not found |
 
@@ -60,6 +61,18 @@ Every failure is an `ApiError`, with `statusCode`, `message` and `fieldErrors`, 
 | `400` | a field is wrong | one `{ path, message }` per field (the server's error shape), to show next to each field |
 | `401`, `404`, ... | the server refused | empty |
 | `0` (`SERVER_UNREACHABLE_STATUS`) | the server cannot be reached: it is stopped, or the address is wrong | empty |
+
+### The session
+
+After login, the token is kept in `sessionStorage` (`src/session/stored-session.ts`): it survives a reload, and the browser forgets it when the tab is closed. Why not `localStorage`, memory or a cookie, with an experiment: [research 09](../docs/research/09-web-session-storage.md).
+
+| Need | Use |
+|---|---|
+| a page that needs a session | put its `<Route>` inside `<RequireSession />` in `AppRoutes.tsx`: without a session, it sends to `/login`, then back after login |
+| call the server as the user | `const callWithSession = useServer();` then `await callWithSession('/workflows')`: the token is added. A `401` forgets the session and opens `/login` |
+| who is logged in | `const { session } = useSession();` |
+
+"Log out" in the menu deletes the session on the server too, so the token stops working everywhere.
 
 ### Texts
 

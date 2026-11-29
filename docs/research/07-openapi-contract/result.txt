@@ -1,0 +1,72 @@
+Apple M3 Pro, Node v26.13.1, 2026-11-27T12:20Z
+
+A. Hand-written decorators (what server/ does)
+B. Every @ApiProperty removed, CLI plugin on, nest build
+   removed 43 @ApiProperty decorators
+B2. The same, with the plugin reading our body and response files, not only *.dto.ts
+C. The same code as B2, described inside Vitest (the contract test)
+
+A hand-written decorators
+   request  RegisterBody             fields: 2 (email, password)
+   request  LoginBody                fields: 2 (email, password)
+   request  CreateWorkflowBody       fields: 2 (name, definition)
+   request  UpdateWorkflowBody       fields: 1 (enabled)
+   response PublicUserResponse       fields: 2 (id, email)
+   response SessionResponse          fields: 2 (token, expiresAt)
+   response WorkflowSummaryResponse  fields: 5 (id, name, enabled, createdAt, updatedAt)
+   response WorkflowResponse         fields: 6 (id, name, enabled, createdAt, updatedAt, definition)
+   response RunResponse              fields: 6 (id, workflowId, startedAt, finishedAt, outcome, nodes)
+   response ErrorResponse            fields: 4 (statusCode, error, message, errors)
+   RegisterBody.password minLength: 8, maxLength: 128
+   RegisterBody.email format: email, example: ana@example.com
+   CreateWorkflowBody.definition: {"$ref":"#/components/schemas/WorkflowDefinitionSchema"}
+   documented error answers (4xx), all routes: 17
+
+B plugin, default (*.dto.ts), nest build
+   request  RegisterBody             fields: 2 (email, password)
+   request  LoginBody                fields: 2 (email, password)
+   request  CreateWorkflowBody       fields: 0 (none)
+   request  UpdateWorkflowBody       fields: 0 (none)
+   response PublicUserResponse       fields: 0 (none)
+   response SessionResponse          fields: 0 (none)
+   response WorkflowSummaryResponse  fields: 0 (none)
+   response WorkflowResponse         fields: 0 (none)
+   response RunResponse              fields: 0 (none)
+   response ErrorResponse            fields: 0 (none)
+   RegisterBody.password minLength: 8, maxLength: 128
+   RegisterBody.email format: email, example: -
+   CreateWorkflowBody.definition: "-"
+   documented error answers (4xx), all routes: 17
+
+B2 plugin, all our files, nest build
+   request  RegisterBody             fields: 2 (email, password)
+   request  LoginBody                fields: 2 (email, password)
+   request  CreateWorkflowBody       fields: 2 (name, definition)
+   request  UpdateWorkflowBody       fields: 1 (enabled)
+   response PublicUserResponse       fields: 2 (id, email)
+   response SessionResponse          fields: 2 (token, expiresAt)
+   response WorkflowSummaryResponse  fields: 5 (id, name, enabled, createdAt, updatedAt)
+   response WorkflowResponse         fields: 6 (definition, id, name, enabled, createdAt, updatedAt)
+   response RunResponse              fields: 6 (id, workflowId, startedAt, finishedAt, outcome, nodes)
+   response ErrorResponse            fields: 4 (statusCode, error, message, errors)
+   RegisterBody.password minLength: 8, maxLength: 128
+   RegisterBody.email format: email, example: -
+   CreateWorkflowBody.definition: {"type":"object"}
+   documented error answers (4xx), all routes: 17
+
+C plugin, all our files, in Vitest
+   request  RegisterBody             fields: 0 (none)
+   request  LoginBody                fields: 0 (none)
+   request  CreateWorkflowBody       fields: 0 (none)
+   request  UpdateWorkflowBody       fields: 0 (none)
+   response PublicUserResponse       fields: 0 (none)
+   response SessionResponse          fields: 0 (none)
+   response WorkflowSummaryResponse  fields: 0 (none)
+   response WorkflowResponse         fields: 0 (none)
+   response RunResponse              fields: 0 (none)
+   response ErrorResponse            fields: 0 (none)
+   RegisterBody.password minLength: -, maxLength: -
+   RegisterBody.email format: -, example: -
+   CreateWorkflowBody.definition: "-"
+   documented error answers (4xx), all routes: 17
+

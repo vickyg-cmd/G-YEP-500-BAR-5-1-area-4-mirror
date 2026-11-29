@@ -1,15 +1,11 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import {
   EmailAlreadyUsedError,
   USERS_REPOSITORY,
   type User,
   type UsersRepository,
 } from '../users/users.repository.js';
+import { invalidRequest } from '../errors/invalid-request.js';
 import { PasswordHasher } from './password-hasher.js';
 import {
   SESSIONS_REPOSITORY,
@@ -50,7 +46,10 @@ export class AuthService {
       return toPublicUser(await this.users.createUser(email, passwordHash));
     } catch (error) {
       if (error instanceof EmailAlreadyUsedError) {
-        throw new BadRequestException(error.message);
+        // With the field, so the register form shows it next to the email.
+        throw invalidRequest(error.message, [
+          { path: 'email', message: error.message },
+        ]);
       }
       throw error;
     }
