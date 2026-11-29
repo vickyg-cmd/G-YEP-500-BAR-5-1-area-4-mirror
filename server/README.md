@@ -7,7 +7,9 @@ NestJS application server. The web client goes in `web/` and the mobile client i
 Copy `../.env.example` to `../.env`, fill in the passwords, then from the **repo root**:
 
 ```sh
-docker compose up
+docker compose up -d db          # start only the database
+npm run migration:run --prefix server   # create tables (first time only)
+docker compose up                # start database + server
 curl localhost:8080/ping    # {"status":"ok"}
 ```
 
@@ -16,7 +18,7 @@ curl localhost:8080/ping    # {"status":"ok"}
 | Server  | 8080 (or `PORT` in `.env`) |
 | Database | 5432 |
 
-The web client port (5173) will be added when `web/` is created.
+The web client runs separately for now (`npm run dev` in `web/`). Its Docker service will be added when a Dockerfile exists.
 
 ## Run locally (without Docker)
 
