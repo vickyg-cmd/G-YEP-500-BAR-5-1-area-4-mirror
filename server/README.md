@@ -133,6 +133,9 @@ So an event starts **at most once**, even if the server stops in the middle of i
 |---|---|
 | the same event at the next check | skipped |
 | an Action fails, for example its service is down | a warning in the log, and the other workflows are still checked |
+| an Action does not answer within 10 seconds | it counts as failed for this check, and the other workflows are still checked |
+| a workflow cannot be checked, for example the database fails while recording its event | an error in the log, and the other workflows are still checked. The server keeps running |
+| the enabled workflows cannot be listed | an error in the log, and the next check tries again 30 seconds later |
 | a run is slow | the next checks do not wait for it |
 | a workflow is disabled | its Action is not asked anymore |
 
@@ -142,6 +145,8 @@ The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekd
 |---|---|---|
 | `timer.every_minutes` | `minutes`, from 1 to 1440 | once per period of that length, counted from midnight UTC |
 | `timer.daily_at` | `time`, `HH:MM` in UTC | once a day, at the first check in the hour after that time |
+
+`timer.every_minutes` also fires at the first check after the workflow is saved, because the current period has already started. "Every 60 minutes" saved at 10:59 fires at about 10:59, then at 11:00.
 
 **Kept in memory for now:** the handled events, until the database (#89). A real restart of the server empties them today; the `handled_events` table comes next, behind the same `HandledEventsRepository`.
 
