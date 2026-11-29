@@ -1,5 +1,3 @@
-import { callServer } from '../api/api-client.ts';
-
 export interface CatalogueParameter {
   name: string;
   description: string;
@@ -29,10 +27,6 @@ export interface Catalogue {
 export interface NodeTypeChoice {
   serviceName: string;
   nodeType: CatalogueNodeType;
-}
-
-export function fetchCatalogue(): Promise<Catalogue> {
-  return callServer<Catalogue>('/about.json');
 }
 
 export function listActions(catalogue: Catalogue): NodeTypeChoice[] {
