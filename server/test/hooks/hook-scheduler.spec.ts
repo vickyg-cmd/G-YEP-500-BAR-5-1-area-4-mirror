@@ -7,6 +7,7 @@ import {
 import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
 import { NodeRegistry } from '../../src/nodes/node-registry.js';
 import type { Occurrence, Service } from '../../src/nodes/node-type.js';
+import { InMemoryRunsRepository } from '../../src/runs/in-memory-runs.repository.js';
 import type { WorkflowDefinition } from '../../src/workflows/definition/workflow-definition.js';
 import { InMemoryWorkflowsRepository } from '../../src/workflows/in-memory-workflows.repository.js';
 
@@ -96,7 +97,13 @@ function saveWorkflow(ownerId: string, actionType = 'fake.new_mail') {
 }
 
 function startServer(handledEvents: HandledEventsRepository): HookScheduler {
-  return new HookScheduler(workflows, handledEvents, registry, engine);
+  return new HookScheduler(
+    workflows,
+    handledEvents,
+    new InMemoryRunsRepository(),
+    registry,
+    engine,
+  );
 }
 
 function waitForStartedRuns() {
