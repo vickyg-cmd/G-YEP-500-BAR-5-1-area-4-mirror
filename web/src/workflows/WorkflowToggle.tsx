@@ -1,3 +1,4 @@
+import { Pause, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useServer } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
@@ -42,19 +43,31 @@ export function WorkflowToggle({ workflow, nameId, onChange }: WorkflowTogglePro
   }
 
   return (
-    <>
-      <span>
+    <span className="toggle">
+      <span
+        className={`badge badge--dot ${workflow.enabled ? 'badge--success' : 'badge--neutral'}`}
+      >
         {workflow.enabled ? texts.workflows.enabled : texts.workflows.disabled}
       </span>{' '}
       <button
         type="button"
+        className="button button--secondary button--small"
         onClick={() => void toggle()}
         disabled={isSaving}
         aria-describedby={nameId}
       >
+        {workflow.enabled ? (
+          <Pause size={14} aria-hidden="true" />
+        ) : (
+          <Play size={14} aria-hidden="true" />
+        )}
         {workflow.enabled ? texts.workflows.disable : texts.workflows.enable}
       </button>
-      {hasFailed && <span role="alert">{texts.workflows.saveFailed}</span>}
-    </>
+      {hasFailed && (
+        <span role="alert" className="toggle__error">
+          {texts.workflows.saveFailed}
+        </span>
+      )}
+    </span>
   );
 }

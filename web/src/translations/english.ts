@@ -10,6 +10,8 @@ export const english = {
     register: 'Create an account',
     workflows: 'Workflows',
     logout: 'Log out',
+    account: 'Your account',
+    signedInAs: 'Signed in as',
   },
   credentialsForm: {
     email: 'Email',
@@ -18,6 +20,7 @@ export const english = {
   },
   loginPage: {
     title: 'Log in',
+    intro: 'Welcome back. Log in to see your workflows.',
     submit: 'Log in',
     wrongCredentials: 'The email or the password is wrong.',
     sessionEnded: 'Your session has ended. Please log in again.',
@@ -26,6 +29,7 @@ export const english = {
   },
   registerPage: {
     title: 'Create an account',
+    intro: 'Connect the services you use and let workflows do the repetitive work.',
     submit: 'Create my account',
     passwordHint:
       'At least 15 characters. Several words in a row are long and easy to remember.',
@@ -44,10 +48,13 @@ export const english = {
     enable: 'Enable',
     disable: 'Disable',
     saveFailed: 'The change was not saved. Please try again.',
+    created: (date: string) => `Created on ${date}`,
   },
   workflowsPage: {
     title: 'Your workflows',
-    empty: 'You have no workflows yet.',
+    description: 'Each workflow waits for an event, then runs its steps for you.',
+    empty: 'No workflows yet',
+    emptyHint: 'Choose an event, such as a time of day, and what should happen next.',
     createWorkflow: 'Create a workflow',
   },
   builderPage: {
@@ -58,9 +65,12 @@ export const english = {
     reaction: (number: number) => `REAction ${number}`,
     addReaction: 'Add a REAction',
     removeReaction: (reactionName: string) => `Remove ${reactionName}`,
+    remove: 'Remove',
     nodeType: 'Type',
     chooseNodeType: 'Choose…',
-    valuesYouCanUse: 'Values you can use here:',
+    valuesYouCanUse: 'Values you can use here. Click one to add it to the field you are filling in:',
+    fromTrigger: 'from the trigger',
+    fromStep: (stepId: string) => `from ${stepId}`,
     noValueYet: 'No value from an earlier step yet.',
     laterStepsCanUse: 'Later steps can use:',
     addCondition: 'Run some REActions only if a condition is true',
@@ -74,6 +84,38 @@ export const english = {
     thenReactions: 'If it is true, do this',
     elseReactions: 'Otherwise, do this',
     save: 'Save the workflow',
+    progress: 'Steps of the builder',
+    stepLabels: {
+      trigger: 'Trigger',
+      steps: 'REActions',
+      condition: 'Condition',
+      review: 'Review',
+    },
+    stepHasError: '(has an error)',
+    stepOf: (stepNumber: number, stepCount: number) =>
+      `Step ${stepNumber} of ${stepCount}`,
+    stepTitles: {
+      trigger: 'What starts the workflow?',
+      steps: 'What should happen next?',
+      condition: 'Only in certain cases?',
+      review: 'Check and save',
+    },
+    stepDescriptions: {
+      trigger: 'Give the workflow a name, then choose the event that starts it.',
+      steps: 'Add the REActions that run, in order, each time the event happens.',
+      condition:
+        'Optional. Run some REActions only when a value matches, and others when it does not.',
+      review: 'This is what the workflow will do. You can still change any part before saving.',
+    },
+    next: 'Next',
+    back: 'Back',
+    edit: 'Edit',
+    editPart: (part: string) => `Edit: ${part}`,
+    notFilled: 'Not filled in yet',
+    notChosen: 'Not chosen yet',
+    noReactionYet: 'No REAction yet',
+    conditionSentence: (value: string, operator: string, text: string) =>
+      `${value} ${operator} "${text}"`,
     notSaved: 'The workflow was not saved:',
   },
   workflowPage: {
@@ -82,6 +124,7 @@ export const english = {
     notFound: 'This workflow does not exist, or it is not yours.',
     backToList: 'Back to your workflows',
     runsTitle: 'Runs',
+    runsDescription: 'Most recent first. Open a run to see what each step received and produced.',
     noRuns: 'This workflow has not run yet.',
     outcome: {
       running: 'Running',
@@ -93,6 +136,7 @@ export const english = {
     key: 'Key',
     value: 'Value',
     nothing: 'Nothing',
+    emptyValue: 'empty',
     nodeError: 'Error',
     condition: 'Condition',
     conditionTrue: 'true, the "then" steps ran',
@@ -100,6 +144,7 @@ export const english = {
   },
   notFoundPage: {
     title: 'Page not found',
+    text: 'This page does not exist, or it has moved.',
     linkToWorkflows: 'Go to your workflows',
   },
 };

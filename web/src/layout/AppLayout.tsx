@@ -1,5 +1,7 @@
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { LayoutList, Workflow } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { callServer } from '../api/api-client.ts';
+import { AccountMenu } from './AccountMenu.tsx';
 import { useSession } from '../session/session-context.ts';
 import { useTexts } from '../translations/use-texts.ts';
 
@@ -7,6 +9,7 @@ export function AppLayout() {
   const texts = useTexts();
   const { session, endSession } = useSession();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   async function logOut() {
     // The server deletes the session, so the token stops working everywhere.
@@ -21,35 +24,47 @@ export function AppLayout() {
 
   return (
     <>
-      <header>
-        <p>{texts.application.name}</p>
-        <nav aria-label={texts.navigation.label}>
-          <ul>
-            {session ? (
-              <>
-                <li>
-                  <NavLink to="/workflows">{texts.navigation.workflows}</NavLink>
-                </li>
-                <li>
-                  <button type="button" onClick={() => void logOut()}>
-                    {texts.navigation.logout}
-                  </button>
-                </li>
-              </>
-            ) : (
-              <>
-                <li>
-                  <NavLink to="/login">{texts.navigation.login}</NavLink>
-                </li>
-                <li>
-                  <NavLink to="/register">{texts.navigation.register}</NavLink>
-                </li>
-              </>
-            )}
-          </ul>
-        </nav>
+      <header className="app-header">
+        <div className="app-header__inner">
+          <Link to="/" className="brand">
+            <span className="brand__mark" aria-hidden="true">
+              <Workflow size={18} strokeWidth={2.25} />
+            </span>
+            {texts.application.name}
+          </Link>
+          <nav aria-label={texts.navigation.label}>
+            <ul className="nav">
+              {session ? (
+                <>
+                  <li>
+                    <NavLink to="/workflows" className="nav__link">
+                      <LayoutList size={16} aria-hidden="true" />
+                      {texts.navigation.workflows}
+                    </NavLink>
+                  </li>
+                  <li>
+                    <AccountMenu onLogOut={() => void logOut()} />
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <NavLink to="/login" className="nav__link">
+                      {texts.navigation.login}
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink to="/register" className="button button--primary">
+                      {texts.navigation.register}
+                    </NavLink>
+                  </li>
+                </>
+              )}
+            </ul>
+          </nav>
+        </div>
       </header>
-      <main>
+      <main key={pathname} className="page">
         <Outlet />
       </main>
     </>

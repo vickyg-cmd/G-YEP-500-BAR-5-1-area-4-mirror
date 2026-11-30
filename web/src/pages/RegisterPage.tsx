@@ -24,18 +24,21 @@ export function RegisterPage() {
   }
 
   return (
-    <>
-      <PageTitle title={texts.registerPage.title} />
-      <CredentialsForm
-        submitLabel={texts.registerPage.submit}
-        passwordAutoComplete="new-password"
-        passwordHint={texts.registerPage.passwordHint}
-        onSubmit={register}
-      />
-      <p>
-        {texts.registerPage.haveAccount}{' '}
-        <Link to="/login">{texts.registerPage.linkToLogin}</Link>
-      </p>
-    </>
+    <div className="auth">
+      <div className="auth-card">
+        <PageTitle title={texts.registerPage.title} />
+        <p className="auth-card__intro">{texts.registerPage.intro}</p>
+        <CredentialsForm
+          submitLabel={texts.registerPage.submit}
+          passwordAutoComplete="new-password"
+          passwordHint={texts.registerPage.passwordHint}
+          onSubmit={register}
+        />
+        <p className="auth-card__footer">
+          {texts.registerPage.haveAccount}{' '}
+          <Link to="/login">{texts.registerPage.linkToLogin}</Link>
+        </p>
+      </div>
+    </div>
   );
 }
