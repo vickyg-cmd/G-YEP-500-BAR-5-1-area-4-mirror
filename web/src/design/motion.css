@@ -1,0 +1,133 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.page {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+
+.workflow-list > li,
+.run-list > li {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+
+.workflow-list > li:nth-child(2),
+.run-list > li:nth-child(2) {
+  animation-delay: calc(var(--stagger-step) * 1);
+}
+
+.workflow-list > li:nth-child(3),
+.run-list > li:nth-child(3) {
+  animation-delay: calc(var(--stagger-step) * 2);
+}
+
+.workflow-list > li:nth-child(4),
+.run-list > li:nth-child(4) {
+  animation-delay: calc(var(--stagger-step) * 3);
+}
+
+.workflow-list > li:nth-child(5),
+.run-list > li:nth-child(5) {
+  animation-delay: calc(var(--stagger-step) * 4);
+}
+
+.workflow-list > li:nth-child(n + 6),
+.run-list > li:nth-child(n + 6) {
+  animation-delay: calc(var(--stagger-step) * 5);
+}
+
+.alert,
+.field__error,
+.toggle__error,
+.empty-state {
+  animation: fade-in var(--duration-base) var(--ease-out) both;
+}
+
+.step-card,
+.condition-grid,
+.branches {
+  animation: rise-in var(--duration-base) var(--ease-out) both;
+}
+
+.run[open] .run__body {
+  animation: fade-in var(--duration-base) var(--ease-out) both;
+}
+
+@keyframes slide-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.wizard-panel--forward {
+  animation: slide-in-forward var(--duration-slow) var(--ease-out) both;
+}
+
+.wizard-panel--backward {
+  animation: slide-in-backward var(--duration-slow) var(--ease-out) both;
+}
+
+.flow__item {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+
+.flow__item:nth-child(2) {
+  animation-delay: calc(var(--stagger-step) * 2);
+}
+
+.flow__item:nth-child(3) {
+  animation-delay: calc(var(--stagger-step) * 4);
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
