@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../api/api-error.ts';
@@ -7,6 +7,7 @@ import {
   listReactions,
   type Catalogue,
 } from '../catalogue/catalogue.ts';
+import { Alert } from '../components/Alert.tsx';
 import { useServer } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { ConditionFields } from './ConditionFields.tsx';
@@ -40,6 +41,8 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
   const callWithSession = useServer();
   const [draft, setDraft] = useState<WorkflowDraft>(createEmptyDraft);
   const [saveError, setSaveError] = useState<ApiError>();
+  const [hasUnexpectedError, setHasUnexpectedError] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [direction, setDirection] = useState<Direction>('forward');
   const [hasMoved, setHasMoved] = useState(false);
@@ -73,6 +76,9 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
   }
 
   async function saveWorkflow() {
+    setIsSaving(true);
+    setSaveError(undefined);
+    setHasUnexpectedError(false);
     try {
       await callWithSession('/workflows', {
         method: 'POST',
@@ -80,11 +86,14 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
       });
       await navigate('/workflows');
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
+      if (error instanceof ApiError) {
+        setSaveError(error);
+        goToStep(findFirstStepWithError(error.fieldErrors));
+      } else {
+        setHasUnexpectedError(true);
       }
-      setSaveError(error);
-      goToStep(findFirstStepWithError(error.fieldErrors));
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -105,6 +114,11 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
         onSelect={goToStep}
       />
       {saveError && <SaveErrorSummary error={saveError} />}
+      {hasUnexpectedError && (
+        <Alert tone="danger" isAnnounced>
+          {texts.errors.unexpected}
+        </Alert>
+      )}
       <form className="builder" onSubmit={submit}>
         <section
           key={step}
@@ -191,8 +205,12 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
             </button>
           )}
           {isLastStep ? (
-            <button type="submit" className="button button--primary">
-              <Check size={16} aria-hidden="true" />
+            <button type="submit" className="button button--primary" disabled={isSaving}>
+              {isSaving ? (
+                <LoaderCircle className="spinner" size={16} aria-hidden="true" />
+              ) : (
+                <Check size={16} aria-hidden="true" />
+              )}
               {texts.builderPage.save}
             </button>
           ) : (
