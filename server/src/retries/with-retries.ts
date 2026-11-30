@@ -6,20 +6,24 @@ import type {
   ReactionType,
   Service,
 } from '../nodes/node-type.js';
-import { delayBeforeRetry, type RetryPolicy } from './retry-policy.js';
+import { secondsBeforeRetry, type RetryPolicy } from './retry-policy.js';
 
-export type Wait = (milliseconds: number) => Promise<void>;
+export type Wait = (seconds: number) => Promise<void>;
+
+const MILLISECONDS_PER_SECOND = 1000;
 
 const logger = new Logger('Retries');
 
-export function waitFor(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+export function waitForSeconds(seconds: number): Promise<void> {
+  return new Promise((resolve) =>
+    setTimeout(resolve, seconds * MILLISECONDS_PER_SECOND),
+  );
 }
 
 export function withRetries(
   services: readonly Service[],
   policy: RetryPolicy,
-  wait: Wait = waitFor,
+  wait: Wait = waitForSeconds,
 ): Service[] {
   return services.map((service) => ({
     ...service,
@@ -58,11 +62,11 @@ async function executeWithRetries(
     } catch (error) {
       lastReason = error instanceof Error ? error.message : 'unknown error';
       if (attempt < policy.maxAttempts) {
-        const delay = delayBeforeRetry(policy, attempt);
+        const seconds = secondsBeforeRetry(policy, attempt);
         logger.warn(
-          `${reaction.id}: attempt ${attempt} of ${policy.maxAttempts} failed: ${lastReason}. Next attempt in ${delay} ms`,
+          `${reaction.id}: attempt ${attempt} of ${policy.maxAttempts} failed: ${lastReason}. Next attempt in ${seconds} s`,
         );
-        await wait(delay);
+        await wait(seconds);
       }
     }
   }
