@@ -6,8 +6,8 @@ import type {
   WorkflowsRepository,
 } from './workflows.repository.js';
 
-// Temporary: workflows are lost when the server stops.
-// Replaced by the PostgreSQL version once the database (#56) is merged.
+// Used when DB_HOST is not set, as in the tests: workflows are lost when the
+// server stops. With a database, PostgresWorkflowsRepository is used.
 @Injectable()
 export class InMemoryWorkflowsRepository implements WorkflowsRepository {
   private readonly workflowsById = new Map<string, Workflow>();

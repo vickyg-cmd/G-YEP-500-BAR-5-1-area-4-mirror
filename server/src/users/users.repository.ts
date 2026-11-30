@@ -13,7 +13,7 @@ export class EmailAlreadyUsedError extends Error {
 }
 
 // Where users are stored. The services only know this interface, so the
-// in-memory version can be replaced by PostgreSQL (#56) without touching them.
+// in-memory version and the PostgreSQL one are swapped without touching them.
 export interface UsersRepository {
   /** Throws EmailAlreadyUsedError when the email is taken. */
   createUser(email: string, passwordHash: string): Promise<User>;

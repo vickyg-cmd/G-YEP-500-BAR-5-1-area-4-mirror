@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { chooseRepository } from '../database/choose-repository.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { InMemorySessionsRepository } from './in-memory-sessions.repository.js';
 import { PasswordHasher } from './password-hasher.js';
+import { PostgresSessionsRepository } from './postgres-sessions.repository.js';
 import { SessionGuard } from './session.guard.js';
 import { SESSIONS_REPOSITORY } from './sessions.repository.js';
 
@@ -14,7 +16,11 @@ import { SESSIONS_REPOSITORY } from './sessions.repository.js';
   providers: [
     AuthService,
     PasswordHasher,
-    { provide: SESSIONS_REPOSITORY, useClass: InMemorySessionsRepository },
+    chooseRepository(
+      SESSIONS_REPOSITORY,
+      PostgresSessionsRepository,
+      InMemorySessionsRepository,
+    ),
     // The guard protects every route of the application, not only these.
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
