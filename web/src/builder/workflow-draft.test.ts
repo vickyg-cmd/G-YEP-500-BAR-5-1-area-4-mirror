@@ -4,6 +4,7 @@ import {
   createEmptyCondition,
   createEmptyDraft,
   createReaction,
+  insertPlaceholder,
   listKeysForCondition,
   listKeysForReaction,
   toWorkflowRequest,
@@ -156,5 +157,20 @@ describe('the values a node can use', () => {
     const keys = listKeysForCondition(mvpDraft(), CATALOGUE);
 
     expect(keys).toEqual(['trigger.weekday', 'reaction_1.task_id']);
+  });
+});
+
+describe('insertPlaceholder', () => {
+  it('writes the value alone in an empty field', () => {
+    expect(insertPlaceholder('', 'trigger.weekday')).toBe('{{ trigger.weekday }}');
+  });
+
+  it('adds the value after the text, with one space between them', () => {
+    expect(insertPlaceholder('Plan', 'trigger.weekday')).toBe(
+      'Plan {{ trigger.weekday }}',
+    );
+    expect(insertPlaceholder('Plan ', 'trigger.weekday')).toBe(
+      'Plan {{ trigger.weekday }}',
+    );
   });
 });

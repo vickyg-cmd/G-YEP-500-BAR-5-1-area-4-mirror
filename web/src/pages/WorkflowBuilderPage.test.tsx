@@ -81,6 +81,16 @@ async function fillReaction(
   await user.paste(content);
 }
 
+async function goToNextStep(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: texts.next }));
+}
+
+function currentStep() {
+  return within(screen.getByRole('navigation', { name: texts.progress }))
+    .getAllByRole('button')
+    .find((button) => button.getAttribute('aria-current') === 'step');
+}
+
 function savedWorkflowRequest() {
   return sentRequests().find(
     (request) => request.method === 'POST' && request.path === '/workflows',
@@ -126,8 +136,10 @@ describe('the workflow builder', () => {
       'timer.every_minutes',
     );
     await user.type(group(texts.trigger).getByLabelText('minutes'), '5');
+    await goToNextStep(user);
     await user.click(section(texts.steps).getByRole('button', { name: texts.addReaction }));
     await fillReaction(user, 'REAction 1 (reaction_1)', 'Fired on {{ trigger.weekday }}');
+    await goToNextStep(user);
     await user.click(screen.getByLabelText(texts.addCondition));
     await user.selectOptions(screen.getByLabelText(texts.conditionValue), 'trigger.weekday');
     await user.type(screen.getByLabelText(texts.conditionText), 'Monday');
@@ -135,6 +147,7 @@ describe('the workflow builder', () => {
     await fillReaction(user, 'REAction 1 (reaction_2)', 'Plan the week');
     await user.click(section(texts.elseReactions).getByRole('button', { name: texts.addReaction }));
     await fillReaction(user, 'REAction 1 (reaction_3)', 'Plan the day');
+    await goToNextStep(user);
     answerWith(201, { id: 'workflow-1' });
     await user.click(screen.getByRole('button', { name: texts.save }));
 
@@ -174,6 +187,7 @@ describe('the workflow builder', () => {
       group(texts.trigger).getByLabelText(texts.nodeType),
       'timer.every_minutes',
     );
+    await goToNextStep(user);
     await user.click(screen.getByRole('button', { name: texts.addReaction }));
     await user.selectOptions(
       group('REAction 1 (reaction_1)').getByLabelText(texts.nodeType),
@@ -185,12 +199,72 @@ describe('the workflow builder', () => {
     expect(reaction.getByText('{{ reaction_1.task_id }}')).toBeInTheDocument();
   });
 
-  it('shows an error of the server next to its field', async () => {
+  it('adds a value to the field when its chip is clicked', async () => {
     const user = await openBuilder();
     await user.selectOptions(
       group(texts.trigger).getByLabelText(texts.nodeType),
       'timer.every_minutes',
     );
+    await goToNextStep(user);
+    await user.click(screen.getByRole('button', { name: texts.addReaction }));
+    const reaction = group('REAction 1 (reaction_1)');
+    await user.selectOptions(reaction.getByLabelText(texts.nodeType), 'todoist.create_task');
+    const content = reaction.getByLabelText('content');
+    await user.type(content, 'Plan');
+
+    await user.click(reaction.getByRole('button', { name: /\{\{ trigger\.weekday \}\}/ }));
+
+    expect(content).toHaveValue('Plan {{ trigger.weekday }}');
+    expect(content).toHaveFocus();
+  });
+
+  it('goes through the steps with Next and Back, and with the step list', async () => {
+    const user = await openBuilder();
+    expect(currentStep()).toHaveTextContent(texts.stepLabels.trigger);
+
+    await goToNextStep(user);
+    expect(currentStep()).toHaveTextContent(texts.stepLabels.steps);
+    expect(screen.getByRole('heading', { name: texts.stepTitles.steps })).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: texts.back }));
+    expect(currentStep()).toHaveTextContent(texts.stepLabels.trigger);
+
+    await user.click(screen.getByRole('button', { name: new RegExp(texts.stepLabels.review) }));
+    expect(screen.getByRole('button', { name: texts.save })).toBeInTheDocument();
+  });
+
+  it('goes to the next step when Enter is pressed in a field, without saving', async () => {
+    const user = await openBuilder();
+
+    await user.type(screen.getByLabelText(texts.name), 'Plan my week{Enter}');
+
+    expect(currentStep()).toHaveTextContent(texts.stepLabels.steps);
+    expect(savedWorkflowRequest()).toBeUndefined();
+  });
+
+  it('shows what the workflow will do before it is saved', async () => {
+    const user = await openBuilder();
+    await user.type(screen.getByLabelText(texts.name), 'Plan my week');
+    await user.selectOptions(
+      group(texts.trigger).getByLabelText(texts.nodeType),
+      'timer.every_minutes',
+    );
+    await user.type(group(texts.trigger).getByLabelText('minutes'), '5');
+
+    await user.click(screen.getByRole('button', { name: new RegExp(texts.stepLabels.review) }));
+
+    expect(screen.getByText('Plan my week')).toBeInTheDocument();
+    expect(screen.getByText('Every N minutes')).toBeInTheDocument();
+    expect(screen.getByText(texts.noReactionYet)).toBeInTheDocument();
+  });
+
+  it('opens the step of the first error of the server and shows it next to its field', async () => {
+    const user = await openBuilder();
+    await user.selectOptions(
+      group(texts.trigger).getByLabelText(texts.nodeType),
+      'timer.every_minutes',
+    );
+    await user.click(screen.getByRole('button', { name: new RegExp(texts.stepLabels.review) }));
     answerWith(400, {
       statusCode: 400,
       message: 'Invalid workflow',

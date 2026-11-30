@@ -35,6 +35,7 @@ describe('the register page', () => {
     expect(sentRequests().map((request) => request.path)).toEqual([
       '/auth/register',
       '/auth/login',
+      '/auth/me',
       '/workflows',
     ]);
     expect(readStoredSession()?.token).toBe(VALID_SESSION.token);
