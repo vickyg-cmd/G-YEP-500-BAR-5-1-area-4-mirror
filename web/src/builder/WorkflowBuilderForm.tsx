@@ -28,6 +28,8 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
   const callWithSession = useServer();
   const [draft, setDraft] = useState<WorkflowDraft>(createEmptyDraft);
   const [saveError, setSaveError] = useState<ApiError>();
+  const [hasUnexpectedError, setHasUnexpectedError] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const fieldErrors = saveError?.fieldErrors ?? [];
   const nameMessages = findMessages(fieldErrors, NAME_FIELD_ID);
@@ -35,6 +37,9 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
 
   async function saveWorkflow(event: FormEvent) {
     event.preventDefault();
+    setIsSaving(true);
+    setSaveError(undefined);
+    setHasUnexpectedError(false);
     try {
       await callWithSession('/workflows', {
         method: 'POST',
@@ -42,16 +47,20 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
       });
       await navigate('/workflows');
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
+      if (error instanceof ApiError) {
+        setSaveError(error);
+      } else {
+        setHasUnexpectedError(true);
       }
-      setSaveError(error);
+    } finally {
+      setIsSaving(false);
     }
   }
 
   return (
     <>
       {saveError && <SaveErrorSummary error={saveError} />}
+      {hasUnexpectedError && <p role="alert">{texts.errors.unexpected}</p>}
       <form onSubmit={(event) => void saveWorkflow(event)}>
         <label htmlFor={NAME_FIELD_ID}>{texts.builderPage.name}</label>
         <input
@@ -88,7 +97,9 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
           fieldErrors={fieldErrors}
           onChange={setDraft}
         />
-        <button type="submit">{texts.builderPage.save}</button>
+        <button type="submit" disabled={isSaving}>
+          {texts.builderPage.save}
+        </button>
       </form>
     </>
   );
