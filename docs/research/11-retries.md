@@ -34,7 +34,9 @@ The team's main rule for features applies here: a feature works on its own, so t
 
 **Growing delays: each delay is twice the one before** (exponential backoff): 1 s, then 2 s, by default. A service that is briefly overloaded gets more and more time to recover, and a fixed delay would hit it again at the same rhythm.
 
-**Configuration, with defaults:** `RETRY_MAX_ATTEMPTS` (default 3) and `RETRY_FIRST_DELAY_IN_MILLISECONDS` (default 1000). Unlike `PORT`, they have a default, because the product works the same way without them. A value that is not a whole number from 1 stops the server at start-up, like a wrong `PORT`.
+**Configuration, with defaults:** `RETRY_MAX_ATTEMPTS` (default 3, from 1 to 10) and `RETRY_FIRST_DELAY_IN_SECONDS` (default 1, from 1 to 3600). Unlike `PORT`, they have a default, because the product works the same way without them. A value outside its range stops the server at start-up, like a wrong `PORT`. Seconds, like the hook settings, so every time setting of the server uses one unit.
+
+**Every wait is capped at one hour.** Without a cap, the doubling overflows: with 40 attempts the last wait would be 2³⁸ seconds. Node cannot wait more than about 24.8 days in one timer, and above that it silently waits 1 ms instead, so a large setting would hit the service in a fast loop: the opposite of what it asks. The two maximums and the cap keep every wait under that limit.
 
 We do not take B for this project: it mixes the retry policy into the engine, and the feature could not be removed without editing it. We do not take C for this project: four members would write four different retry loops.
 
@@ -47,12 +49,14 @@ npx vitest run test/retries
 
 | Test | Result |
 |---|---|
-| a fake REAction fails twice, then works | 3 attempts, waits of 1000 ms then 2000 ms, its values are returned |
+| a fake REAction fails twice, then works | 3 attempts, waits of 1 s then 2 s, its values are returned |
 | it works at the first attempt | 1 attempt, no wait |
 | every attempt fails | 3 attempts, then `failed after 3 attempts: The service is down` |
 | a whole workflow run whose REAction fails twice | the run is `succeeded` |
 | a whole workflow run whose REAction always fails | the run is `failed`, and the node's error names the 3 attempts |
 | the Actions | not wrapped |
+| a wait after 9 failed attempts with a first wait of 3600 s | capped at 3600 s |
+| `RETRY_MAX_ATTEMPTS=11`, `RETRY_FIRST_DELAY_IN_SECONDS=3601` | refused at start-up |
 
 The tests pass a fake `wait` that records the delays instead of waiting, so they are exact and take no time.
 

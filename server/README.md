@@ -131,10 +131,12 @@ When a REAction fails, it is tried again, with a longer wait each time. With the
 
 If the 3rd attempt fails too, the node fails with `failed after 3 attempts: <last error>`, and the run is `failed`. Each failed attempt is written in the server log. Actions are not retried: the hook scheduler asks them again 30 seconds later.
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `RETRY_MAX_ATTEMPTS` | `3` | attempts in total, the first one included |
-| `RETRY_FIRST_DELAY_IN_MILLISECONDS` | `1000` | wait before the 2nd attempt. Each next wait is twice the one before |
+| Setting | Default | Allowed | Meaning |
+|---|---|---|---|
+| `RETRY_MAX_ATTEMPTS` | `3` | 1 to 10 | attempts in total, the first one included |
+| `RETRY_FIRST_DELAY_IN_SECONDS` | `1` | 1 to 3600 | wait before the 2nd attempt. Each next wait is twice the one before, and never more than one hour |
+
+Both are optional. A value outside the allowed range stops the server at start-up with a message naming it. The limits keep every wait under Node's timer limit (about 24.8 days), above which Node would silently wait 1 ms instead.
 
 The retries live in `src/retries/` and wrap each REAction when the registry is built (`src/nodes/nodes.module.ts`). The engine does not know about them: removing the folder and that line removes the feature. Why this design, and its limits (a REAction may run twice if its answer is lost): [research 11](../docs/research/11-retries.md).
 
