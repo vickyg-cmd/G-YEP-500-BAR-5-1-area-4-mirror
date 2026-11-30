@@ -1,3 +1,4 @@
+import { Plus, Trash2 } from 'lucide-react';
 import type { FieldError } from '../api/api-error.ts';
 import type { Catalogue, NodeTypeChoice } from '../catalogue/catalogue.ts';
 import { useTexts } from '../translations/use-texts.ts';
@@ -60,8 +61,8 @@ export function ReactionList({
   }
 
   return (
-    <section>
-      <h2>{title}</h2>
+    <section className="builder-section">
+      <h3>{title}</h3>
       {reactions.map((reaction, index) => (
         <NodeFields
           key={reaction.id}
@@ -74,12 +75,21 @@ export function ReactionList({
           fieldErrors={fieldErrors}
           onChange={(changedReaction) => changeReaction(index, changedReaction)}
         >
-          <button type="button" onClick={() => removeReaction(index)}>
-            {texts.builderPage.removeReaction(describeReaction(index, reaction))}
+          <button
+            type="button"
+            className="button button--danger button--small step-card__remove"
+            aria-label={texts.builderPage.removeReaction(
+              describeReaction(index, reaction),
+            )}
+            onClick={() => removeReaction(index)}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            {texts.builderPage.remove}
           </button>
         </NodeFields>
       ))}
-      <button type="button" onClick={addReaction}>
+      <button type="button" className="button button--add" onClick={addReaction}>
+        <Plus size={16} aria-hidden="true" />
         {texts.builderPage.addReaction}
       </button>
     </section>

@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../api/api-error.ts';
 import {
@@ -13,7 +14,15 @@ import { findMessages } from './field-errors.ts';
 import { FieldMessages } from './FieldMessages.tsx';
 import { NodeFields } from './NodeFields.tsx';
 import { ReactionList } from './ReactionList.tsx';
+import { ReviewStep } from './ReviewStep.tsx';
 import { SaveErrorSummary } from './SaveErrorSummary.tsx';
+import { WizardProgress } from './WizardProgress.tsx';
+import {
+  WIZARD_STEPS,
+  findFirstStepWithError,
+  listStepsWithErrors,
+  type WizardStep,
+} from './wizard-steps.ts';
 import {
   createEmptyDraft,
   toWorkflowRequest,
@@ -21,6 +30,9 @@ import {
 } from './workflow-draft.ts';
 
 const NAME_FIELD_ID = 'name';
+const LAST_STEP_INDEX = WIZARD_STEPS.length - 1;
+
+type Direction = 'forward' | 'backward';
 
 export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
   const texts = useTexts();
@@ -28,13 +40,39 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
   const callWithSession = useServer();
   const [draft, setDraft] = useState<WorkflowDraft>(createEmptyDraft);
   const [saveError, setSaveError] = useState<ApiError>();
+  const [stepIndex, setStepIndex] = useState(0);
+  const [direction, setDirection] = useState<Direction>('forward');
+  const [hasMoved, setHasMoved] = useState(false);
+  const stepTitle = useRef<HTMLHeadingElement>(null);
 
+  const step = WIZARD_STEPS[stepIndex]!;
+  const isLastStep = stepIndex === LAST_STEP_INDEX;
   const fieldErrors = saveError?.fieldErrors ?? [];
   const nameMessages = findMessages(fieldErrors, NAME_FIELD_ID);
   const reactionChoices = listReactions(catalogue);
 
-  async function saveWorkflow(event: FormEvent) {
-    event.preventDefault();
+  useEffect(() => {
+    if (hasMoved) {
+      stepTitle.current?.focus();
+    }
+  }, [stepIndex, hasMoved]);
+
+  function goToStep(nextStep: WizardStep) {
+    const nextIndex = WIZARD_STEPS.indexOf(nextStep);
+    setDirection(nextIndex >= stepIndex ? 'forward' : 'backward');
+    setStepIndex(nextIndex);
+    setHasMoved(true);
+  }
+
+  function goToNextStep() {
+    goToStep(WIZARD_STEPS[Math.min(stepIndex + 1, LAST_STEP_INDEX)]!);
+  }
+
+  function goToPreviousStep() {
+    goToStep(WIZARD_STEPS[Math.max(stepIndex - 1, 0)]!);
+  }
+
+  async function saveWorkflow() {
     try {
       await callWithSession('/workflows', {
         method: 'POST',
@@ -46,49 +84,124 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
         throw error;
       }
       setSaveError(error);
+      goToStep(findFirstStepWithError(error.fieldErrors));
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (isLastStep) {
+      void saveWorkflow();
+    } else {
+      goToNextStep();
     }
   }
 
   return (
     <>
+      <WizardProgress
+        currentStep={step}
+        stepsWithErrors={listStepsWithErrors(fieldErrors)}
+        onSelect={goToStep}
+      />
       {saveError && <SaveErrorSummary error={saveError} />}
-      <form onSubmit={(event) => void saveWorkflow(event)}>
-        <label htmlFor={NAME_FIELD_ID}>{texts.builderPage.name}</label>
-        <input
-          id={NAME_FIELD_ID}
-          value={draft.name}
-          aria-invalid={nameMessages.length > 0}
-          aria-describedby={`${NAME_FIELD_ID}-errors`}
-          onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-        />
-        <FieldMessages id={`${NAME_FIELD_ID}-errors`} messages={nameMessages} />
-        <NodeFields
-          legend={texts.builderPage.trigger}
-          node={draft.trigger}
-          nodePath="definition.trigger"
-          choices={listActions(catalogue)}
-          catalogue={catalogue}
-          availableKeys={[]}
-          fieldErrors={fieldErrors}
-          onChange={(trigger) => setDraft({ ...draft, trigger })}
-        />
-        <ReactionList
-          title={texts.builderPage.steps}
-          list="steps"
-          draft={draft}
-          catalogue={catalogue}
-          choices={reactionChoices}
-          fieldErrors={fieldErrors}
-          onChange={setDraft}
-        />
-        <ConditionFields
-          draft={draft}
-          catalogue={catalogue}
-          reactionChoices={reactionChoices}
-          fieldErrors={fieldErrors}
-          onChange={setDraft}
-        />
-        <button type="submit">{texts.builderPage.save}</button>
+      <form className="builder" onSubmit={submit}>
+        <section
+          key={step}
+          className={`wizard-panel ${hasMoved ? `wizard-panel--${direction}` : ''}`}
+          aria-labelledby="wizard-step-title"
+        >
+          <div className="wizard-panel__header">
+            <p className="wizard-panel__count">
+              {texts.builderPage.stepOf(stepIndex + 1, WIZARD_STEPS.length)}
+            </p>
+            <h2 id="wizard-step-title" ref={stepTitle} tabIndex={-1}>
+              {texts.builderPage.stepTitles[step]}
+            </h2>
+            <p className="wizard-panel__description">
+              {texts.builderPage.stepDescriptions[step]}
+            </p>
+          </div>
+
+          {step === 'trigger' && (
+            <>
+              <div className="card builder-name">
+                <div className="field">
+                  <label htmlFor={NAME_FIELD_ID}>{texts.builderPage.name}</label>
+                  <input
+                    id={NAME_FIELD_ID}
+                    value={draft.name}
+                    aria-invalid={nameMessages.length > 0}
+                    aria-describedby={`${NAME_FIELD_ID}-errors`}
+                    onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                  />
+                  <FieldMessages id={`${NAME_FIELD_ID}-errors`} messages={nameMessages} />
+                </div>
+              </div>
+              <NodeFields
+                legend={texts.builderPage.trigger}
+                node={draft.trigger}
+                nodePath="definition.trigger"
+                choices={listActions(catalogue)}
+                catalogue={catalogue}
+                availableKeys={[]}
+                isFirstStep
+                fieldErrors={fieldErrors}
+                onChange={(trigger) => setDraft({ ...draft, trigger })}
+              />
+            </>
+          )}
+
+          {step === 'steps' && (
+            <ReactionList
+              title={texts.builderPage.steps}
+              list="steps"
+              draft={draft}
+              catalogue={catalogue}
+              choices={reactionChoices}
+              fieldErrors={fieldErrors}
+              onChange={setDraft}
+            />
+          )}
+
+          {step === 'condition' && (
+            <ConditionFields
+              draft={draft}
+              catalogue={catalogue}
+              reactionChoices={reactionChoices}
+              fieldErrors={fieldErrors}
+              onChange={setDraft}
+            />
+          )}
+
+          {step === 'review' && (
+            <ReviewStep draft={draft} catalogue={catalogue} onEdit={goToStep} />
+          )}
+        </section>
+
+        <div className="builder-actions">
+          {stepIndex > 0 && (
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={goToPreviousStep}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              {texts.builderPage.back}
+            </button>
+          )}
+          {isLastStep ? (
+            <button type="submit" className="button button--primary">
+              <Check size={16} aria-hidden="true" />
+              {texts.builderPage.save}
+            </button>
+          ) : (
+            <button type="submit" className="button button--primary">
+              {texts.builderPage.next}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </form>
     </>
   );

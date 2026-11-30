@@ -145,6 +145,22 @@ export function toPlaceholder(keyPath: string): string {
   return `{{ ${keyPath} }}`;
 }
 
+export function splitKeyPath(keyPath: string): { nodeId: string; key: string } {
+  const separator = keyPath.indexOf('.');
+  return {
+    nodeId: keyPath.slice(0, separator),
+    key: keyPath.slice(separator + 1),
+  };
+}
+
+export function insertPlaceholder(text: string, keyPath: string): string {
+  const placeholder = toPlaceholder(keyPath);
+  if (text === '' || text.endsWith(' ')) {
+    return `${text}${placeholder}`;
+  }
+  return `${text} ${placeholder}`;
+}
+
 export function buildNodePath(list: ReactionList, index: number): string {
   if (list === 'steps') {
     return `definition.steps[${index}]`;

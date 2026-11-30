@@ -3,6 +3,7 @@ import type { Catalogue, NodeTypeChoice } from '../catalogue/catalogue.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { findMessages } from './field-errors.ts';
 import { FieldMessages } from './FieldMessages.tsx';
+import { describeKeyPath } from './key-path-label.ts';
 import { ReactionList } from './ReactionList.tsx';
 import {
   createEmptyCondition,
@@ -47,67 +48,77 @@ export function ConditionFields({
   }
 
   return (
-    <section>
-      <input
-        id={TOGGLE_ID}
-        type="checkbox"
-        checked={condition !== undefined}
-        onChange={(event) => toggleCondition(event.target.checked)}
-      />
-      <label htmlFor={TOGGLE_ID}>{texts.builderPage.addCondition}</label>
+    <section className="builder-section">
+      <div className="card condition-switch">
+        <input
+          id={TOGGLE_ID}
+          type="checkbox"
+          checked={condition !== undefined}
+          onChange={(event) => toggleCondition(event.target.checked)}
+        />
+        <label htmlFor={TOGGLE_ID}>{texts.builderPage.addCondition}</label>
+      </div>
       <FieldMessages
         id={`${CONDITION_PATH}-errors`}
         messages={findMessages(fieldErrors, CONDITION_PATH)}
       />
       {condition && (
         <>
-          <fieldset>
+          <fieldset className="card condition-grid">
             <legend>{texts.builderPage.condition}</legend>
-            <ConditionValueField
-              condition={condition}
-              keyPaths={listKeysForCondition(draft, catalogue)}
-              fieldErrors={fieldErrors}
-              onChange={(left) => changeCondition({ left })}
-            />
-            <label htmlFor={`${CONDITION_PATH}.operator`}>
-              {texts.builderPage.conditionOperator}
-            </label>
-            <select
-              id={`${CONDITION_PATH}.operator`}
-              value={condition.operator}
-              onChange={(event) =>
-                changeCondition({
-                  operator: event.target.value as ConditionOperator,
-                })
-              }
-            >
-              <option value="equals">{texts.builderPage.equals}</option>
-              <option value="contains">{texts.builderPage.contains}</option>
-            </select>
-            <ConditionTextField
-              condition={condition}
-              fieldErrors={fieldErrors}
-              onChange={(right) => changeCondition({ right })}
-            />
+            <div>
+              <ConditionValueField
+                condition={condition}
+                keyPaths={listKeysForCondition(draft, catalogue)}
+                fieldErrors={fieldErrors}
+                onChange={(left) => changeCondition({ left })}
+              />
+            </div>
+            <div>
+              <label htmlFor={`${CONDITION_PATH}.operator`}>
+                {texts.builderPage.conditionOperator}
+              </label>
+              <select
+                id={`${CONDITION_PATH}.operator`}
+                value={condition.operator}
+                onChange={(event) =>
+                  changeCondition({
+                    operator: event.target.value as ConditionOperator,
+                  })
+                }
+              >
+                <option value="equals">{texts.builderPage.equals}</option>
+                <option value="contains">{texts.builderPage.contains}</option>
+              </select>
+            </div>
+            <div>
+              <ConditionTextField
+                condition={condition}
+                fieldErrors={fieldErrors}
+                onChange={(right) => changeCondition({ right })}
+              />
+            </div>
           </fieldset>
-          <ReactionList
-            title={texts.builderPage.thenReactions}
-            list="then"
-            draft={draft}
-            catalogue={catalogue}
-            choices={reactionChoices}
-            fieldErrors={fieldErrors}
-            onChange={onChange}
-          />
-          <ReactionList
-            title={texts.builderPage.elseReactions}
-            list="else"
-            draft={draft}
-            catalogue={catalogue}
-            choices={reactionChoices}
-            fieldErrors={fieldErrors}
-            onChange={onChange}
-          />
+          <div className="branches">
+            <ReactionList
+              title={texts.builderPage.thenReactions}
+              list="then"
+              draft={draft}
+              catalogue={catalogue}
+              choices={reactionChoices}
+              fieldErrors={fieldErrors}
+              onChange={onChange}
+            />
+            <ReactionList
+              title={texts.builderPage.elseReactions}
+              list="else"
+              draft={draft}
+              catalogue={catalogue}
+              choices={reactionChoices}
+              fieldErrors={fieldErrors}
+              onChange={onChange}
+            />
+          </div>
         </>
       )}
     </section>
@@ -139,11 +150,14 @@ function ConditionValueField({
         onChange={(event) => onChange(event.target.value)}
       >
         <option value="">{texts.builderPage.chooseValue}</option>
-        {keyPaths.map((keyPath) => (
-          <option key={keyPath} value={keyPath}>
-            {keyPath}
-          </option>
-        ))}
+        {keyPaths.map((keyPath) => {
+          const { name, source } = describeKeyPath(keyPath, texts);
+          return (
+            <option key={keyPath} value={keyPath}>
+              {`${name}, ${source}`}
+            </option>
+          );
+        })}
       </select>
       <FieldMessages id={`${fieldId}-errors`} messages={messages} />
     </>
