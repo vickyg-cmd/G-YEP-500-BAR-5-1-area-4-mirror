@@ -39,4 +39,14 @@ We do not take a canvas for this project: our workflows are a short chain with a
 - Ids are given by the builder: `trigger`, then `reaction_1`, `reaction_2`... An id is never reused after a REAction is removed, so a `{{ reaction_2.task_id }}` written earlier never points to another node.
 - Each field's `id` is the path the server uses in its errors, for example `definition.steps[0].params.content`, so an error finds its field without a second list of names.
 - **Cost we accept: a long page.** A workflow with ten REActions is a long form to scroll. Our use cases have four to six. If longer ones appear, each REAction can be folded.
-- **Values are written by hand.** The user types `{{ trigger.weekday }}` from the list shown under the field. Inserting a value with one click is an improvement for the Final (F15, data mapping).
+- **Values are added with one click.** Each value listed under a REAction is a button that adds `{{ node.key }}` to the field the user was filling in. Typing it by hand still works.
+
+## Update, 30/11/2026: the same form, shown as a wizard
+
+We keep decision B (one draft, native fields, the server's error paths as field ids) and show it in four screens: the trigger, the REActions, the condition, then a review of the whole workflow before saving.
+
+- **Why we changed.** A whole workflow on one page was a long scroll, and the user had no overview before saving. The reason we gave against a wizard no longer holds: every REAction now lists the values of all the earlier steps as buttons that add the value to the field, so the user never has to go back to an earlier screen to see them.
+- **What stays the same.** The draft, the request sent to the server, the ids of the fields and every field's label and `aria-describedby`. Moving between screens changes what is shown, never the data.
+- **Navigation.** The list of steps at the top is a list of buttons, so any step can be opened at any time, and the current one has `aria-current="step"`. Next and Back move one step, and Enter in a field goes to the next step instead of saving. When a screen opens, its title receives the focus, so a screen reader reads where the user is.
+- **Errors of the server.** When a save is refused, the builder opens the earliest step that has an error (`wizard-steps.ts` maps each error path to its step), marks that step in the list, and shows each error next to its field as before.
+- **Cost we accept.** The builder tests go through the steps with Next, as a user does.
