@@ -9,15 +9,15 @@ import type {
 import type { RetryPolicy } from '../../src/retries/retry-policy.js';
 import { withRetries } from '../../src/retries/with-retries.js';
 
-const POLICY: RetryPolicy = { maxAttempts: 3, firstDelayInMilliseconds: 1000 };
+const POLICY: RetryPolicy = { maxAttempts: 3, firstDelayInSeconds: 1 };
 const CONTEXT: NodeContext = { userId: 'user-1', now: new Date() };
 
 let attempts: number;
 let failuresBeforeSuccess: number;
 let waits: number[];
 
-function recordWait(milliseconds: number): Promise<void> {
-  waits.push(milliseconds);
+function recordWait(seconds: number): Promise<void> {
+  waits.push(seconds);
   return Promise.resolve();
 }
 
@@ -78,7 +78,7 @@ describe('withRetries', () => {
 
     expect(values).toEqual({ task_id: 'task-1' });
     expect(attempts).toBe(3);
-    expect(waits).toEqual([1000, 2000]);
+    expect(waits).toEqual([1, 2]);
   });
 
   it('does not wait when the first attempt works', async () => {
@@ -104,7 +104,7 @@ describe('withRetries', () => {
       'failed after 3 attempts: The service is down',
     );
     expect(attempts).toBe(3);
-    expect(waits).toEqual([1000, 2000]);
+    expect(waits).toEqual([1, 2]);
   });
 
   it('leaves the Actions as they are', () => {
