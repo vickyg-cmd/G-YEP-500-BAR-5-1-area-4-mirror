@@ -6,14 +6,14 @@ Status: **proposed**, waiting for the agreement of the whole team. Date: 14/11/2
 
 The subject asks for `D ≥ 2 × M`, where D is the total difficulty of the selected features and M the number of members. We are 4, so we need at least 8 points.
 
-We select **16 points**, double the minimum. A feature only counts when all its acceptance criteria can be observed, so the margin lets us lose one or two features and still pass. The selection can be revised once at the MVP (01/12), then it is frozen.
+**Revised at the MVP (30/11):** ENG-ADMIN is dropped, so we select **14 points** (see [mvp-plan-update.md](mvp-plan-update.md)). The first selection had **16 points**, double the minimum. A feature only counts when all its acceptance criteria can be observed, so the margin lets us lose one or two features and still pass. The selection can be revised once at the MVP (01/12), then it is frozen.
 
 | Domain | Features | Points |
 |---|---|---|
-| Software engineering | ENG-ADMIN 2, ENG-RETRY 2, ENG-EXT 2 | 6 |
+| Software engineering | ENG-RETRY 2, ENG-EXT 2 | 4 |
 | Systems | SYS-OBS 3, SYS-HEALTH 1, SYS-SECRETS 1 | 5 |
 | Security | SEC-GDPR 2, SEC-CRYPTO 2, SEC-DEPS 1 | 5 |
-| **Total** | 9 features, 3 domains | **16** |
+| **Total** | 8 features, 3 domains | **14** |
 
 ## Ownership
 
@@ -77,6 +77,8 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Main risk:** key rotation is a design question we have not tried yet: data encrypted with the old key must stay readable while the key changes. It is close to FranciscooGarciaa's architecture question, and it needs a security evidence note.
 
 ### ENG-ADMIN — Administration area (2)
+
+**Dropped on 30/11 at the MVP revision.** The text below is kept as it was.
 
 - **Customer:** "Support must administer the product without opening the database or stealing user credentials."
 - **Real need:** support can stop a problem (disable a user, disable a broken service) and look at a user's AREA from the product itself, without database access and without seeing third-party tokens.
