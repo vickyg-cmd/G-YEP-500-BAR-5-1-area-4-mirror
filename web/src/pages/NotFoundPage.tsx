@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTexts } from '../translations/use-texts.ts';
-import { PageTitle } from './PageTitle.tsx';
+import { PageTitle } from '../components/PageTitle.tsx';
 
 export function NotFoundPage() {
   const texts = useTexts();

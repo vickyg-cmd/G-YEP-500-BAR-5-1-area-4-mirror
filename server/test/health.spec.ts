@@ -1,0 +1,89 @@
+import * as net from 'node:net';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import request from 'supertest';
+import { createApplication } from '../src/create-application.js';
+
+const WEB_CLIENT_ADDRESS = 'http://localhost:5173';
+
+function startFakeDb(port: number): Promise<net.Server> {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.listen(port, '127.0.0.1', () => resolve(server));
+  });
+}
+
+function stopFakeDb(server: net.Server): Promise<void> {
+  return new Promise((resolve, reject) =>
+    server.close((err) => (err ? reject(err) : resolve())),
+  );
+}
+
+describe('GET /health', () => {
+  let application: NestExpressApplication;
+
+  beforeEach(async () => {
+    vi.stubEnv('WEB_CLIENT_ADDRESS', WEB_CLIENT_ADDRESS);
+    application = await createApplication();
+    await application.init();
+  });
+
+  afterEach(async () => {
+    await application.close();
+    vi.unstubAllEnvs();
+  });
+
+  it('reports ok when the database is reachable', async () => {
+    const fakeDb = await startFakeDb(15432);
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '15432');
+
+    try {
+      const response = await request(application.getHttpServer()).get('/health');
+      expect(response.status).toBe(200);
+      expect(response.body.status).toBe('ok');
+      expect(response.body.dependencies.database.status).toBe('up');
+      expect(response.body.dependencies.database.required).toBe(true);
+    } finally {
+      await stopFakeDb(fakeDb);
+    }
+  });
+
+  it('reports error when the database is unreachable', async () => {
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '19999');
+
+    const response = await request(application.getHttpServer()).get('/health');
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe('error');
+    expect(response.body.dependencies.database.status).toBe('down');
+    expect(response.body.dependencies.database.required).toBe(true);
+  });
+
+  it('answers within 1 second when the database is unreachable', async () => {
+    vi.stubEnv('DB_HOST', '192.0.2.1');
+    vi.stubEnv('DB_PORT', '5432');
+
+    const start = Date.now();
+    await request(application.getHttpServer()).get('/health');
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
+  it('does not expose secrets or connection strings', async () => {
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '19999');
+    vi.stubEnv('DB_PASSWORD', 'super_secret_password');
+
+    const response = await request(application.getHttpServer()).get('/health');
+    const body = JSON.stringify(response.body);
+    expect(body).not.toContain('super_secret_password');
+    expect(body).not.toContain('127.0.0.1');
+  });
+
+  it('is a public route (no token required)', async () => {
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '19999');
+
+    const response = await request(application.getHttpServer()).get('/health');
+    expect(response.status).not.toBe(401);
+  });
+});

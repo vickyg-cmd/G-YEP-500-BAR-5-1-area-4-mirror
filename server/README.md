@@ -13,6 +13,45 @@ node --env-file=../.env dist/main.js
 curl localhost:8080/ping    # {"status":"ok"}
 ```
 
+## Database
+
+### First-time setup
+
+1. Start PostgreSQL (or `docker compose up db` once Compose is ready).
+2. Create the application database and the test database:
+   ```sh
+   psql -U postgres -c "CREATE DATABASE area;"
+   psql -U postgres -c "CREATE DATABASE area_test;"
+   ```
+3. Create the limited server user (requires the `area` database to exist):
+   ```sh
+   psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
+   ```
+
+### Migrations
+
+Each feature slice owns its own migration. Add a new one with:
+
+```sh
+npm run migration:generate src/migrations/<DescriptiveName>
+```
+
+Run all pending migrations:
+
+```sh
+npm run migration:run
+```
+
+### Convention: foreign keys
+
+Every table that belongs to a user must declare its foreign key with `ON DELETE CASCADE` so that deleting a user removes all their data without extra code:
+
+```sql
+user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
+```
+
+This is required by the SEC-GDPR feature. If a table must survive its user being deleted, document the exception and the reason in the migration file.
+
 ## Accounts
 
 | Route | Needs a session | Answers |
@@ -65,7 +104,7 @@ Replace `trigger.weekday` with `trigger.password` and the save is refused: the t
 
 Another user's workflow answers `404 Workflow not found`, exactly like one that does not exist, so an id does not tell whether it exists. An id that is not a UUID is a `400`.
 
-**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. `timer.every_minutes` and `todoist.create_task` are declared, so workflows can be saved, but they do nothing yet: their code comes with #62 and #66.
+**Kept in memory for now, waiting for the other parts:** workflows until the database (#56), runs until the engine (#64) and run records (#67), so every history is empty. The Timer Actions fire (see Hooks below), but `todoist.create_task` does nothing yet: its code comes with #66.
 
 ## Services, Actions and REActions
 
@@ -117,7 +156,59 @@ The condition is not a node type. It is the `condition` field of a workflow, run
 | a node throws an error | the run is `failed` and stops, and the node's record has the error message |
 | a node type is not registered anymore | the same: the node fails with a reason |
 
-Nodes that already ran are not undone. There is no retry yet (#69).
+Nodes that already ran are not undone. A REAction that throws is first retried (see Retries below): the run only fails once every attempt has failed.
+
+## Retries
+
+When a REAction fails, it is tried again, with a longer wait each time. With the default policy:
+
+| Attempt | Waits before it |
+|---|---|
+| 1 | nothing |
+| 2 | 1 second |
+| 3 | 2 seconds |
+
+If the 3rd attempt fails too, the node fails with `failed after 3 attempts: <last error>`, and the run is `failed`. Each failed attempt is written in the server log. Actions are not retried: the hook scheduler asks them again 30 seconds later.
+
+| Setting | Default | Allowed | Meaning |
+|---|---|---|---|
+| `RETRY_MAX_ATTEMPTS` | `3` | 1 to 10 | attempts in total, the first one included |
+| `RETRY_FIRST_DELAY_IN_SECONDS` | `1` | 1 to 3600 | wait before the 2nd attempt. Each next wait is twice the one before, and never more than one hour |
+
+Both are optional. A value outside the allowed range stops the server at start-up with a message naming it. The limits keep every wait under Node's timer limit (about 24.8 days), above which Node would silently wait 1 ms instead.
+
+The retries live in `src/retries/` and wrap each REAction when the registry is built (`src/nodes/nodes.module.ts`). The engine does not know about them: removing the folder and that line removes the feature. Why this design, and its limits (a REAction may run twice if its answer is lost): [research 11](../docs/research/11-retries.md).
+
+## Hooks
+
+The hook scheduler in `src/hooks/` starts workflows with no client open. It starts with the server, and every 30 seconds:
+
+1. it lists the enabled workflows of every user;
+2. it asks each workflow's Action for its events (`execute` of the trigger);
+3. for each event, it records `(workflow id, event id)` as handled. Only if that pair is new does it start the run, through the engine.
+
+So an event starts **at most once**, even if the server stops in the middle of its run and starts again. Why this design, and its limits: [research 10](../docs/research/10-hook-events.md).
+
+| Case | What happens |
+|---|---|
+| the same event at the next check | skipped |
+| an Action fails, for example its service is down | a warning in the log, and the other workflows are still checked |
+| an Action does not answer within 10 seconds | it counts as failed for this check, and the other workflows are still checked |
+| a workflow cannot be checked, for example the database fails while recording its event | an error in the log, and the other workflows are still checked. The server keeps running |
+| the enabled workflows cannot be listed | an error in the log, and the next check tries again 30 seconds later |
+| a run is slow | the next checks do not wait for it |
+| a workflow is disabled | its Action is not asked anymore |
+
+The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekday` (`Monday` to `Sunday`), in UTC.
+
+| Action | Parameter | Fires |
+|---|---|---|
+| `timer.every_minutes` | `minutes`, from 1 to 1440 | once per period of that length, counted from midnight UTC |
+| `timer.daily_at` | `time`, `HH:MM` in UTC | once a day, at the first check in the hour after that time |
+
+`timer.every_minutes` also fires at the first check after the workflow is saved, because the current period has already started. "Every 60 minutes" saved at 10:59 fires at about 10:59, then at 11:00.
+
+**Kept in memory for now:** the handled events, until the database (#89). A real restart of the server empties them today; the `handled_events` table comes next, behind the same `HandledEventsRepository`.
 
 ## API description (OpenAPI)
 
