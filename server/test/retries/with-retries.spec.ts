@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { WorkflowEngine } from '../../src/engine/workflow-engine.js';
 import { NodeRegistry } from '../../src/nodes/node-registry.js';
 import type {
@@ -105,6 +106,24 @@ describe('withRetries', () => {
     );
     expect(attempts).toBe(3);
     expect(waits).toEqual([1, 2]);
+  });
+
+  it('writes every failed attempt in the log, the last one too', async () => {
+    failuresBeforeSuccess = 10;
+    const logWarning = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    await retryingReaction()
+      .execute({ content: 'A task' }, CONTEXT)
+      .catch(() => undefined);
+
+    expect(logWarning.mock.calls.map(([message]) => message)).toEqual([
+      'fake.create_task: attempt 1 of 3 failed: The service is down. Next attempt in 1 s',
+      'fake.create_task: attempt 2 of 3 failed: The service is down. Next attempt in 2 s',
+      'fake.create_task: attempt 3 of 3 failed: The service is down. No attempt left',
+    ]);
+    logWarning.mockRestore();
   });
 
   it('leaves the Actions as they are', () => {

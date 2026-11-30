@@ -61,11 +61,12 @@ async function executeWithRetries(
       return await reaction.execute(parameters, context);
     } catch (error) {
       lastReason = error instanceof Error ? error.message : 'unknown error';
-      if (attempt < policy.maxAttempts) {
+      const failure = `${reaction.id}: attempt ${attempt} of ${policy.maxAttempts} failed: ${lastReason}`;
+      if (attempt === policy.maxAttempts) {
+        logger.warn(`${failure}. No attempt left`);
+      } else {
         const seconds = secondsBeforeRetry(policy, attempt);
-        logger.warn(
-          `${reaction.id}: attempt ${attempt} of ${policy.maxAttempts} failed: ${lastReason}. Next attempt in ${seconds} s`,
-        );
+        logger.warn(`${failure}. Next attempt in ${seconds} s`);
         await wait(seconds);
       }
     }
