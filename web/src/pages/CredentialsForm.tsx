@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import { ApiError, SERVER_UNREACHABLE_STATUS } from '../api/api-client.ts';
+import { ApiError, SERVER_UNREACHABLE_STATUS } from '../api/api-error.ts';
 import { useTexts } from '../translations/use-texts.ts';
 
 export interface Credentials {

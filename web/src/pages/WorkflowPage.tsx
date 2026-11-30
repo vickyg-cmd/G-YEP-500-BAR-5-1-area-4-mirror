@@ -5,7 +5,7 @@ import { RunList } from '../workflows/RunList.tsx';
 import { useServerData } from '../workflows/use-server-data.ts';
 import type { Run, WorkflowSummary } from '../workflows/workflow-types.ts';
 import { WorkflowToggle } from '../workflows/WorkflowToggle.tsx';
-import { PageTitle } from './PageTitle.tsx';
+import { PageTitle } from '../components/PageTitle.tsx';
 
 /** One workflow: its state, and what each of its runs received and produced. */
 export function WorkflowPage() {

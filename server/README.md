@@ -13,6 +13,45 @@ node --env-file=../.env dist/main.js
 curl localhost:8080/ping    # {"status":"ok"}
 ```
 
+## Database
+
+### First-time setup
+
+1. Start PostgreSQL (or `docker compose up db` once Compose is ready).
+2. Create the application database and the test database:
+   ```sh
+   psql -U postgres -c "CREATE DATABASE area;"
+   psql -U postgres -c "CREATE DATABASE area_test;"
+   ```
+3. Create the limited server user (requires the `area` database to exist):
+   ```sh
+   psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
+   ```
+
+### Migrations
+
+Each feature slice owns its own migration. Add a new one with:
+
+```sh
+npm run migration:generate src/migrations/<DescriptiveName>
+```
+
+Run all pending migrations:
+
+```sh
+npm run migration:run
+```
+
+### Convention: foreign keys
+
+Every table that belongs to a user must declare its foreign key with `ON DELETE CASCADE` so that deleting a user removes all their data without extra code:
+
+```sql
+user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
+```
+
+This is required by the SEC-GDPR feature. If a table must survive its user being deleted, document the exception and the reason in the migration file.
+
 ## Accounts
 
 | Route | Needs a session | Answers |
@@ -117,7 +156,28 @@ The condition is not a node type. It is the `condition` field of a workflow, run
 | a node throws an error | the run is `failed` and stops, and the node's record has the error message |
 | a node type is not registered anymore | the same: the node fails with a reason |
 
-Nodes that already ran are not undone. There is no retry yet (#69).
+Nodes that already ran are not undone. A REAction that throws is first retried (see Retries below): the run only fails once every attempt has failed.
+
+## Retries
+
+When a REAction fails, it is tried again, with a longer wait each time. With the default policy:
+
+| Attempt | Waits before it |
+|---|---|
+| 1 | nothing |
+| 2 | 1 second |
+| 3 | 2 seconds |
+
+If the 3rd attempt fails too, the node fails with `failed after 3 attempts: <last error>`, and the run is `failed`. Each failed attempt is written in the server log. Actions are not retried: the hook scheduler asks them again 30 seconds later.
+
+| Setting | Default | Allowed | Meaning |
+|---|---|---|---|
+| `RETRY_MAX_ATTEMPTS` | `3` | 1 to 10 | attempts in total, the first one included |
+| `RETRY_FIRST_DELAY_IN_SECONDS` | `1` | 1 to 3600 | wait before the 2nd attempt. Each next wait is twice the one before, and never more than one hour |
+
+Both are optional. A value outside the allowed range stops the server at start-up with a message naming it. The limits keep every wait under Node's timer limit (about 24.8 days), above which Node would silently wait 1 ms instead.
+
+The retries live in `src/retries/` and wrap each REAction when the registry is built (`src/nodes/nodes.module.ts`). The engine does not know about them: removing the folder and that line removes the feature. Why this design, and its limits (a REAction may run twice if its answer is lost): [research 11](../docs/research/11-retries.md).
 
 ## Hooks
 

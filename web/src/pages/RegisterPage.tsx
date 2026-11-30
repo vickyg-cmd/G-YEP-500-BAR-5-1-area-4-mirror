@@ -3,8 +3,8 @@ import { callServer } from '../api/api-client.ts';
 import { useSession } from '../session/session-context.ts';
 import type { Session } from '../session/stored-session.ts';
 import { useTexts } from '../translations/use-texts.ts';
+import { PageTitle } from '../components/PageTitle.tsx';
 import { CredentialsForm, type Credentials } from './CredentialsForm.tsx';
-import { PageTitle } from './PageTitle.tsx';
 
 export function RegisterPage() {
   const texts = useTexts();

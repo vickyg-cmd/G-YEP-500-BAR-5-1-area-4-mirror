@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '../api/api-client.ts';
+import { ApiError } from '../api/api-error.ts';
 import { useServer } from '../session/use-server.ts';
 
 export type ServerData<Data> =
