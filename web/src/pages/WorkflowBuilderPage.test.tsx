@@ -4,6 +4,7 @@ import type { Catalogue } from '../catalogue/catalogue.ts';
 import {
   answerRoute,
   answerWith,
+  fakeFetch,
   installFakeServer,
   renderApp,
   sentRequests,
@@ -210,6 +211,32 @@ describe('the workflow builder', () => {
       'Minutes between runs required parameter is empty',
     );
     expect(screen.getByRole('alert')).toHaveTextContent(texts.notSaved);
+  });
+
+  it('sends the workflow once when Save is clicked twice', async () => {
+    const user = await openBuilder();
+    fakeFetch.mockImplementationOnce(() => new Promise<Response>(() => {}));
+    const save = screen.getByRole('button', { name: texts.save });
+
+    await user.dblClick(save);
+
+    const posts = sentRequests().filter((request) => request.method === 'POST');
+    expect(posts).toHaveLength(1);
+    expect(save).toBeDisabled();
+  });
+
+  it('says something went wrong when the answer of the server cannot be read', async () => {
+    const user = await openBuilder();
+    fakeFetch.mockImplementationOnce(() =>
+      Promise.resolve(new Response('not json', { status: 201 })),
+    );
+
+    await user.click(screen.getByRole('button', { name: texts.save }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      english.errors.unexpected,
+    );
+    expect(screen.getByRole('button', { name: texts.save })).toBeEnabled();
   });
 
   it('says so when the list of services cannot be loaded', async () => {
