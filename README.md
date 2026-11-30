@@ -58,7 +58,7 @@ Open the app with Expo Go on a phone on the same network. In its settings, the s
 
 1. Open the web client and create an account. A password has at least 15 characters.
 2. Create a workflow: choose a Timer Action, add Todoist REActions, and a condition if you want one.
-3. Enable it. The server checks the Actions every 30 seconds, even when no client is open.
+3. It starts enabled. The server checks the Actions every 30 seconds by default (`HOOK_CHECK_INTERVAL_IN_SECONDS`), even when no client is open.
 4. Open the workflow to see its runs, and what each step received and produced.
 
 The times of the Timer are in UTC.
