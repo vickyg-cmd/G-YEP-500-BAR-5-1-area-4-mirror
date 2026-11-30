@@ -181,7 +181,7 @@ The retries live in `src/retries/` and wrap each REAction when the registry is b
 
 ## Hooks
 
-The hook scheduler in `src/hooks/` starts workflows with no client open. It starts with the server, and every 30 seconds:
+The hook scheduler in `src/hooks/` starts workflows with no client open. It starts with the server, and at every check (every 30 seconds by default):
 
 1. it lists the enabled workflows of every user;
 2. it asks each workflow's Action for its events (`execute` of the trigger);
@@ -193,11 +193,18 @@ So an event starts **at most once**, even if the server stops in the middle of i
 |---|---|
 | the same event at the next check | skipped |
 | an Action fails, for example its service is down | a warning in the log, and the other workflows are still checked |
-| an Action does not answer within 10 seconds | it counts as failed for this check, and the other workflows are still checked |
+| an Action does not answer within its timeout (10 seconds by default) | it counts as failed for this check, and the other workflows are still checked |
 | a workflow cannot be checked, for example the database fails while recording its event | an error in the log, and the other workflows are still checked. The server keeps running |
-| the enabled workflows cannot be listed | an error in the log, and the next check tries again 30 seconds later |
+| the enabled workflows cannot be listed | an error in the log, and the next check tries again |
 | a run is slow | the next checks do not wait for it |
 | a workflow is disabled | its Action is not asked anymore |
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `HOOK_CHECK_INTERVAL_IN_SECONDS` | `30` | time between two checks. Shorter detects events sooner, but asks the services more often |
+| `HOOK_ACTION_TIMEOUT_IN_SECONDS` | `10` | how long one Action may take to answer, before it counts as failed for that check |
+
+Both are optional. A value that is not a whole number from 1 to 86400 (one day) stops the server at start-up with a message naming it. They are read in `src/hooks/hook-settings.ts`.
 
 The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekday` (`Monday` to `Sunday`), in UTC.
 
