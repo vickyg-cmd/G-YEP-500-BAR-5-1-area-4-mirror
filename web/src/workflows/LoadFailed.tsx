@@ -1,4 +1,4 @@
-import { ApiError, SERVER_UNREACHABLE_STATUS } from '../api/api-client.ts';
+import { ApiError, SERVER_UNREACHABLE_STATUS } from '../api/api-error.ts';
 import { useTexts } from '../translations/use-texts.ts';
 
 /** Why a page could not load its data. A 401 never shows: it opens /login. */

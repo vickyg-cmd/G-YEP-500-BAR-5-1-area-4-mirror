@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { ApiError, callServer, type RequestOptions } from '../api/api-client.ts';
+import { callServer, type RequestOptions } from '../api/api-client.ts';
+import { ApiError } from '../api/api-error.ts';
 import { useSession } from './session-context.ts';
 
 export interface LoginPageState {
