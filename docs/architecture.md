@@ -1,6 +1,6 @@
 # Architecture
 
-Issue #77. Date: 29/11/2026. Owner: kamal999A. Version 1, for the MVP (01/12). It describes what runs where, how a workflow runs and fails, and what we store. Each decision links to the record that explains it.
+Issue #77. Date: 30/11/2026. Owner: kamal999A. Version 1, for the MVP (01/12). It describes what runs where, how a workflow runs and fails, and what we store. Each decision links to the record that explains it.
 
 Status words used below: **on main** is merged; **in review** has an open pull request; **planned** is not written yet.
 
@@ -12,7 +12,7 @@ flowchart LR
   mobile["Android client<br/>React Native + Expo"] -- "HTTP, JSON<br/>Bearer token" --> server
   subgraph server ["Application server (NestJS)"]
     api["HTTP API<br/>+ OpenAPI at /docs"]
-    hooks["Hook scheduler<br/>every 30 s"]
+    hooks["Hook scheduler<br/>every 30 s by default"]
     engine["Workflow engine"]
     registry["Node registry<br/>Services, Actions, REActions"]
     api --> engine
@@ -28,10 +28,10 @@ flowchart LR
 | Part | Technology | Folder | Role | Status |
 |---|---|---|---|---|
 | Application server | NestJS, TypeScript ([ADR 0002](adr/0002-backend.md)) | `server/` | every business rule: accounts, workflows, hooks, engine | on main |
-| Web client | React, Vite, React Router ([ADR 0001](adr/0001-frontend.md), [research 08](research/08-web-routing-and-translations.md)) | `web/` | accounts, the builder, the list of workflows and their runs | login (#99), register (#100) and list (#102) on main; builder (#103) in review |
-| Android client | React Native with Expo ([ADR 0001](adr/0001-frontend.md)) | `mobile/` | the server address, login, the list of workflows, enable and disable. No builder | in review (#96) |
-| Database | PostgreSQL through TypeORM ([ADR 0003](adr/0003-database.md)) | `server/src/database/` | everything the server keeps | on main (#89) |
-| Docker Compose | — | `compose.yaml` | starts the database and the server with one command | in review (#95) |
+| Web client | React, Vite, React Router ([ADR 0001](adr/0001-frontend.md), [research 08](research/08-web-routing-and-translations.md)) | `web/` | accounts, the builder, the list of workflows and their runs | login (#99), register (#100), list (#102) and builder (#103) on main |
+| Android client | React Native with Expo ([ADR 0001](adr/0001-frontend.md)) | `mobile/` | the server address, login, the list of workflows, enable and disable. No builder | on main (#96) |
+| Database | PostgreSQL through TypeORM ([ADR 0003](adr/0003-database.md)) | `server/src/database/` | everything the server keeps | connection and migrations on main (#89); users, sessions and workflows stored in it in review (#112) |
+| Docker Compose | — | `compose.yaml` | starts the database, the server and the web client with one command | in review (#95) |
 
 The clients hold no rule of their own: they show what the server answers, and the server checks everything again. The subject asks for this split, and it lets the two clients and the server be built in parallel by different members.
 
@@ -48,7 +48,7 @@ Every error has one shape, `{ statusCode, error, message, errors? }`. A `400` li
 
 ## Inside the server
 
-One NestJS module per subject, under `server/src/`. A module that stores something only knows a repository **interface**: an in-memory version today, a PostgreSQL version once the database is merged, with no change in the module.
+One NestJS module per subject, under `server/src/`. A module that stores something only knows a repository **interface**: an in-memory version today, and a PostgreSQL version for users, sessions and workflows in review (#112), with no change in the module.
 
 | Module | Role | Status |
 |---|---|---|
@@ -57,8 +57,9 @@ One NestJS module per subject, under `server/src/`. A module that stores somethi
 | `nodes/` | the node interface, the registry built at start-up, and one file per service in `nodes/services/` (ENG-EXT) | on main |
 | `about/` | `GET /about.json`, built from the registry only | on main |
 | `engine/` | runs one workflow once its Action fired | on main |
-| `runs/` | the run records of a workflow | on main (#104) |
-| `hooks/` | the scheduler that detects Actions with no client open ([research 10](research/10-hook-events.md)) | on main (#98) |
+| `runs/` | the run records of a workflow: a `running` record when the run starts, then the finished one, which is never changed | on main (#104), kept in memory |
+| `hooks/` | the scheduler that detects Actions with no client open, with a timeout on each Action ([research 10](research/10-hook-events.md)). Its check interval and timeout become settings with #109 | on main (#98) |
+| `retries/` | retries a REAction that fails, with growing delays. It wraps each REAction where the registry is built, so the engine does not know it ([research 11](research/11-retries.md)) | on main (#107) |
 | `health/` | `GET /health`, reports server status | on main (#97) |
 | `openapi/`, `errors/`, `environment/`, `ping/` | the API description, the error shape, settings read from the environment, `/ping` | on main |
 
@@ -77,7 +78,7 @@ A workflow is one Action, a chain of REActions, then at most one condition whose
                  "then": [ "…REActions…" ], "else": [ "…REActions…" ] } }
 ```
 
-Everything is checked when the workflow is saved: its shape, the node types, the parameters, and that every `{{ node.key }}` points to a key published by a node that runs earlier on the same path. The web builder produces this JSON ([ADR 0006](adr/0006-workflow-builder.md), in review).
+Everything is checked when the workflow is saved: its shape, the node types, the parameters, and that every `{{ node.key }}` points to a key published by a node that runs earlier on the same path. The web builder produces this JSON ([ADR 0006](adr/0006-workflow-builder.md)).
 
 ### From an event to a run
 
@@ -88,7 +89,7 @@ sequenceDiagram
   participant H as Handled events
   participant E as Engine
   participant R as REActions
-  loop every 30 seconds, for each enabled workflow
+  loop every check (30 seconds by default), for each enabled workflow
     S->>A: which events now?
     A-->>S: events, each with an id
     S->>H: recordIfNew(workflow, event id)
@@ -112,25 +113,25 @@ sequenceDiagram
 | Case | What happens | Status |
 |---|---|---|
 | an Action fails (its service is down) | a warning in the server log; the other workflows are still checked; the Action is asked again at the next check | on main (#98) |
-| a REAction throws an error | the run stops there and is `failed`; the node's record holds the error message. Nodes that already ran are not undone | on main |
+| an Action never answers | it is stopped after 10 seconds and handled as a failure, so the other workflows are not held | on main (#98) |
+| a REAction throws an error | it is tried again, 3 attempts in total by default, waiting 1 s then 2 s ([research 11](research/11-retries.md)). If every attempt fails, the run stops there and is `failed`, and the node's record says `failed after 3 attempts: <last error>`. Nodes that already ran are not undone | on main (#107) |
 | a value is missing for a `{{ node.key }}` | the node does not run, its record names the missing value, and the run is `failed` | on main |
 | the condition's value is missing | no branch runs, and the run is `failed` | on main |
 | a node type is no longer registered | the node fails with a reason | on main |
-| the server stops in the middle of a run | the event is not started again; the run stays unfinished | on main (#98) |
-| a transient error of a service | **not retried yet**: retries with growing delays come with #69 (ENG-RETRY) | in review (#107) |
+| the server stops in the middle of a run | the event is not started again; the run keeps its `running` record | on main (#98, #104) |
 
 ## What we store
 
-Sessions and workflows are still **in memory**, behind their repository interface: they are lost when the server stops. Users and run records are already in PostgreSQL (#89, #104). The tables below are the full PostgreSQL schema, from the research and the merged pull requests. Every table owned by a user is linked to it with `ON DELETE CASCADE`, so deleting an account deletes everything it owns (SEC-GDPR).
+On main, every store is still **in memory**, behind its repository interface: data is lost when the server stops. The database connection, the migration tooling and the `users` migration are on main (#89). #112, in review, stores users, sessions and workflows in PostgreSQL. Runs and handled events stay in memory for the MVP. The tables below are the full PostgreSQL schema, from the research and the pull requests. Every table owned by a user is linked to it with `ON DELETE CASCADE`, so deleting an account deletes everything it owns (SEC-GDPR).
 
 | Table | Holds | Important columns and rules | Decided in | Status |
 |---|---|---|---|---|
-| `users` | accounts | `email` unique, in lower case; `password_hash` (argon2id) | [research 01](research/01-password-hashing.md) | on main (#89) |
-| `sessions` | login sessions | `token_hash` (SHA-256 of the token: the token itself is never stored), `user_id`, `expires_at` | [research 02](research/02-session-token.md) | planned |
-| `workflows` | workflows | `user_id`, `name`, `enabled` | [research 03](research/03-workflow-storage.md) | planned |
-| `workflow_nodes` | one row per node | `kind` (trigger, reaction, condition), `branch` (main, then, else), `position`, `type`, `params`. The database itself refuses a second trigger, a nested condition, or two nodes at the same place | [research 03](research/03-workflow-storage.md) | planned |
-| `runs` | what each run did | the workflow, start and end, outcome, each node's inputs, outputs and error. A finished run is never changed | issue #67 | on main (#104) |
-| `handled_events` | events already handled by a hook | primary key `(workflow_id, occurrence_id)`, inserted with `ON CONFLICT DO NOTHING`, so two checks at the same moment cannot both start an event | [research 10](research/10-hook-events.md) | on main (#98) |
+| `users` | accounts | `email` unique, in lower case; `password_hash` (argon2id) | [research 01](research/01-password-hashing.md) | migration on main (#89), used from #112 |
+| `sessions` | login sessions | `token_hash` (SHA-256 of the token: the token itself is never stored), `user_id`, `expires_at` | [research 02](research/02-session-token.md) | in review (#112) |
+| `workflows` | workflows | `user_id`, `name`, `enabled` | [research 03](research/03-workflow-storage.md) | in review (#112) |
+| `workflow_nodes` | one row per node | `kind` (trigger, reaction, condition), `branch` (main, then, else), `position`, `type`, `params`. The database itself refuses a second trigger, a nested condition, or two nodes at the same place | [research 03](research/03-workflow-storage.md) | in review (#112) |
+| `runs` | what each run did | the workflow, start and end, outcome, each node's inputs, outputs and error. A finished run is never changed | issue #67 | planned; the records are on main in memory (#104) |
+| `handled_events` | events already handled by a hook | primary key `(workflow_id, occurrence_id)`, inserted with `ON CONFLICT DO NOTHING`, so two checks at the same moment cannot both start an event | [research 10](research/10-hook-events.md) | planned; on main in memory (#98) |
 
 The server connects with a limited database user, not the administrator, and the schema changes only through migrations ([ADR 0003](adr/0003-database.md)).
 
@@ -143,8 +144,9 @@ The server connects with a limited database user, not the administrator, and the
 | [ADR 0003](adr/0003-database.md) | PostgreSQL |
 | [ADR 0004](adr/0004-workflow-model.md) | the workflow model, its check at save time, one row per node |
 | [ADR 0005](adr/0005-authentication.md) | argon2id passwords of at least 15 characters, opaque session tokens |
-| [ADR 0006](adr/0006-workflow-builder.md) | the builder is one form with the steps as a list (in review) |
-| [research 10](research/10-hook-events.md) | hooks record each event by its id before running it (in review) |
+| [ADR 0006](adr/0006-workflow-builder.md) | the builder is one form with the steps as a list |
+| [research 10](research/10-hook-events.md) | hooks record each event by its id before running it |
+| [research 11](research/11-retries.md) | a wrapper retries each REAction, each wait twice the one before |
 
 The research notes in [`research/`](research/) hold the experiments behind these decisions, each with the command that reproduces it.
 
@@ -152,9 +154,9 @@ The research notes in [`research/`](research/) hold the experiments behind these
 
 | Gap | Effect | Next step |
 |---|---|---|
-| sessions and workflows are kept in memory | a restart of the server loses sessions and workflows | PostgreSQL repositories in progress (#89 merged) |
-| Actions have a 10 s timeout, REActions have none | a REAction that never answers holds its run indefinitely | a timeout for REActions, after the MVP |
-| no retry on a transient error | a transient failure of a service fails the run permanently | retries with growing delays in review (#107) |
+| every store is kept in memory on main | a restart of the server loses users, sessions, workflows, runs and handled events | #112 for users, sessions and workflows; tables for runs and handled events after the MVP |
+| Actions have a 10 s timeout, REActions have none | a REAction that never answers holds its run indefinitely | a timeout for each attempt, in the retry wrapper, after the MVP |
+| a retried REAction may act twice | if a service did the work but its answer was lost, the next attempt does it again | the second part of ENG-RETRY in the Final ([research 11](research/11-retries.md)) |
 | the services have no OAuth2 subscription yet | the MVP uses one personal token from the environment for its service (#66) | OAuth2 subscriptions in the Final |
 | CI does not run | every GitHub Actions job is refused by the organisation's billing, so reviewers run lint, tests and build by hand | to fix with the Epitech staff |
 | the Timer works in UTC | a user in Paris writes `07:00` to get 08:00 in winter | a time zone parameter if users ask |
