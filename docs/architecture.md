@@ -29,7 +29,7 @@ flowchart LR
 |---|---|---|---|---|
 | Application server | NestJS, TypeScript ([ADR 0002](adr/0002-backend.md)) | `server/` | every business rule: accounts, workflows, hooks, engine | on main |
 | Web client | React, Vite, React Router ([ADR 0001](adr/0001-frontend.md), [research 08](research/08-web-routing-and-translations.md)) | `web/` | accounts, the builder, the list of workflows and their runs | login (#99), register (#100), list (#102) and builder (#103) on main |
-| Android client | React Native with Expo ([ADR 0001](adr/0001-frontend.md)) | `mobile/` | the server address, login, the list of workflows, enable and disable. No builder | on main (#96) |
+| Android client | React Native with Expo ([ADR 0001](adr/0001-frontend.md)) | `mobile/` | the server address, login, the list of workflows with their state. No builder, and no way to enable or disable a workflow yet | on main (#96) |
 | Database | PostgreSQL through TypeORM ([ADR 0003](adr/0003-database.md)) | `server/src/database/` | everything the server keeps | connection and migrations on main (#89); users, sessions and workflows stored in it in review (#112) |
 | Docker Compose | — | `compose.yaml` | starts the database, the server and the web client with one command | in review (#95) |
 
@@ -58,7 +58,7 @@ One NestJS module per subject, under `server/src/`. A module that stores somethi
 | `about/` | `GET /about.json`, built from the registry only | on main |
 | `engine/` | runs one workflow once its Action fired | on main |
 | `runs/` | the run records of a workflow: a `running` record when the run starts, then the finished one, which is never changed | on main (#104), kept in memory |
-| `hooks/` | the scheduler that detects Actions with no client open, with a timeout on each Action ([research 10](research/10-hook-events.md)). Its check interval and timeout become settings with #109 | on main (#98) |
+| `hooks/` | the scheduler that detects Actions with no client open, with a timeout on each Action ([research 10](research/10-hook-events.md)). The check interval and the Action timeout are settings, `HOOK_CHECK_INTERVAL_IN_SECONDS` and `HOOK_ACTION_TIMEOUT_IN_SECONDS` | on main (#98, #109) |
 | `retries/` | retries a REAction that fails, with growing delays. It wraps each REAction where the registry is built, so the engine does not know it ([research 11](research/11-retries.md)) | on main (#107) |
 | `health/` | `GET /health`, reports server status | on main (#97) |
 | `openapi/`, `errors/`, `environment/`, `ping/` | the API description, the error shape, settings read from the environment, `/ping` | on main |
@@ -104,7 +104,7 @@ sequenceDiagram
 ```
 
 1. The scheduler asks each enabled workflow's Action for its events. The Action gives each event an id that stays the same for the same event: for the Timer, the time it should fire.
-2. The pair (workflow, event id) is recorded **before** the run starts. If the pair was already there, the event is skipped. So an event starts **at most once**, also when the server stops in the middle of its run ([research 10](research/10-hook-events.md)).
+2. The pair (workflow, event id) is recorded **before** the run starts. If the pair was already there, the event is skipped. So an event starts **at most once** ([research 10](research/10-hook-events.md)). Today the handled events are kept in memory, so this holds only while the server keeps running: after a restart, an event can start again. Once they are stored in the database, it also holds across a restart.
 3. The engine runs the REActions in order. Before each one, it replaces every `{{ node.key }}` by its value, as plain text, once: nothing is evaluated. Then it evaluates the condition and runs one branch.
 4. The scheduler does not wait for the run to finish, so a slow service cannot hold back the other workflows.
 
@@ -113,12 +113,12 @@ sequenceDiagram
 | Case | What happens | Status |
 |---|---|---|
 | an Action fails (its service is down) | a warning in the server log; the other workflows are still checked; the Action is asked again at the next check | on main (#98) |
-| an Action never answers | it is stopped after 10 seconds and handled as a failure, so the other workflows are not held | on main (#98) |
+| an Action never answers | it is stopped after 10 seconds by default (`HOOK_ACTION_TIMEOUT_IN_SECONDS`) and handled as a failure, so the other workflows are not held | on main (#98, #109) |
 | a REAction throws an error | it is tried again, 3 attempts in total by default, waiting 1 s then 2 s ([research 11](research/11-retries.md)). If every attempt fails, the run stops there and is `failed`, and the node's record says `failed after 3 attempts: <last error>`. Nodes that already ran are not undone | on main (#107) |
 | a value is missing for a `{{ node.key }}` | the node does not run, its record names the missing value, and the run is `failed` | on main |
 | the condition's value is missing | no branch runs, and the run is `failed` | on main |
 | a node type is no longer registered | the node fails with a reason | on main |
-| the server stops in the middle of a run | the event is not started again; the run keeps its `running` record | on main (#98, #104) |
+| the server stops in the middle of a run | today, handled events and runs are kept in memory, so a restart forgets both: the event can start again, and the unfinished run is lost. Once both are in the database, the event is not started again and the run keeps its `running` record | in memory on main (#98, #104); database planned |
 
 ## What we store
 
