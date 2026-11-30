@@ -151,7 +151,7 @@ Re-planned on 30/11. Every task lasts between half a day and two days. ENG-ADMIN
 | FIN-23 | F17 | Full OpenAPI contract tests | 2 d | MVP-22 | vickyg-cmd | 17/12 |
 | FIN-27a | F21a | README: set-up, operation and public API | 1 d | MVP-23 | AlecBeausoleil | 17/12 |
 | FIN-10a | F12a | SEC-GDPR: data inventory and retention | 1.5 d | FIN-09b | FranciscooGarciaa | 18/12 |
-| FIN-20 | F15 | Web builder: data mapping between nodes | 2 d | MVP-19 | kamal999A | 18/12 |
+| FIN-20 | F15 | Web builder: data mapping between nodes | 1 d | MVP-19 | kamal999A | 18/12 |
 | FIN-27b | F21b | HOWTOCONTRIBUTE: add a service, an Action, a REAction and a node | 1 d | FIN-03 | AlecBeausoleil | 18/12 |
 | FIN-10b | F12b | SEC-GDPR: export my data from the web client | 1.5 d | FIN-10a | FranciscooGarciaa | 21/12 |
 | FIN-24 | F18 | CI deploys without manual steps and Compose builds the Android app | 2 d | MVP-04, MVP-05 | vickyg-cmd | 21/12 |
@@ -168,7 +168,7 @@ Re-planned on 30/11. Every task lasts between half a day and two days. ENG-ADMIN
 
 | Owner | MVP: own tasks / days available | Final: own tasks / days available | Frontend work | Backend work |
 |---|---|---|---|---|
-| kamal999A | 9.5 / 9.5 | 15 / 15 | web skeleton, builder, workflow list, admin area, accessibility | timer, hooks, retries, Service 2 |
+| kamal999A | 9.5 / 9.5 | 15 / 15 | web skeleton, builder, workflow list, accessibility | timer, hooks, retries, Service 2 |
 | vickyg-cmd | 9 / 9.5 | 15 / 15 | mobile skeleton, run history, accessibility, SYS-OBS views | schema, CI, Compose, `/health`, run records, Service 3 |
 | FranciscooGarciaa | 8 / 9.5 | 15 / 15 | auth pages, subscribe page, OIDC login, GDPR pages | auth, OAuth2, encryption, OpenAPI, Service 4 |
 | AlecBeausoleil | 9 / 9.5 | 14 / 15 | mobile login and workflow list, 4-reaction workflow | engine, node interface, workflow API, scans, docs |
@@ -179,7 +179,7 @@ Days available for own tasks: 17/11 to 27/11 plus half of 01/12 for the MVP, 02/
 
 | Owner | Final tasks | Working days | Booked | Due from 02/12 to 04/12 (3 days) |
 |---|---|---|---|---|
-| kamal999A | 16 d | 23 | 70 % | 2.5 d |
+| kamal999A | 15 d | 23 | 65 % | 2.5 d |
 | vickyg-cmd | 16 d | 23 | 70 % | 3 d |
 | FranciscooGarciaa | 16 d | 23 | 70 % | 3 d |
 | AlecBeausoleil | 17 d | 23 | 74 % | 2.5 d |
@@ -188,7 +188,7 @@ Days available for own tasks: 17/11 to 27/11 plus half of 01/12 for the MVP, 02/
 
 This analysis is the one of the first plan (14/11). We did not compute the slack again for the new Final dates. What happened to the MVP chain is in [mvp-plan-update.md](mvp-plan-update.md).
 
-**Method.** For every task, we computed its slack: how many working days it can slip before it moves the MVP (01/12) or the Final (05/01). A task waits for its predecessors, and also for its owner to finish their previous task, because one person cannot do two tasks at once. A task with 0 days of slack is critical.
+**Method.** For every task, we computed its slack: how many working days it can slip before it moves the MVP (01/12) or the Final (05/01 in that first plan, now 03/01). A task waits for its predecessors, and also for its owner to finish their previous task, because one person cannot do two tasks at once. A task with 0 days of slack is critical.
 
 **The longest chain** (bold in the MVP table) is the workflow engine, almost all owned by AlecBeausoleil:
 
@@ -201,7 +201,7 @@ It runs from 17/11 to 01/12 with no slack. M14 comes before M16 because the web 
 | Phase | Tasks with 0 slack | Most slack |
 |---|---|---|
 | MVP (17/11 to 01/12) | 27 of 29 | 1 day: M23 and M26 (FranciscooGarciaa) |
-| Final (02/12 to 05/01) | none | 2 days: all of AlecBeausoleil's tasks (F04, F13, F14, F16, F21, F26); 1 day for everyone else |
+| Final (02/12 to 05/01, dates of the first plan) | none | 2 days: all of AlecBeausoleil's tasks (F04, F13, F14, F16, F21, F26); 1 day for everyone else |
 
 The MVP has no buffer: every member is fully booked until 27/11 and the whole team meets on 30/11. Any late task before the MVP moves the MVP.
 

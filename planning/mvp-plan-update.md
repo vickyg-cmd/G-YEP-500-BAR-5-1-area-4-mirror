@@ -58,7 +58,7 @@ The checks announced in [method-and-tools.md](method-and-tools.md). Numbers read
 
 **Blocked issues.** We saw two: the choice of services (#52), waiting for the answers of the team, and CI (#58), waiting for the billing of the organisation. The second one cannot be solved by the team. We did not record how long each stayed blocked.
 
-**The rule for `main`.** GitHub records no review on 5 merged pull requests: #87, #96, #97, #102 and #108. The content of #87 had been reviewed in #84 to #86. Nothing enforces the rule, so we have to check it ourselves before each merge.
+**The rule for `main`.** GitHub records no review on 5 merged pull requests: #87, #96, #97, #102 and #108. The content of #87 had been reviewed in #84 to #86. #108 was merged before its review: vickyg-cmd reviewed it afterwards and reported it in the team chat, not on GitHub. Nothing enforces the rule, so we have to check it ourselves before each merge.
 
 **What we propose to change.** A card moves on the board when its pull request is opened or merged, by the author. Nobody merges a pull request without an approval shown on GitHub. Every blocked card gets the `blocked` label and a comment with the date.
 
@@ -94,12 +94,13 @@ The first bundle table of the feature selection gave 4 points to each member. ka
 
 ## 7. The Final
 
-The Final tasks are re-split in [project-wbs.md](project-wbs.md#phase-3--final-0212-to-0301): **42 tasks, 65 days in total, none longer than 2 days**. The first plan had tasks of up to 5 days.
+The Final tasks are re-split in [project-wbs.md](project-wbs.md#phase-3--final-0212-to-0301): **42 tasks, 64 days in total, none longer than 2 days**. The first plan had tasks of up to 5 days.
 
 - The large tasks (services, SYS-OBS, SEC-CRYPTO, SEC-GDPR, ENG-RETRY, documentation) are split into parts that can each be reviewed and shown.
 - ENG-ADMIN is removed.
+- The data mapping of the web builder (FIN-20) goes from 2 days to 1: its owner reports that part of it is done in #115, not merged yet.
 - One task is added: storing run records and handled events in PostgreSQL, which the MVP did not do.
-- The load is balanced: kamal999A 16 days, vickyg-cmd 16 days, FranciscooGarciaa 16 days, AlecBeausoleil 17 days. There are 23 working days from 02/12 to 01/01, so each member keeps days free for the work left from the MVP and for surprises.
+- The load is balanced: kamal999A 15 days, vickyg-cmd 16 days, FranciscooGarciaa 16 days, AlecBeausoleil 17 days. There are 23 working days from 02/12 to 01/01, so each member keeps days free for the work left from the MVP and for surprises.
 - In the first week (02/12 to 04/12, 3 working days), nobody has more than 3 days of tasks due.
 
 | Task that changed owner | From | To |
