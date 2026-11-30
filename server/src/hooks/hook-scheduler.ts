@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   Inject,
   Injectable,
@@ -8,6 +9,10 @@ import {
 import { WorkflowEngine } from '../engine/workflow-engine.js';
 import { NodeRegistry } from '../nodes/node-registry.js';
 import type { NodeContext, Occurrence } from '../nodes/node-type.js';
+import {
+  RUNS_REPOSITORY,
+  type RunsRepository,
+} from '../runs/runs.repository.js';
 import {
   WORKFLOWS_REPOSITORY,
   type Workflow,
@@ -35,6 +40,8 @@ export class HookScheduler
     private readonly workflows: WorkflowsRepository,
     @Inject(HANDLED_EVENTS_REPOSITORY)
     private readonly handledEvents: HandledEventsRepository,
+    @Inject(RUNS_REPOSITORY)
+    private readonly runs: RunsRepository,
     private readonly registry: NodeRegistry,
     private readonly engine: WorkflowEngine,
   ) {}
@@ -125,12 +132,31 @@ export class HookScheduler
     occurrence: Occurrence,
     context: NodeContext,
   ) {
+    const id = randomUUID();
+    const startedAt = new Date();
     try {
+      await this.runs.saveRun({
+        id,
+        workflowId: workflow.id,
+        startedAt,
+        finishedAt: undefined,
+        outcome: 'running',
+        nodes: [],
+      });
       const result = await this.engine.run(
         workflow.definition,
         occurrence.values,
         context,
       );
+      await this.runs.saveRun({
+        id,
+        workflowId: workflow.id,
+        startedAt,
+        finishedAt: new Date(),
+        outcome: result.outcome,
+        nodes: result.nodes,
+        condition: result.condition,
+      });
       this.logger.log(
         `Workflow ${workflow.id}, event ${occurrence.id}: ${result.outcome}`,
       );

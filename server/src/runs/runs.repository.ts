@@ -26,6 +26,7 @@ export interface Run {
 }
 
 export interface RunsRepository {
+  saveRun(run: Run): Promise<void>;
   /** Most recent first. */
   listRunsOfWorkflow(workflowId: string): Promise<Run[]>;
 }
