@@ -35,6 +35,7 @@ We did not compare it with other scanners by experiment.
 |---|---|---|
 | 30/11/2026 | `main`, 125 commits | no leaks found |
 | 30/11/2026 | a temporary repository with one fake, random token | 1 leak found, exit code 1 |
+| 30/11/2026 | a folder Docker cannot read | before the fix: "0 commits scanned", "no leaks found", exit code 0. Now: exit code 1 |
 
 ## Logs
 
@@ -45,4 +46,5 @@ This run had no database and no third-party service. It must be repeated with Po
 ## Limits
 
 - A scanner recognises known formats and random-looking values. A simple password written in the code can pass, so reviewers still look for it.
+- `git log -p` shows no diff for a merge commit, so a secret added while resolving a conflict is probably not seen (not tested).
 - The full history of every branch, with each old finding explained, is part of the Final (FIN-06).
