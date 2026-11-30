@@ -63,7 +63,7 @@ The tests pass a fake `wait` that records the delays instead of waiting, so they
 ## Limits
 
 - **A REAction may run more than once.** If the service did the work but its answer was lost, the next attempt does it again: two tasks instead of one. Preventing it is the second part of ENG-RETRY (Final): the wrapper gives every attempt of the same node in the same run the same key, so the service, or our own record, can tell it is the same request.
-- **A success after a retry only shows in the server log**, not in the run record. When run records are stored (#67), an `attempts` field can be added to each node.
+- **A success after a retry only shows in the server log**, not in the run record. Run records are saved since #104, so an `attempts` field can be added to each node's record. For the demo, a REAction that keeps failing shows the retries in the run record.
 - **Every error is retried**, even one that will happen again, such as a refused token. A node will be able to mark an error as final, so it is not retried.
 - **No timeout on one attempt yet.** A service that never answers holds its run. A timeout per attempt can go in the same wrapper.
 - With the defaults, a REAction that keeps failing takes about 3 seconds more before its run fails. The hook scheduler does not wait for runs, so the other workflows are not delayed.
