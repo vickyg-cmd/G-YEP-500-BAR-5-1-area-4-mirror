@@ -1,6 +1,6 @@
 import type { Service } from '../node-type.js';
 
-const TODOIST_API = 'https://api.todoist.com/rest/v2';
+const TODOIST_API = 'https://api.todoist.com/api/v1';
 const TIMEOUT_MS = 10_000;
 
 function getToken(): string {
@@ -67,9 +67,10 @@ export const todoistService: Service = {
         if (due) body['due_string'] = due;
         const task = (await todoistFetch('POST', '/tasks', body)) as {
           id: string;
-          url: string;
+          url?: string;
         };
-        return { task_id: task.id, url: task.url };
+        const url = task.url ?? `https://app.todoist.com/app/task/${task.id}`;
+        return { task_id: task.id, url };
       },
     },
     {
@@ -82,7 +83,7 @@ export const todoistService: Service = {
       publishes: [],
       validateParameters: () => [],
       execute: async ({ task_id }) => {
-        await todoistFetch('POST', `/tasks/${task_id}/close`);
+        await todoistFetch('POST', `/tasks/${encodeURIComponent(task_id!)}/close`);
         return {};
       },
     },

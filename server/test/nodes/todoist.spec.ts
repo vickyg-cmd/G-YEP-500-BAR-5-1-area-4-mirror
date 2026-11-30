@@ -36,7 +36,7 @@ describe('todoist.create_task', () => {
 
     expect(result).toEqual({ task_id: 'task-123', url: 'https://todoist.com/t/task-123' });
     expect(fetch).toHaveBeenCalledWith(
-      'https://api.todoist.com/rest/v2/tasks',
+      'https://api.todoist.com/api/v1/tasks',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
@@ -53,6 +53,14 @@ describe('todoist.create_task', () => {
       vi.mocked(fetch).mock.calls[0]![1]!.body as string,
     );
     expect(body).toEqual({ content: 'Call Ana', due_string: 'tomorrow' });
+  });
+
+  it('builds the url from the id when Todoist does not send a url field', async () => {
+    mockFetch(200, { id: 'task-123' });
+
+    const result = await createTask.execute({ content: 'Buy milk' }, CONTEXT);
+
+    expect(result.url).toBe('https://app.todoist.com/app/task/task-123');
   });
 
   it('throws a readable error when Todoist answers with an error status', async () => {
@@ -97,9 +105,22 @@ describe('todoist.close_task', () => {
 
     expect(result).toEqual({});
     expect(fetch).toHaveBeenCalledWith(
-      'https://api.todoist.com/rest/v2/tasks/task-123/close',
+      'https://api.todoist.com/api/v1/tasks/task-123/close',
       expect.objectContaining({ method: 'POST' }),
     );
+  });
+
+  it('encodes the task_id in the path', async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 204,
+      statusText: 'No Content',
+      json: () => Promise.resolve({}),
+    } as Response);
+
+    await closeTask.execute({ task_id: 'task/123' }, CONTEXT);
+
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toContain('task%2F123');
   });
 
   it('throws a readable error when Todoist answers with an error status', async () => {

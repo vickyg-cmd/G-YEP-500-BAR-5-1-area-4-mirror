@@ -148,6 +148,8 @@ The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekd
 
 `timer.every_minutes` also fires at the first check after the workflow is saved, because the current period has already started. "Every 60 minutes" saved at 10:59 fires at about 10:59, then at 11:00.
 
+**Todoist token:** the server uses one `TODOIST_API_TOKEN` from the environment for all users. Every workflow that calls `todoist.create_task` or `todoist.close_task` acts on the same Todoist account. Use a dedicated test account for the demo, not a personal one.
+
 **Kept in memory for now:** the handled events, until the database (#89). A real restart of the server empties them today; the `handled_events` table comes next, behind the same `HandledEventsRepository`.
 
 ## API description (OpenAPI)
