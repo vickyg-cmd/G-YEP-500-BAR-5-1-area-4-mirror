@@ -1,5 +1,8 @@
+import { LoaderCircle } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
-import { ApiError, SERVER_UNREACHABLE_STATUS } from '../api/api-client.ts';
+import { ApiError, SERVER_UNREACHABLE_STATUS } from '../api/api-error.ts';
+import { Alert } from '../components/Alert.tsx';
+import { FieldError } from '../components/FieldError.tsx';
 import { useTexts } from '../translations/use-texts.ts';
 
 export interface Credentials {
@@ -64,9 +67,13 @@ export function CredentialsForm({
     // noValidate: the server is the one source of the rules, and its messages
     // are shown the same way in every browser.
     <form onSubmit={(event) => void submit(event)} noValidate>
-      {formError && <p role="alert">{formError}</p>}
+      {formError && (
+        <Alert tone="danger" isAnnounced>
+          {formError}
+        </Alert>
+      )}
 
-      <p>
+      <div className="field">
         <label htmlFor={ids.email}>{texts.credentialsForm.email}</label>
         <input
           id={ids.email}
@@ -79,10 +86,12 @@ export function CredentialsForm({
           aria-invalid={fieldErrors.email ? true : undefined}
           aria-describedby={fieldErrors.email ? ids.emailError : undefined}
         />
-        {fieldErrors.email && <span id={ids.emailError}>{fieldErrors.email}</span>}
-      </p>
+        {fieldErrors.email && (
+          <FieldError id={ids.emailError} message={fieldErrors.email} />
+        )}
+      </div>
 
-      <p>
+      <div className="field">
         <label htmlFor={ids.password}>{texts.credentialsForm.password}</label>
         <input
           id={ids.password}
@@ -100,13 +109,24 @@ export function CredentialsForm({
             )
           }
         />
-        {passwordHint && <span id={ids.passwordHint}>{passwordHint}</span>}
-        {fieldErrors.password && (
-          <span id={ids.passwordError}>{fieldErrors.password}</span>
+        {passwordHint && (
+          <span id={ids.passwordHint} className="field__hint">
+            {passwordHint}
+          </span>
         )}
-      </p>
+        {fieldErrors.password && (
+          <FieldError id={ids.passwordError} message={fieldErrors.password} />
+        )}
+      </div>
 
-      <button type="submit" disabled={isSending}>
+      <button
+        type="submit"
+        className="button button--primary button--wide"
+        disabled={isSending}
+      >
+        {isSending && (
+          <LoaderCircle className="spinner" size={16} aria-hidden="true" />
+        )}
         {isSending ? texts.credentialsForm.sending : submitLabel}
       </button>
     </form>

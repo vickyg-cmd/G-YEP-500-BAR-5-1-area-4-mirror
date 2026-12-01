@@ -3,8 +3,8 @@ import { callServer } from '../api/api-client.ts';
 import { useSession } from '../session/session-context.ts';
 import type { Session } from '../session/stored-session.ts';
 import { useTexts } from '../translations/use-texts.ts';
+import { PageTitle } from '../components/PageTitle.tsx';
 import { CredentialsForm, type Credentials } from './CredentialsForm.tsx';
-import { PageTitle } from './PageTitle.tsx';
 
 export function RegisterPage() {
   const texts = useTexts();
@@ -24,18 +24,21 @@ export function RegisterPage() {
   }
 
   return (
-    <>
-      <PageTitle title={texts.registerPage.title} />
-      <CredentialsForm
-        submitLabel={texts.registerPage.submit}
-        passwordAutoComplete="new-password"
-        passwordHint={texts.registerPage.passwordHint}
-        onSubmit={register}
-      />
-      <p>
-        {texts.registerPage.haveAccount}{' '}
-        <Link to="/login">{texts.registerPage.linkToLogin}</Link>
-      </p>
-    </>
+    <div className="auth">
+      <div className="auth-card">
+        <PageTitle title={texts.registerPage.title} />
+        <p className="auth-card__intro">{texts.registerPage.intro}</p>
+        <CredentialsForm
+          submitLabel={texts.registerPage.submit}
+          passwordAutoComplete="new-password"
+          passwordHint={texts.registerPage.passwordHint}
+          onSubmit={register}
+        />
+        <p className="auth-card__footer">
+          {texts.registerPage.haveAccount}{' '}
+          <Link to="/login">{texts.registerPage.linkToLogin}</Link>
+        </p>
+      </div>
+    </div>
   );
 }

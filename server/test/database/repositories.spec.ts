@@ -1,0 +1,449 @@
+import { DataSource } from 'typeorm';
+import { InMemorySessionsRepository } from '../../src/auth/in-memory-sessions.repository.js';
+import { PostgresSessionsRepository } from '../../src/auth/postgres-sessions.repository.js';
+import type { SessionsRepository } from '../../src/auth/sessions.repository.js';
+import { CreateUsers20261128000000 } from '../../src/migrations/20261128000000-CreateUsers.js';
+import { CreateSessionsAndWorkflows20261130000000 } from '../../src/migrations/20261130000000-CreateSessionsAndWorkflows.js';
+import { InMemoryUsersRepository } from '../../src/users/in-memory-users.repository.js';
+import { PostgresUsersRepository } from '../../src/users/postgres-users.repository.js';
+import {
+  EmailAlreadyUsedError,
+  type UsersRepository,
+} from '../../src/users/users.repository.js';
+import type { WorkflowDefinition } from '../../src/workflows/definition/workflow-definition.js';
+import { InMemoryWorkflowsRepository } from '../../src/workflows/in-memory-workflows.repository.js';
+import { PostgresWorkflowsRepository } from '../../src/workflows/postgres-workflows.repository.js';
+import type { WorkflowsRepository } from '../../src/workflows/workflows.repository.js';
+
+// The same rules for both versions of each repository: the services cannot
+// tell them apart. The PostgreSQL ones run only when a test database is
+// configured, so `npm test` needs no database:
+//
+//   DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
+//   DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=… \
+//   DB_USER=area_server DB_PASSWORD=… npx vitest run test/database
+//
+// The tables are created as the migration user, and the repositories use the
+// limited server user, as in production: a missing right shows up here.
+
+interface Repositories {
+  users: UsersRepository;
+  sessions: SessionsRepository;
+  workflows: WorkflowsRepository;
+}
+
+const DEFINITION: WorkflowDefinition = {
+  trigger: {
+    id: 'trigger',
+    type: 'timer.every_minutes',
+    params: { minutes: '5' },
+  },
+  steps: [
+    {
+      id: 'reaction_1',
+      type: 'todoist.create_task',
+      params: { content: 'Water {{ trigger.weekday }}' },
+    },
+    {
+      id: 'reaction_2',
+      type: 'todoist.close_task',
+      params: { task_id: '{{ reaction_1.task_id }}' },
+    },
+  ],
+  condition: {
+    left: 'trigger.weekday',
+    operator: 'equals',
+    right: 'Monday',
+    then: [
+      {
+        id: 'reaction_3',
+        type: 'todoist.create_task',
+        params: { content: 'Monday' },
+      },
+    ],
+    else: [
+      {
+        id: 'reaction_4',
+        type: 'todoist.create_task',
+        params: { content: 'Not Monday' },
+      },
+      {
+        id: 'reaction_5',
+        type: 'todoist.create_task',
+        params: { content: 'Again', due: 'tomorrow' },
+      },
+    ],
+  },
+};
+
+const HASH = 'not-a-real-hash';
+
+const isTestDatabaseConfigured = Boolean(
+  process.env.DB_HOST && process.env.TEST_DB_NAME,
+);
+
+let migrations: DataSource;
+let database: DataSource;
+
+function connect(username?: string, password?: string) {
+  return new DataSource({
+    type: 'postgres',
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT ?? 5432),
+    username,
+    password,
+    database: process.env.TEST_DB_NAME,
+    migrations: [
+      CreateUsers20261128000000,
+      CreateSessionsAndWorkflows20261130000000,
+    ],
+  });
+}
+
+const versions: [string, () => Repositories, boolean][] = [
+  [
+    'in memory',
+    () => ({
+      users: new InMemoryUsersRepository(),
+      sessions: new InMemorySessionsRepository(),
+      workflows: new InMemoryWorkflowsRepository(),
+    }),
+    true,
+  ],
+  [
+    'PostgreSQL',
+    () => ({
+      users: new PostgresUsersRepository(database),
+      sessions: new PostgresSessionsRepository(database),
+      workflows: new PostgresWorkflowsRepository(database),
+    }),
+    isTestDatabaseConfigured,
+  ],
+];
+
+describe.each(versions)('the %s repositories', (version, create, enabled) => {
+  let repositories: Repositories;
+
+  if (version === 'PostgreSQL') {
+    beforeAll(async () => {
+      if (!enabled) return;
+      migrations = await connect(
+        process.env.DB_MIGRATION_USER,
+        process.env.DB_MIGRATION_PASSWORD,
+      ).initialize();
+      await migrations.runMigrations();
+      database = await connect(
+        process.env.DB_USER,
+        process.env.DB_PASSWORD,
+      ).initialize();
+    });
+    beforeEach(async () => {
+      if (!enabled) return;
+      // Everything belongs to a user, so this empties every table.
+      await migrations.query('TRUNCATE users CASCADE');
+    });
+    afterAll(async () => {
+      await database?.destroy();
+      await migrations?.destroy();
+    });
+  }
+
+  beforeEach(() => {
+    repositories = create();
+  });
+
+  describe.runIf(enabled)('users', () => {
+    it('finds a user by email and by id', async () => {
+      const user = await repositories.users.createUser('ana@example.com', HASH);
+
+      expect(user).toMatchObject({
+        email: 'ana@example.com',
+        passwordHash: HASH,
+      });
+      expect(user.createdAt).toBeInstanceOf(Date);
+      await expect(
+        repositories.users.findUserByEmail('ana@example.com'),
+      ).resolves.toEqual(user);
+      await expect(repositories.users.findUserById(user.id)).resolves.toEqual(
+        user,
+      );
+    });
+
+    it('refuses a second account with the same email', async () => {
+      await repositories.users.createUser('ana@example.com', HASH);
+
+      await expect(
+        repositories.users.createUser('ana@example.com', HASH),
+      ).rejects.toBeInstanceOf(EmailAlreadyUsedError);
+    });
+
+    it('answers undefined for an unknown user', async () => {
+      await expect(
+        repositories.users.findUserByEmail('nobody@example.com'),
+      ).resolves.toBeUndefined();
+      await expect(
+        repositories.users.findUserById('00000000-0000-4000-8000-000000000000'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  describe.runIf(enabled)('sessions', () => {
+    it('finds a saved session, and not after it is deleted', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const session = {
+        tokenHash: 'hash-1',
+        userId: ana.id,
+        expiresAt: new Date('2027-01-01T00:00:00Z'),
+      };
+
+      await repositories.sessions.saveSession(session);
+      await expect(
+        repositories.sessions.findSessionByTokenHash('hash-1'),
+      ).resolves.toEqual(session);
+
+      await repositories.sessions.deleteSession('hash-1');
+      await expect(
+        repositories.sessions.findSessionByTokenHash('hash-1'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('deletes only the expired sessions', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const now = new Date('2026-12-01T12:00:00Z');
+      await repositories.sessions.saveSession({
+        tokenHash: 'old',
+        userId: ana.id,
+        expiresAt: new Date('2026-12-01T11:59:59Z'),
+      });
+      await repositories.sessions.saveSession({
+        tokenHash: 'now',
+        userId: ana.id,
+        expiresAt: now,
+      });
+      await repositories.sessions.saveSession({
+        tokenHash: 'new',
+        userId: ana.id,
+        expiresAt: new Date('2026-12-01T12:00:01Z'),
+      });
+
+      await repositories.sessions.deleteExpiredSessions(now);
+
+      await expect(
+        repositories.sessions.findSessionByTokenHash('old'),
+      ).resolves.toBeUndefined();
+      await expect(
+        repositories.sessions.findSessionByTokenHash('now'),
+      ).resolves.toBeUndefined();
+      await expect(
+        repositories.sessions.findSessionByTokenHash('new'),
+      ).resolves.toBeDefined();
+    });
+  });
+
+  describe.runIf(enabled)('workflows', () => {
+    async function twoUsers() {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const bob = await repositories.users.createUser('bob@example.com', HASH);
+      return { ana: ana.id, bob: bob.id };
+    }
+
+    it('gives back the exact definition that was saved: steps, condition and both branches', async () => {
+      const { ana } = await twoUsers();
+
+      const created = await repositories.workflows.createWorkflow({
+        ownerId: ana,
+        name: 'Plants',
+        definition: DEFINITION,
+      });
+
+      expect(created).toMatchObject({
+        ownerId: ana,
+        name: 'Plants',
+        enabled: true,
+        definition: DEFINITION,
+      });
+      await expect(
+        repositories.workflows.findWorkflowOfOwner(ana, created.id),
+      ).resolves.toEqual(created);
+    });
+
+    it('saves a workflow with no condition', async () => {
+      const { ana } = await twoUsers();
+      const definition: WorkflowDefinition = {
+        trigger: DEFINITION.trigger,
+        steps: DEFINITION.steps,
+      };
+
+      const created = await repositories.workflows.createWorkflow({
+        ownerId: ana,
+        name: 'No condition',
+        definition,
+      });
+
+      const found = await repositories.workflows.findWorkflowOfOwner(
+        ana,
+        created.id,
+      );
+      expect(found?.definition).toEqual(definition);
+      expect(found?.definition).not.toHaveProperty('condition');
+    });
+
+    it("never gives a user another user's workflow", async () => {
+      const { ana, bob } = await twoUsers();
+      const anas = await repositories.workflows.createWorkflow({
+        ownerId: ana,
+        name: 'Ana',
+        definition: DEFINITION,
+      });
+
+      await expect(
+        repositories.workflows.findWorkflowOfOwner(bob, anas.id),
+      ).resolves.toBeUndefined();
+      await expect(
+        repositories.workflows.setWorkflowEnabled(bob, anas.id, false),
+      ).resolves.toBeUndefined();
+      await expect(
+        repositories.workflows.listWorkflowsOfOwner(bob),
+      ).resolves.toEqual([]);
+      await expect(
+        repositories.workflows.findWorkflowOfOwner(ana, anas.id),
+      ).resolves.toMatchObject({ enabled: true });
+    });
+
+    it("lists a user's workflows in the order they were created", async () => {
+      const { ana, bob } = await twoUsers();
+      const first = await repositories.workflows.createWorkflow({
+        ownerId: ana,
+        name: 'First',
+        definition: DEFINITION,
+      });
+      await repositories.workflows.createWorkflow({
+        ownerId: bob,
+        name: 'Bob',
+        definition: DEFINITION,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      const second = await repositories.workflows.createWorkflow({
+        ownerId: ana,
+        name: 'Second',
+        definition: DEFINITION,
+      });
+
+      const names = (
+        await repositories.workflows.listWorkflowsOfOwner(ana)
+      ).map((workflow) => workflow.name);
+
+      expect(names).toEqual([first.name, second.name]);
+    });
+
+    it('disables a workflow, and the scheduler no longer lists it', async () => {
+      const { ana, bob } = await twoUsers();
+      const anas = await repositories.workflows.createWorkflow({
+        ownerId: ana,
+        name: 'Ana',
+        definition: DEFINITION,
+      });
+      const bobs = await repositories.workflows.createWorkflow({
+        ownerId: bob,
+        name: 'Bob',
+        definition: DEFINITION,
+      });
+
+      const disabled = await repositories.workflows.setWorkflowEnabled(
+        ana,
+        anas.id,
+        false,
+      );
+
+      expect(disabled).toMatchObject({
+        id: anas.id,
+        enabled: false,
+        definition: DEFINITION,
+      });
+      expect(disabled!.updatedAt.getTime()).toBeGreaterThanOrEqual(
+        anas.updatedAt.getTime(),
+      );
+      const enabled = await repositories.workflows.listEnabledWorkflows();
+      expect(enabled.map((workflow) => workflow.id)).toEqual([bobs.id]);
+      expect(enabled[0]!.definition).toEqual(DEFINITION);
+    });
+  });
+});
+
+describe.runIf(isTestDatabaseConfigured)(
+  'the PostgreSQL tables on their own',
+  () => {
+    // These go around the repositories, as if our code had a bug (research 03).
+    let ana: string;
+    let workflow: string;
+
+    beforeAll(async () => {
+      migrations = await connect(
+        process.env.DB_MIGRATION_USER,
+        process.env.DB_MIGRATION_PASSWORD,
+      ).initialize();
+      await migrations.runMigrations();
+    });
+    afterAll(async () => {
+      await migrations?.destroy();
+    });
+    beforeEach(async () => {
+      await migrations.query('TRUNCATE users CASCADE');
+      ana = (
+        await new PostgresUsersRepository(migrations).createUser(
+          'ana@example.com',
+          HASH,
+        )
+      ).id;
+      workflow = (
+        await new PostgresWorkflowsRepository(migrations).createWorkflow({
+          ownerId: ana,
+          name: 'Ana',
+          definition: DEFINITION,
+        })
+      ).id;
+    });
+
+    async function insertNode(
+      kind: string,
+      branch: string,
+      position: number,
+      nodeId: string | null,
+    ) {
+      await migrations.query(
+        `INSERT INTO workflow_nodes (workflow_id, kind, branch, position, node_id, type) VALUES ($1, $2, $3, $4, $5, 'x')`,
+        [workflow, kind, branch, position, nodeId],
+      );
+    }
+
+    it.each([
+      ['a second trigger', 'trigger', 'main', 0, 'trigger_2'],
+      ['a trigger that is not first', 'trigger', 'main', 9, 'trigger_2'],
+      ['a condition inside a branch', 'condition', 'then', 9, null],
+      ['a second condition', 'condition', 'main', 9, null],
+      ['two nodes at the same place', 'reaction', 'main', 1, 'reaction_9'],
+      ['two nodes with the same id', 'reaction', 'main', 9, 'reaction_1'],
+      ['a reaction without an id', 'reaction', 'main', 9, null],
+    ])('refuses %s', async (_name, kind, branch, position, nodeId) => {
+      await expect(
+        insertNode(kind, branch, position, nodeId),
+      ).rejects.toThrow();
+    });
+
+    it('deletes everything of a user with the user (SEC-GDPR)', async () => {
+      await migrations.query(
+        `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('h', $1, now())`,
+        [ana],
+      );
+
+      await migrations.query('DELETE FROM users WHERE id = $1', [ana]);
+
+      const counts: { table: string; count: number }[] =
+        await migrations.query(`
+      SELECT 'sessions' AS table, count(*)::int AS count FROM sessions
+      UNION ALL SELECT 'workflows', count(*)::int FROM workflows
+      UNION ALL SELECT 'workflow_nodes', count(*)::int FROM workflow_nodes`);
+      expect(counts.every((row) => row.count === 0)).toBe(true);
+    });
+  },
+);

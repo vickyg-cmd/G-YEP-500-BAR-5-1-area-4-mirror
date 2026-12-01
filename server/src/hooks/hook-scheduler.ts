@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   Inject,
   Injectable,
@@ -9,6 +10,10 @@ import { WorkflowEngine } from '../engine/workflow-engine.js';
 import { NodeRegistry } from '../nodes/node-registry.js';
 import type { NodeContext, Occurrence } from '../nodes/node-type.js';
 import {
+  RUNS_REPOSITORY,
+  type RunsRepository,
+} from '../runs/runs.repository.js';
+import {
   WORKFLOWS_REPOSITORY,
   type Workflow,
   type WorkflowsRepository,
@@ -17,10 +22,14 @@ import {
   HANDLED_EVENTS_REPOSITORY,
   type HandledEventsRepository,
 } from './handled-events.repository.js';
+import {
+  DEFAULT_HOOK_SETTINGS,
+  HOOK_SETTINGS,
+  type HookSettings,
+} from './hook-settings.js';
 import { withTimeout } from './with-timeout.js';
 
-export const CHECK_INTERVAL_IN_MILLISECONDS = 30_000;
-export const ACTION_TIMEOUT_IN_MILLISECONDS = 10_000;
+const MILLISECONDS_PER_SECOND = 1000;
 
 @Injectable()
 export class HookScheduler
@@ -35,14 +44,18 @@ export class HookScheduler
     private readonly workflows: WorkflowsRepository,
     @Inject(HANDLED_EVENTS_REPOSITORY)
     private readonly handledEvents: HandledEventsRepository,
+    @Inject(RUNS_REPOSITORY)
+    private readonly runs: RunsRepository,
     private readonly registry: NodeRegistry,
     private readonly engine: WorkflowEngine,
+    @Inject(HOOK_SETTINGS)
+    private readonly settings: HookSettings = DEFAULT_HOOK_SETTINGS,
   ) {}
 
   onApplicationBootstrap() {
     this.checkTimer = setInterval(
       () => void this.checkAllWorkflows(new Date()),
-      CHECK_INTERVAL_IN_MILLISECONDS,
+      this.settings.checkIntervalInSeconds * MILLISECONDS_PER_SECOND,
     );
     this.checkTimer.unref();
   }
@@ -109,8 +122,8 @@ export class HookScheduler
     try {
       return await withTimeout(
         triggerType.execute(trigger.params, context),
-        ACTION_TIMEOUT_IN_MILLISECONDS,
-        `no answer within ${ACTION_TIMEOUT_IN_MILLISECONDS / 1000} seconds`,
+        this.settings.actionTimeoutInSeconds * MILLISECONDS_PER_SECOND,
+        `no answer within ${this.settings.actionTimeoutInSeconds} seconds`,
       );
     } catch (error) {
       this.logger.warn(
@@ -125,12 +138,31 @@ export class HookScheduler
     occurrence: Occurrence,
     context: NodeContext,
   ) {
+    const id = randomUUID();
+    const startedAt = new Date();
     try {
+      await this.runs.saveRun({
+        id,
+        workflowId: workflow.id,
+        startedAt,
+        finishedAt: undefined,
+        outcome: 'running',
+        nodes: [],
+      });
       const result = await this.engine.run(
         workflow.definition,
         occurrence.values,
         context,
       );
+      await this.runs.saveRun({
+        id,
+        workflowId: workflow.id,
+        startedAt,
+        finishedAt: new Date(),
+        outcome: result.outcome,
+        nodes: result.nodes,
+        condition: result.condition,
+      });
       this.logger.log(
         `Workflow ${workflow.id}, event ${occurrence.id}: ${result.outcome}`,
       );

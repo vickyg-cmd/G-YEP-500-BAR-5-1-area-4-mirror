@@ -1,28 +1,14 @@
 import { serverAddress } from '../config/server-address.ts';
-
-export interface FieldError {
-  path: string;
-  message: string;
-}
+import {
+  ApiError,
+  SERVER_UNREACHABLE_STATUS,
+  type FieldError,
+} from './api-error.ts';
 
 interface ServerErrorBody {
   message?: string;
   errors?: FieldError[];
 }
-
-export class ApiError extends Error {
-  readonly statusCode: number;
-  readonly fieldErrors: FieldError[];
-
-  constructor(statusCode: number, message: string, fieldErrors: FieldError[]) {
-    super(message);
-    this.name = 'ApiError';
-    this.statusCode = statusCode;
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-export const SERVER_UNREACHABLE_STATUS = 0;
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';

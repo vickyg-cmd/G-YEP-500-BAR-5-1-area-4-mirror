@@ -10,21 +10,6 @@ jobs:
     name: "Server: lint, test, build"
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: area_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
     steps:
       - uses: actions/checkout@v4
 
@@ -40,16 +25,8 @@ jobs:
       - run: npm run lint
         working-directory: server
 
-      - name: Test
+      - run: npm test
         working-directory: server
-        env:
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_USER: postgres
-          DB_PASSWORD: postgres
-          DB_NAME: area_test
-          TEST_DB_NAME: area_test
-        run: npm test
 
       - run: npm run build
         working-directory: server
@@ -57,7 +34,6 @@ jobs:
   web:
     name: "Web: lint, test, build"
     runs-on: ubuntu-latest
-    if: hashFiles('web/package.json') != ''
 
     steps:
       - uses: actions/checkout@v4
@@ -80,6 +56,26 @@ jobs:
       - run: npm run build
         working-directory: web
 
+  mobile:
+    name: "Mobile: type check"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+        working-directory: mobile
+
+      # The app has no lint or test script yet: the type check is what can fail today.
+      - run: npx tsc --noEmit
+        working-directory: mobile
+
   scan:
     name: "Dependency scan (Trivy)"
     runs-on: ubuntu-latest
@@ -87,8 +83,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned to the commit of v0.36.0: a tag can be moved, a commit cannot.
       - name: Scan server
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: server
@@ -98,8 +95,7 @@ jobs:
           pkg-types: library
 
       - name: Scan web
-        if: hashFiles('web/package.json') != ''
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: web
@@ -109,8 +105,7 @@ jobs:
           pkg-types: library
 
       - name: Scan mobile
-        if: hashFiles('mobile/package.json') != ''
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: mobile

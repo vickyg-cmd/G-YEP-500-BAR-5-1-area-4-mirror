@@ -2,7 +2,30 @@
 
 NestJS application server. The web client goes in `web/` and the mobile client in `mobile/`, next to this folder.
 
-## Run
+## Run with Docker Compose (recommended)
+
+Copy `../.env.example` to `../.env`, fill in the passwords, then from the **repo root**:
+
+```sh
+docker compose up           # database, migrations, server and web
+curl localhost:8080/ping    # {"status":"ok"}
+```
+
+The `migrate` service runs the migrations as the migration user, then stops.
+The server starts only when it has succeeded, so it never starts without its
+tables. It runs at every `up` and does nothing when the tables are up to date.
+
+If a PostgreSQL already runs on the machine, it holds port 5432 and the
+database container cannot start: stop it first (on macOS with Homebrew:
+`brew services stop postgresql@16`).
+
+| Service | Port |
+|---------|------|
+| Server  | 8080 (or `PORT` in `.env`) |
+| Database | 5432 (on 127.0.0.1 only) |
+| Web | 5173 |
+
+## Run locally (without Docker)
 
 Copy `../.env.example` to `../.env`, then from `server/`:
 
@@ -12,6 +35,68 @@ npm run build
 node --env-file=../.env dist/main.js
 curl localhost:8080/ping    # {"status":"ok"}
 ```
+
+## Database
+
+### First-time setup
+
+1. Start PostgreSQL (or `docker compose up db` once Compose is ready).
+2. Create the application database and the test database:
+   ```sh
+   psql -U postgres -c "CREATE DATABASE area;"
+   psql -U postgres -c "CREATE DATABASE area_test;"
+   ```
+3. Create the limited server user (requires the `area` database to exist):
+   ```sh
+   psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
+   ```
+
+### Migrations
+
+Each feature slice owns its own migration. Add a new one with:
+
+```sh
+npm run migration:generate src/migrations/<DescriptiveName>
+```
+
+Run all pending migrations:
+
+```sh
+npm run migration:run
+```
+
+### What is stored
+
+| Table | Holds | Repository |
+|---|---|---|
+| `users` | email, password hash | `PostgresUsersRepository` |
+| `sessions` | SHA-256 of each session token, its user, when it expires | `PostgresSessionsRepository` |
+| `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
+| `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
+
+The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
+
+Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Runs (#67) and handled hook events are still in memory.
+
+The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
+
+```sh
+DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
+DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=<password> \
+DB_USER=area_server DB_PASSWORD=<password> npx vitest run test/database
+```
+
+They create the tables as the migration user and use the limited `area_server` user, as in production, so `area_server` needs its rights on `area_test` (#110).
+
+### Convention: foreign keys
+
+Every table that belongs to a user must declare its foreign key with `ON DELETE CASCADE` so that deleting a user removes all their data without extra code:
+
+```sql
+user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
+```
+
+This is required by the SEC-GDPR feature. If a table must survive its user being deleted, document the exception and the reason in the migration file.
 
 ## Accounts
 
@@ -117,11 +202,32 @@ The condition is not a node type. It is the `condition` field of a workflow, run
 | a node throws an error | the run is `failed` and stops, and the node's record has the error message |
 | a node type is not registered anymore | the same: the node fails with a reason |
 
-Nodes that already ran are not undone. There is no retry yet (#69).
+Nodes that already ran are not undone. A REAction that throws is first retried (see Retries below): the run only fails once every attempt has failed.
+
+## Retries
+
+When a REAction fails, it is tried again, with a longer wait each time. With the default policy:
+
+| Attempt | Waits before it |
+|---|---|
+| 1 | nothing |
+| 2 | 1 second |
+| 3 | 2 seconds |
+
+If the 3rd attempt fails too, the node fails with `failed after 3 attempts: <last error>`, and the run is `failed`. Each failed attempt is written in the server log. Actions are not retried: the hook scheduler asks them again 30 seconds later.
+
+| Setting | Default | Allowed | Meaning |
+|---|---|---|---|
+| `RETRY_MAX_ATTEMPTS` | `3` | 1 to 10 | attempts in total, the first one included |
+| `RETRY_FIRST_DELAY_IN_SECONDS` | `1` | 1 to 3600 | wait before the 2nd attempt. Each next wait is twice the one before, and never more than one hour |
+
+Both are optional. A value outside the allowed range stops the server at start-up with a message naming it. The limits keep every wait under Node's timer limit (about 24.8 days), above which Node would silently wait 1 ms instead.
+
+The retries live in `src/retries/` and wrap each REAction when the registry is built (`src/nodes/nodes.module.ts`). The engine does not know about them: removing the folder and that line removes the feature. Why this design, and its limits (a REAction may run twice if its answer is lost): [research 11](../docs/research/11-retries.md).
 
 ## Hooks
 
-The hook scheduler in `src/hooks/` starts workflows with no client open. It starts with the server, and every 30 seconds:
+The hook scheduler in `src/hooks/` starts workflows with no client open. It starts with the server, and at every check (every 30 seconds by default):
 
 1. it lists the enabled workflows of every user;
 2. it asks each workflow's Action for its events (`execute` of the trigger);
@@ -133,11 +239,18 @@ So an event starts **at most once**, even if the server stops in the middle of i
 |---|---|
 | the same event at the next check | skipped |
 | an Action fails, for example its service is down | a warning in the log, and the other workflows are still checked |
-| an Action does not answer within 10 seconds | it counts as failed for this check, and the other workflows are still checked |
+| an Action does not answer within its timeout (10 seconds by default) | it counts as failed for this check, and the other workflows are still checked |
 | a workflow cannot be checked, for example the database fails while recording its event | an error in the log, and the other workflows are still checked. The server keeps running |
-| the enabled workflows cannot be listed | an error in the log, and the next check tries again 30 seconds later |
+| the enabled workflows cannot be listed | an error in the log, and the next check tries again |
 | a run is slow | the next checks do not wait for it |
 | a workflow is disabled | its Action is not asked anymore |
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `HOOK_CHECK_INTERVAL_IN_SECONDS` | `30` | time between two checks. Shorter detects events sooner, but asks the services more often |
+| `HOOK_ACTION_TIMEOUT_IN_SECONDS` | `10` | how long one Action may take to answer, before it counts as failed for that check |
+
+Both are optional. A value that is not a whole number from 1 to 86400 (one day) stops the server at start-up with a message naming it. They are read in `src/hooks/hook-settings.ts`.
 
 The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekday` (`Monday` to `Sunday`), in UTC.
 
@@ -147,6 +260,8 @@ The Timer service has two Actions. Both publish `fired_at` (ISO date) and `weekd
 | `timer.daily_at` | `time`, `HH:MM` in UTC | once a day, at the first check in the hour after that time |
 
 `timer.every_minutes` also fires at the first check after the workflow is saved, because the current period has already started. "Every 60 minutes" saved at 10:59 fires at about 10:59, then at 11:00.
+
+**Todoist token:** the server uses one `TODOIST_API_TOKEN` from the environment for all users. Every workflow that calls `todoist.create_task` or `todoist.close_task` acts on the same Todoist account. Use a dedicated test account for the demo, not a personal one.
 
 **Kept in memory for now:** the handled events, until the database (#89). A real restart of the server empties them today; the `handled_events` table comes next, behind the same `HandledEventsRepository`.
 
