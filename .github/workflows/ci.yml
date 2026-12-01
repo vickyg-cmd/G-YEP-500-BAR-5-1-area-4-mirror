@@ -88,3 +88,41 @@ jobs:
 
       # The same command as on our machines (docs/secrets.md).
       - run: ./scripts/secret-scan.sh
+
+  scan:
+    name: "Dependency scan (Trivy)"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned to the commit of v0.36.0: a tag can be moved, a commit cannot.
+      - name: Scan server
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: server
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          pkg-types: library
+
+      - name: Scan web
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: web
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          pkg-types: library
+
+      - name: Scan mobile
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: mobile
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          pkg-types: library
