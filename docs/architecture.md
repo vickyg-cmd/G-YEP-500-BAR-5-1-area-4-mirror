@@ -156,6 +156,7 @@ The research notes in [`research/`](research/) hold the experiments behind these
 |---|---|---|
 | runs and handled events are kept in memory | a restart of the server loses the run history, and an event can start again | tables for runs and handled events after the MVP |
 | the REAction timeout is in each service, not in one place | the Todoist REActions stop after 10 s (#105), and the retry wrapper counts that as a failed attempt. A new service that forgets its own timeout would hold its run indefinitely, and the 10 s is not a setting like the Action timeout | one timeout for each attempt, in the retry wrapper, after the MVP |
+| every REAction error is retried | a refused request, such as a Todoist 400 for a wrong task id, gets 3 attempts that cannot succeed. It costs about 3 s and two useless calls, and the run still ends `failed` with the right reason | a service marks an error as final (4xx except 408 and 429), and the retry wrapper stops at once ([research 11](research/11-retries.md)), with ENG-RETRY in the Final |
 | a retried REAction may act twice | if a service did the work but its answer was lost, the next attempt does it again | the second part of ENG-RETRY in the Final ([research 11](research/11-retries.md)) |
 | the services have no OAuth2 subscription yet | the MVP uses one personal token from the environment for its service (#66) | OAuth2 subscriptions in the Final |
 | CI does not run | every GitHub Actions job is refused by the organisation's billing, so reviewers run lint, tests and build by hand | to fix with the Epitech staff |
