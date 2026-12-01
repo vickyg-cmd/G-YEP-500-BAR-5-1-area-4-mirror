@@ -30,8 +30,8 @@ flowchart LR
 | Application server | NestJS, TypeScript ([ADR 0002](adr/0002-backend.md)) | `server/` | every business rule: accounts, workflows, hooks, engine | on main |
 | Web client | React, Vite, React Router ([ADR 0001](adr/0001-frontend.md), [research 08](research/08-web-routing-and-translations.md)) | `web/` | accounts, the builder, the list of workflows and their runs | login (#99), register (#100), list (#102) and builder (#103) on main |
 | Android client | React Native with Expo ([ADR 0001](adr/0001-frontend.md)) | `mobile/` | the server address, login, the list of workflows with their state. No builder, and no way to enable or disable a workflow yet | on main (#96) |
-| Database | PostgreSQL through TypeORM ([ADR 0003](adr/0003-database.md)) | `server/src/database/` | everything the server keeps | connection and migrations on main (#89); users, sessions and workflows stored in it in review (#112) |
-| Docker Compose | — | `compose.yaml` | starts the database, the server and the web client with one command | in review (#95) |
+| Database | PostgreSQL through TypeORM ([ADR 0003](adr/0003-database.md)) | `server/src/database/` | everything the server keeps | connection and migrations on main (#89); users, sessions and workflows stored in it on main (#112) |
+| Docker Compose | — | `compose.yaml` | starts the database, the server and the web client with one command | on main (#95) |
 
 The clients hold no rule of their own: they show what the server answers, and the server checks everything again. The subject asks for this split, and it lets the two clients and the server be built in parallel by different members.
 
@@ -48,7 +48,7 @@ Every error has one shape, `{ statusCode, error, message, errors? }`. A `400` li
 
 ## Inside the server
 
-One NestJS module per subject, under `server/src/`. A module that stores something only knows a repository **interface**: an in-memory version today, and a PostgreSQL version for users, sessions and workflows in review (#112), with no change in the module.
+One NestJS module per subject, under `server/src/`. A module that stores something only knows a repository **interface**: an in-memory version, and a PostgreSQL version for users, sessions and workflows (#112), chosen at start-up with no change in the module: PostgreSQL when `DB_HOST` is set, memory otherwise.
 
 | Module | Role | Status |
 |---|---|---|
@@ -122,14 +122,14 @@ sequenceDiagram
 
 ## What we store
 
-On main, every store is still **in memory**, behind its repository interface: data is lost when the server stops. The database connection, the migration tooling and the `users` migration are on main (#89). #112, in review, stores users, sessions and workflows in PostgreSQL. Runs and handled events stay in memory for the MVP. The tables below are the full PostgreSQL schema, from the research and the pull requests. Every table owned by a user is linked to it with `ON DELETE CASCADE`, so deleting an account deletes everything it owns (SEC-GDPR).
+The database connection and the migration tooling are on main (#89). Since #112, users, sessions and workflows are stored in PostgreSQL when `DB_HOST` is set, which Docker Compose does (#95), so they survive a restart. Runs and handled events stay in memory for the MVP: they are lost when the server stops. The tables below are the full PostgreSQL schema, from the research and the pull requests. Every table owned by a user is linked to it with `ON DELETE CASCADE`, so deleting an account deletes everything it owns (SEC-GDPR).
 
 | Table | Holds | Important columns and rules | Decided in | Status |
 |---|---|---|---|---|
-| `users` | accounts | `email` unique, in lower case; `password_hash` (argon2id) | [research 01](research/01-password-hashing.md) | migration on main (#89), used from #112 |
-| `sessions` | login sessions | `token_hash` (SHA-256 of the token: the token itself is never stored), `user_id`, `expires_at` | [research 02](research/02-session-token.md) | in review (#112) |
-| `workflows` | workflows | `user_id`, `name`, `enabled` | [research 03](research/03-workflow-storage.md) | in review (#112) |
-| `workflow_nodes` | one row per node | `kind` (trigger, reaction, condition), `branch` (main, then, else), `position`, `type`, `params`. The database itself refuses a second trigger, a nested condition, or two nodes at the same place | [research 03](research/03-workflow-storage.md) | in review (#112) |
+| `users` | accounts | `email` unique, in lower case; `password_hash` (argon2id) | [research 01](research/01-password-hashing.md) | on main (#89, #112) |
+| `sessions` | login sessions | `token_hash` (SHA-256 of the token: the token itself is never stored), `user_id`, `expires_at` | [research 02](research/02-session-token.md) | on main (#112) |
+| `workflows` | workflows | `user_id`, `name`, `enabled` | [research 03](research/03-workflow-storage.md) | on main (#112) |
+| `workflow_nodes` | one row per node | `kind` (trigger, reaction, condition), `branch` (main, then, else), `position`, `type`, `params`. The database itself refuses a second trigger, a nested condition, or two nodes at the same place | [research 03](research/03-workflow-storage.md) | on main (#112) |
 | `runs` | what each run did | the workflow, start and end, outcome, each node's inputs, outputs and error. A finished run is never changed | issue #67 | planned; the records are on main in memory (#104) |
 | `handled_events` | events already handled by a hook | primary key `(workflow_id, occurrence_id)`, inserted with `ON CONFLICT DO NOTHING`, so two checks at the same moment cannot both start an event | [research 10](research/10-hook-events.md) | planned; on main in memory (#98) |
 
@@ -154,8 +154,9 @@ The research notes in [`research/`](research/) hold the experiments behind these
 
 | Gap | Effect | Next step |
 |---|---|---|
-| every store is kept in memory on main | a restart of the server loses users, sessions, workflows, runs and handled events | #112 for users, sessions and workflows; tables for runs and handled events after the MVP |
-| Actions have a 10 s timeout, REActions have none | a REAction that never answers holds its run indefinitely | a timeout for each attempt, in the retry wrapper, after the MVP |
+| runs and handled events are kept in memory | a restart of the server loses the run history, and an event can start again | tables for runs and handled events after the MVP |
+| the REAction timeout is in each service, not in one place | the Todoist REActions stop after 10 s (#105), and the retry wrapper counts that as a failed attempt. A new service that forgets its own timeout would hold its run indefinitely, and the 10 s is not a setting like the Action timeout | one timeout for each attempt, in the retry wrapper, after the MVP |
+| every REAction error is retried | a refused request, such as a Todoist 400 for a wrong task id, gets 3 attempts that cannot succeed. It costs about 3 s and two useless calls, and the run still ends `failed` with the right reason | a service marks an error as final (4xx except 408 and 429), and the retry wrapper stops at once ([research 11](research/11-retries.md)), with ENG-RETRY in the Final |
 | a retried REAction may act twice | if a service did the work but its answer was lost, the next attempt does it again | the second part of ENG-RETRY in the Final ([research 11](research/11-retries.md)) |
 | the services have no OAuth2 subscription yet | the MVP uses one personal token from the environment for its service (#66) | OAuth2 subscriptions in the Final |
 | CI does not run | every GitHub Actions job is refused by the organisation's billing, so reviewers run lint, tests and build by hand | to fix with the Epitech staff |
