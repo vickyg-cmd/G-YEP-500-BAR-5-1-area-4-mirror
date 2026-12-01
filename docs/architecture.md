@@ -159,5 +159,4 @@ The research notes in [`research/`](research/) hold the experiments behind these
 | every REAction error is retried | a refused request, such as a Todoist 400 for a wrong task id, gets 3 attempts that cannot succeed. It costs about 3 s and two useless calls, and the run still ends `failed` with the right reason | a service marks an error as final (4xx except 408 and 429), and the retry wrapper stops at once ([research 11](research/11-retries.md)), with ENG-RETRY in the Final |
 | a retried REAction may act twice | if a service did the work but its answer was lost, the next attempt does it again | the second part of ENG-RETRY in the Final ([research 11](research/11-retries.md)) |
 | the services have no OAuth2 subscription yet | the MVP uses one personal token from the environment for its service (#66) | OAuth2 subscriptions in the Final |
-| CI does not run | every GitHub Actions job is refused by the organisation's billing, so reviewers run lint, tests and build by hand | to fix with the Epitech staff |
 | the Timer works in UTC | a user in Paris writes `07:00` to get 08:00 in winter | a time zone parameter if users ask |

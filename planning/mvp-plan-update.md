@@ -42,7 +42,7 @@ If an event is handled and the server restarts, the server has forgotten it. "An
 | Change | Evidence that caused it |
 |---|---|
 | No branch protection. A written team rule replaces it | we only have write access to the repository, and only an administrator can protect a branch |
-| CI exists as a file but does not run. Reviewers run lint, tests and build by hand | GitHub refuses to start the jobs because of the billing of the organisation |
+| For part of the MVP, CI did not run, and reviewers ran lint, tests and build by hand. It passes on `main` since 01/12 | GitHub refused to start the jobs because of the billing of the organisation |
 | The condition is not a node type: it is a field of the workflow | research 04: this shape cannot express a nested condition or a second one |
 | Passwords have at least 15 characters instead of 8 | research 06: with 8, 2087 of the 10 000 most common passwords are accepted, with 15 only 1 |
 | The second Todoist REAction closes a task. The proposal was to add a comment | the REActions written in #105 |
@@ -56,7 +56,7 @@ The checks announced in [method-and-tools.md](method-and-tools.md). Numbers read
 
 **Review waiting time.** For 26 pull requests with a review, from opening to the first review: **median 5.4 hours, average 11.9 hours, longest 57 hours**. 5 waited more than a day (#82, #88, #91, #95, #106). Our rule was to change the method if the average passed one day. It did not. But the limit of 4 pull requests in Review was passed: 6 were open on 28/11.
 
-**Blocked issues.** We saw two: the choice of services (#52), waiting for the answers of the team, and CI (#58), waiting for the billing of the organisation. The second one cannot be solved by the team. We did not record how long each stayed blocked.
+**Blocked issues.** We saw two: the choice of services (#52), waiting for the answers of the team, and CI (#58), waiting for the billing of the organisation. The second one could not be solved by the team. CI ran again on 01/12. We did not record how long each stayed blocked.
 
 **The rule for `main`.** GitHub records no review on 5 merged pull requests: #87, #96, #97, #102 and #108. The content of #87 had been reviewed in #84 to #86. #108 was merged before its review: vickyg-cmd reviewed it afterwards and reported it in the team chat, not on GitHub. Nothing enforces the rule, so we have to check it ourselves before each merge.
 
