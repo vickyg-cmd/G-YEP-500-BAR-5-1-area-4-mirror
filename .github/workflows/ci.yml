@@ -10,21 +10,6 @@ jobs:
     name: "Server: lint, test, build"
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: area_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
     steps:
       - uses: actions/checkout@v4
 
@@ -40,16 +25,8 @@ jobs:
       - run: npm run lint
         working-directory: server
 
-      - name: Test
+      - run: npm test
         working-directory: server
-        env:
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_USER: postgres
-          DB_PASSWORD: postgres
-          DB_NAME: area_test
-          TEST_DB_NAME: area_test
-        run: npm test
 
       - run: npm run build
         working-directory: server
@@ -57,7 +34,6 @@ jobs:
   web:
     name: "Web: lint, test, build"
     runs-on: ubuntu-latest
-    if: hashFiles('web/package.json') != ''
 
     steps:
       - uses: actions/checkout@v4
