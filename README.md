@@ -15,7 +15,7 @@ It has an application server, a web client and an Android client. The server doe
 
 ## Run it
 
-You need Docker with Docker Compose, and Node.js 22 or later (for the database migration).
+You need Docker with Docker Compose.
 
 From the root of the repository:
 
@@ -26,11 +26,10 @@ cp .env.example .env
 In `.env`, replace the two `change_me` passwords (`DB_PASSWORD` and `DB_MIGRATION_PASSWORD`). To use the Todoist REActions, also set `TODOIST_API_TOKEN` to a personal token of a Todoist account. Never commit `.env`.
 
 ```sh
-npm install --prefix server              # first time only
-docker compose up -d --wait db           # start the database
-npm run migration:run --prefix server    # create the tables, first time only
-docker compose up --build                # start the database, the server and the web client
+docker compose up --build   # database, database tables, server and web client
 ```
+
+The tables are created or updated by themselves: a `migrate` service runs before the server and then stops. If another PostgreSQL already uses port 5432 on your computer, stop it first.
 
 | Address | What |
 |---|---|
