@@ -75,7 +75,7 @@ npm run build
 
 In `mobile/`: `npm install`, then `npx tsc --noEmit`. From the root, `./scripts/secret-scan.sh` looks for secrets in the Git history.
 
-The CI workflow cannot run for now, because GitHub does not start its jobs (billing of the organisation). We run these commands by hand when we review a pull request.
+GitHub Actions runs these checks on every pull request and on `main`: lint, tests and build for the server and the web client, a type check for the mobile app, and the secret scan.
 
 ## Documentation
 

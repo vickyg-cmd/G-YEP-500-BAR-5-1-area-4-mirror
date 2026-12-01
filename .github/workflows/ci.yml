@@ -75,3 +75,16 @@ jobs:
       # The app has no lint or test script yet: the type check is what can fail today.
       - run: npx tsc --noEmit
         working-directory: mobile
+
+  secrets:
+    name: "Secrets: scan the git history"
+    runs-on: ubuntu-latest
+
+    steps:
+      # The whole history, or only the last commit would be scanned.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The same command as on our machines (docs/secrets.md).
+      - run: ./scripts/secret-scan.sh
