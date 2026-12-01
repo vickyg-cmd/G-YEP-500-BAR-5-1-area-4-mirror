@@ -1,0 +1,71 @@
+# Research 13: measured settings. Run on 2026-12-01T11:39:17.263Z, Node v22.17.0
+
+## 1. Answer times of the services
+25 calls per service, one after another, 300 ms apart, no token.
+
+service       statuses      p50 ms        p95 ms        p99 ms        max ms        
+GitHub        403           31            32            165           165           
+Todoist       401           131           333           335           335           
+Notion        401           221           286           768           768           
+Dropbox       400           121           131           185           185           
+
+## 2. Action timeout
+Slowest p99: 768 ms. Goal: at least 3 times it (2.30 s), and as short as possible.
+
+timeout s     calls cut     hung check of 50meets goal    
+2             0 of 100      100 s         no            
+5             0 of 100      250 s         yes           
+10            0 of 100      500 s         yes           
+30            0 of 100      1500 s        yes           
+
+Chosen timeout: 5 s
+
+## 3. Check interval
+A check asks each enabled workflow's Action one after another, as hook-scheduler.ts does. Each fake Action waits a measured answer time.
+
+workflows     check lasts   
+10            1.5 s         
+25            3.8 s         
+50            7.3 s         
+100           15.6 s        
+
+Goals: a check of 50 workflows ends before the next one; 10 workflows of one user use at most 50 % of a service's hourly limit; then the smallest delay.
+
+interval s    calls/h each  GitHub share  Todoist share mean delay    meets goals   
+5             720           144 %         180 %         2.5 s         no: too slow  
+10            360           72 %          90 %          5 s           no: limit     
+15            240           48 %          60 %          7.5 s         no: limit     
+30            120           24 %          30 %          15 s          yes           
+60            60            12 %          15 %          30 s          yes           
+
+Chosen interval: 30 s
+
+## 4. Retries
+A local service answers 503 during an outage, then 200. Each REAction call starts with the outage. 1 simulated second = 100 ms.
+Goals: recover an outage of 10 s; a service that never comes back fails within 30 s; then the fewest calls, then the shortest failure.
+
+attempts      first delay   outage 2 s    outage 5 s    outage 10 s   outage 20 s   outage 60 s   never back    meets goals   
+2             1 s           failed        failed        failed        failed        failed        1 s, 2 calls  no            
+2             2 s           ok, 2 calls   failed        failed        failed        failed        2 s, 2 calls  no            
+2             3 s           ok, 2 calls   failed        failed        failed        failed        3 s, 2 calls  no            
+2             5 s           ok, 2 calls   ok, 2 calls   failed        failed        failed        5 s, 2 calls  no            
+3             1 s           ok, 3 calls   failed        failed        failed        failed        3 s, 3 calls  no            
+3             2 s           ok, 2 calls   ok, 3 calls   failed        failed        failed        6 s, 3 calls  no            
+3             3 s           ok, 2 calls   ok, 3 calls   failed        failed        failed        9 s, 3 calls  no            
+3             5 s           ok, 2 calls   ok, 2 calls   ok, 3 calls   failed        failed        15 s, 3 calls yes           
+4             1 s           ok, 3 calls   ok, 4 calls   failed        failed        failed        7 s, 4 calls  no            
+4             2 s           ok, 2 calls   ok, 3 calls   ok, 4 calls   failed        failed        14 s, 4 calls yes           
+4             3 s           ok, 2 calls   ok, 3 calls   ok, 4 calls   ok, 4 calls   failed        21 s, 4 calls yes           
+4             5 s           ok, 2 calls   ok, 2 calls   ok, 3 calls   ok, 4 calls   failed        35 s, 4 calls no            
+5             1 s           ok, 3 calls   ok, 4 calls   ok, 5 calls   failed        failed        15 s, 5 calls yes           
+5             2 s           ok, 2 calls   ok, 3 calls   ok, 4 calls   ok, 5 calls   failed        30 s, 5 calls no            
+5             3 s           ok, 2 calls   ok, 3 calls   ok, 4 calls   ok, 4 calls   failed        45 s, 5 calls no            
+5             5 s           ok, 2 calls   ok, 2 calls   ok, 3 calls   ok, 4 calls   ok, 5 calls   75 s, 5 calls no            
+
+Chosen: 3 attempts, first delay 5 s
+
+## Result
+HOOK_ACTION_TIMEOUT_IN_SECONDS=5
+HOOK_CHECK_INTERVAL_IN_SECONDS=30
+RETRY_MAX_ATTEMPTS=3
+RETRY_FIRST_DELAY_IN_SECONDS=5
