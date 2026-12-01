@@ -16,8 +16,8 @@ export interface NewWorkflow {
   definition: WorkflowDefinition;
 }
 
-// Where workflows are stored: in memory now, PostgreSQL once #56 is merged
-// (one row per node, research 03). Every read takes the owner, so a user can
+// Where workflows are stored: PostgreSQL, one row per node (research 03), or
+// memory when there is no database. Every read takes the owner, so a user can
 // never reach another user's workflow by changing an id in the address.
 export interface WorkflowsRepository {
   createWorkflow(workflow: NewWorkflow): Promise<Workflow>;

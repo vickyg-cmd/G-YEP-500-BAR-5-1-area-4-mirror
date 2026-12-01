@@ -6,8 +6,8 @@ import {
   UsersRepository,
 } from './users.repository.js';
 
-// Temporary: users are lost when the server stops.
-// Replaced by the PostgreSQL version once the database (#56) is merged.
+// Used when DB_HOST is not set, as in the tests: users are lost when the
+// server stops. With a database, PostgresUsersRepository is used.
 @Injectable()
 export class InMemoryUsersRepository implements UsersRepository {
   private readonly usersById = new Map<string, User>();

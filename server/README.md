@@ -59,6 +59,29 @@ Run all pending migrations:
 npm run migration:run
 ```
 
+### What is stored
+
+| Table | Holds | Repository |
+|---|---|---|
+| `users` | email, password hash | `PostgresUsersRepository` |
+| `sessions` | SHA-256 of each session token, its user, when it expires | `PostgresSessionsRepository` |
+| `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
+| `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
+
+The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
+
+Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Runs (#67) and handled hook events are still in memory.
+
+The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
+
+```sh
+DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
+DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=<password> \
+DB_USER=area_server DB_PASSWORD=<password> npx vitest run test/database
+```
+
+They create the tables as the migration user and use the limited `area_server` user, as in production, so `area_server` needs its rights on `area_test` (#110).
+
 ### Convention: foreign keys
 
 Every table that belongs to a user must declare its foreign key with `ON DELETE CASCADE` so that deleting a user removes all their data without extra code:

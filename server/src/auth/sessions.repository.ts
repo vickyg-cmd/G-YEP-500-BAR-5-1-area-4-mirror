@@ -5,7 +5,8 @@ export interface Session {
   expiresAt: Date;
 }
 
-// Where sessions are stored. Same idea as UsersRepository: PostgreSQL later (#56).
+// Where sessions are stored. Same idea as UsersRepository: PostgreSQL, or
+// memory when there is no database (src/database/choose-repository.ts).
 export interface SessionsRepository {
   saveSession(session: Session): Promise<void>;
   findSessionByTokenHash(tokenHash: string): Promise<Session | undefined>;
