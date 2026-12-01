@@ -44,6 +44,15 @@ describe('the workflows page', () => {
     expect(itemOf('Monday report')).toHaveTextContent(english.workflows.disabled);
   });
 
+  it('says how many workflows there are and how many are enabled', async () => {
+    answerRoute('GET /workflows', 200, [EVERY_5_MINUTES, MONDAY_REPORT]);
+    renderApp('/workflows', { session: VALID_SESSION });
+
+    expect(
+      await screen.findByText(english.workflowsPage.summary(2, 1)),
+    ).toBeInTheDocument();
+  });
+
   it('says which workflow each button changes', async () => {
     answerRoute('GET /workflows', 200, [EVERY_5_MINUTES, MONDAY_REPORT]);
     renderApp('/workflows', { session: VALID_SESSION });
