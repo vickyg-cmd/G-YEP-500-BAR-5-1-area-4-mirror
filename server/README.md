@@ -2,7 +2,24 @@
 
 NestJS application server. The web client goes in `web/` and the mobile client in `mobile/`, next to this folder.
 
-## Run
+## Run with Docker Compose (recommended)
+
+Copy `../.env.example` to `../.env`, fill in the passwords, then from the **repo root**:
+
+```sh
+docker compose up -d db          # start only the database
+npm run migration:run --prefix server   # create tables (first time only)
+docker compose up                # start database + server
+curl localhost:8080/ping    # {"status":"ok"}
+```
+
+| Service | Port |
+|---------|------|
+| Server  | 8080 (or `PORT` in `.env`) |
+| Database | 5432 |
+| Web | 5173 |
+
+## Run locally (without Docker)
 
 Copy `../.env.example` to `../.env`, then from `server/`:
 
