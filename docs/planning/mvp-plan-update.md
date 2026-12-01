@@ -32,7 +32,7 @@ If an event is handled and the server restarts, the server has forgotten it. "An
 **What it costs.**
 
 - A user cannot connect their own Todoist account.
-- The token is a secret to protect. It stays in `.env`, which Git ignores (see [docs/secrets.md](../docs/secrets.md)).
+- The token is a secret to protect. It stays in `.env`, which Git ignores (see [docs/secrets.md](../secrets.md)).
 - The log check has to be repeated with the token.
 
 **How it ends.** The OAuth2 subscription in the Final replaces the token. A node already receives the owner of the workflow, so it can look up that user's own token.

@@ -1,6 +1,6 @@
 # ADR 0001 — Front-end: React for the web, React Native with Expo for Android
 
-Issue #21. Date: 16/11/2026. Owner: kamal999A. Status: **accepted** on 16/11, follows [`decision/RECOMMENDATION.md`](../../decision/RECOMMENDATION.md).
+Issue #21. Date: 16/11/2026. Owner: kamal999A. Status: **accepted** on 16/11, follows [`decision/RECOMMENDATION.md`](../decision/RECOMMENDATION.md).
 
 ## Context
 

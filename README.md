@@ -9,8 +9,7 @@ It has an application server, a web client and an Android client. The server doe
 | [`server/`](server/README.md) | accounts, workflows, hooks, engine, API | NestJS, TypeScript, PostgreSQL |
 | [`web/`](web/README.md) | web client: accounts, workflow builder, workflows and their runs | React, Vite |
 | `mobile/` | Android client: server address, login, list of workflows | React Native, Expo |
-| `docs/` | architecture, decisions, research, secrets | |
-| `planning/` | plan, method, feature selection | |
+| [`docs/`](docs/README.md) | architecture, decisions, research, plan, stack spikes | |
 | `scripts/` | secret scan | |
 
 ## Run it
@@ -85,9 +84,9 @@ GitHub Actions runs these checks on every pull request and on `main`: lint, test
 | [Decisions (ADRs)](docs/adr/) | why we chose each technology and design |
 | [Research](docs/research/) | the experiments behind the decisions |
 | [Secrets](docs/secrets.md) | the rules, the secret scan and the log check |
-| [Plan](planning/project-wbs.md) and [MVP plan update](planning/mvp-plan-update.md) | what we planned, what happened and what changed |
-| [Feature selection](planning/feature-selection.md) | the additional features we chose |
-| [Method and tools](planning/method-and-tools.md) | how we work as a team |
+| [Plan](docs/planning/project-wbs.md) and [MVP plan update](docs/planning/mvp-plan-update.md) | what we planned, what happened and what changed |
+| [Feature selection](docs/planning/feature-selection.md) | the additional features we chose |
+| [Method and tools](docs/planning/method-and-tools.md) | how we work as a team |
 
 ## Team
 

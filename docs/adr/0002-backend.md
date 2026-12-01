@@ -1,6 +1,6 @@
 # ADR 0002 — Back-end: TypeScript and NestJS
 
-Issue #22. Date: 16/11/2026. Owner: AlecBeausoleil. Status: **accepted** on 16/11, follows [`decision/RECOMMENDATION.md`](../../decision/RECOMMENDATION.md).
+Issue #22. Date: 16/11/2026. Owner: AlecBeausoleil. Status: **accepted** on 16/11, follows [`decision/RECOMMENDATION.md`](../decision/RECOMMENDATION.md).
 
 The recommendation lists the server language and the server framework as two documents (0001 and 0002). The subject asks for three technology documents: front-end, back-end and persistence. So we keep three: [0001 front-end](0001-frontend.md), this one for the whole back-end (language and framework), and [0003 database](0003-database.md).
 

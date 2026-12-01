@@ -10,7 +10,7 @@ A student or a developer who works with a to-do list (Todoist), code (GitHub), f
 
 ## The services, their Actions and REActions
 
-An **Action** starts a workflow. A **REAction** is a step the workflow runs. The values an Action or a REAction publishes can be used by the next steps, written `{{ node.key }}`. The names and keys come from the one agreed list, [services.md](../planning/services.md) (#119).
+An **Action** starts a workflow. A **REAction** is a step the workflow runs. The values an Action or a REAction publishes can be used by the next steps, written `{{ node.key }}`. The names and keys come from the one agreed list, [services.md](planning/services.md) (#119).
 
 | Service | Id | Kind | What it does | Publishes | Status |
 |---|---|---|---|---|---|

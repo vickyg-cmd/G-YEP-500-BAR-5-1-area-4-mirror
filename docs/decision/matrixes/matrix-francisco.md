@@ -4,7 +4,7 @@ Issue #8. Date: 16/11/2026. My own matrix, built only from what the three spikes
 
 ## Criteria, weights and scale (agreed by the team on 16/11)
 
-The five criteria are the ones named in [`spikes/PROTOCOL.md`](../../../spikes/PROTOCOL.md), so each score points to a test.
+The five criteria are the ones named in [`spikes/PROTOCOL.md`](../../spikes/PROTOCOL.md), so each score points to a test.
 
 | Criterion | Weight (1 to 3) | What it means for AREA |
 |---|---|---|

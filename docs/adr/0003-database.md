@@ -1,6 +1,6 @@
 # ADR 0003 — Database: PostgreSQL
 
-Issue #23. Date: 16/11/2026. Owner: FranciscooGarciaa. Status: **accepted** on 16/11, follows [`decision/RECOMMENDATION.md`](../../decision/RECOMMENDATION.md).
+Issue #23. Date: 16/11/2026. Owner: FranciscooGarciaa. Status: **accepted** on 16/11, follows [`decision/RECOMMENDATION.md`](../decision/RECOMMENDATION.md).
 
 ## Context
 
