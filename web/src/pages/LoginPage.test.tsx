@@ -37,6 +37,12 @@ describe('the login page', () => {
         body: { email: 'ana@example.com', password: 'correct horse battery staple' },
         authorization: undefined,
       },
+      {
+        path: '/auth/me',
+        method: 'GET',
+        body: undefined,
+        authorization: `Bearer ${VALID_SESSION.token}`,
+      },
       // The workflows page, already with the new token.
       {
         path: '/workflows',

@@ -120,9 +120,9 @@ describe('the session', () => {
     answerRoute('POST /auth/logout', 204);
     renderApp('/workflows', { session: VALID_SESSION });
 
-    await userEvent
-      .setup()
-      .click(screen.getByRole('button', { name: english.navigation.logout }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: english.navigation.account }));
+    await user.click(screen.getByRole('button', { name: english.navigation.logout }));
 
     expect(
       await screen.findByRole('heading', { name: english.loginPage.title }),

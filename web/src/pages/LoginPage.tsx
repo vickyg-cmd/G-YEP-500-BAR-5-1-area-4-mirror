@@ -4,6 +4,7 @@ import { useSession } from '../session/session-context.ts';
 import type { Session } from '../session/stored-session.ts';
 import type { LoginPageState } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
+import { Alert } from '../components/Alert.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
 import { CredentialsForm, type Credentials } from './CredentialsForm.tsx';
 
@@ -23,22 +24,27 @@ export function LoginPage() {
   }
 
   return (
-    <>
-      <PageTitle title={texts.loginPage.title} />
-      {/* Shown when the page opens, right under the title, so a screen reader
-          reads it with the page: no live region needed. */}
-      {state.sessionEnded && <p>{texts.loginPage.sessionEnded}</p>}
-      <CredentialsForm
-        submitLabel={texts.loginPage.submit}
-        passwordAutoComplete="current-password"
-        refusedMessage={texts.loginPage.wrongCredentials}
-        onSubmit={logIn}
-      />
-      <p>
-        {texts.loginPage.noAccount}{' '}
-        <Link to="/register">{texts.loginPage.linkToRegister}</Link>
-      </p>
-    </>
+    <div className="auth">
+      <div className="auth-card">
+        <PageTitle title={texts.loginPage.title} />
+        <p className="auth-card__intro">{texts.loginPage.intro}</p>
+        {/* Shown when the page opens, right under the title, so a screen reader
+            reads it with the page: no live region needed. */}
+        {state.sessionEnded && (
+          <Alert tone="info">{texts.loginPage.sessionEnded}</Alert>
+        )}
+        <CredentialsForm
+          submitLabel={texts.loginPage.submit}
+          passwordAutoComplete="current-password"
+          refusedMessage={texts.loginPage.wrongCredentials}
+          onSubmit={logIn}
+        />
+        <p className="auth-card__footer">
+          {texts.loginPage.noAccount}{' '}
+          <Link to="/register">{texts.loginPage.linkToRegister}</Link>
+        </p>
+      </div>
+    </div>
   );
 }
 

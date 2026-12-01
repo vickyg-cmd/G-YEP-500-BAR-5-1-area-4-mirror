@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { FieldError } from '../api/api-error.ts';
 import {
   findNodeType,
@@ -12,6 +12,7 @@ import { FieldMessages } from './FieldMessages.tsx';
 import { KeyList } from './KeyList.tsx';
 import {
   changeNodeType,
+  insertPlaceholder,
   listPublishedKeys,
   type DraftNode,
 } from './workflow-draft.ts';
@@ -23,6 +24,7 @@ interface NodeFieldsProps {
   choices: NodeTypeChoice[];
   catalogue: Catalogue;
   availableKeys: string[];
+  isFirstStep?: boolean;
   fieldErrors: FieldError[];
   onChange: (node: DraftNode) => void;
   children?: ReactNode;
@@ -35,6 +37,7 @@ export function NodeFields({
   choices,
   catalogue,
   availableKeys,
+  isFirstStep = false,
   fieldErrors,
   onChange,
   children,
@@ -44,46 +47,65 @@ export function NodeFields({
   const typeFieldId = `${nodePath}.type`;
   const typeMessages = findMessages(fieldErrors, typeFieldId);
 
+  const [lastFocusedParameter, setLastFocusedParameter] = useState<string>();
+  const parameters = nodeType?.parameters ?? [];
+  const targetParameter = lastFocusedParameter ?? parameters[0]?.name;
+
   function changeParameter(name: string, value: string) {
     onChange({ ...node, params: { ...node.params, [name]: value } });
   }
 
+  function addValueToField(keyPath: string) {
+    if (targetParameter === undefined) {
+      return;
+    }
+    const currentText = node.params[targetParameter] ?? '';
+    changeParameter(targetParameter, insertPlaceholder(currentText, keyPath));
+    document.getElementById(`${nodePath}.params.${targetParameter}`)?.focus();
+  }
+
   return (
-    <fieldset>
+    <fieldset className="card step-card">
       <legend>{legend}</legend>
-      <label htmlFor={typeFieldId}>{texts.builderPage.nodeType}</label>
-      <select
-        id={typeFieldId}
-        value={node.type}
-        aria-invalid={typeMessages.length > 0}
-        aria-describedby={`${typeFieldId}-errors`}
-        onChange={(event) =>
-          onChange(changeNodeType(node, event.target.value, catalogue))
-        }
-      >
-        <option value="">{texts.builderPage.chooseNodeType}</option>
-        {choices.map((choice) => (
-          <option key={choice.nodeType.id} value={choice.nodeType.id}>
-            {`${choice.serviceName}: ${choice.nodeType.description}`}
-          </option>
-        ))}
-      </select>
-      <FieldMessages id={`${typeFieldId}-errors`} messages={typeMessages} />
-      {nodeType?.parameters.map((parameter) => (
+      <div>
+        <label htmlFor={typeFieldId}>{texts.builderPage.nodeType}</label>
+        <select
+          id={typeFieldId}
+          value={node.type}
+          aria-invalid={typeMessages.length > 0}
+          aria-describedby={`${typeFieldId}-errors`}
+          onChange={(event) =>
+            onChange(changeNodeType(node, event.target.value, catalogue))
+          }
+        >
+          <option value="">{texts.builderPage.chooseNodeType}</option>
+          {choices.map((choice) => (
+            <option key={choice.nodeType.id} value={choice.nodeType.id}>
+              {`${choice.serviceName}: ${choice.nodeType.description}`}
+            </option>
+          ))}
+        </select>
+        <FieldMessages id={`${typeFieldId}-errors`} messages={typeMessages} />
+      </div>
+      {parameters.map((parameter) => (
         <ParameterField
           key={parameter.name}
           parameter={parameter}
           fieldId={`${nodePath}.params.${parameter.name}`}
           value={node.params[parameter.name] ?? ''}
           fieldErrors={fieldErrors}
+          onFocus={() => setLastFocusedParameter(parameter.name)}
           onChange={(value) => changeParameter(parameter.name, value)}
         />
       ))}
-      <KeyList
-        title={texts.builderPage.valuesYouCanUse}
-        keyPaths={availableKeys}
-        emptyText={texts.builderPage.noValueYet}
-      />
+      {!isFirstStep && (
+        <KeyList
+          title={texts.builderPage.valuesYouCanUse}
+          keyPaths={availableKeys}
+          emptyText={texts.builderPage.noValueYet}
+          onPick={targetParameter === undefined ? undefined : addValueToField}
+        />
+      )}
       <KeyList
         title={texts.builderPage.laterStepsCanUse}
         keyPaths={listPublishedKeys([node], catalogue)}
@@ -98,19 +120,21 @@ function ParameterField({
   fieldId,
   value,
   fieldErrors,
+  onFocus,
   onChange,
 }: {
   parameter: CatalogueParameter;
   fieldId: string;
   value: string;
   fieldErrors: FieldError[];
+  onFocus: () => void;
   onChange: (value: string) => void;
 }) {
   const messages = findMessages(fieldErrors, fieldId);
   const descriptionId = `${fieldId}-description`;
   const errorsId = `${fieldId}-errors`;
   return (
-    <div>
+    <div className="parameter">
       <label htmlFor={fieldId}>{parameter.name}</label>
       <input
         id={fieldId}
@@ -118,9 +142,12 @@ function ParameterField({
         aria-required={parameter.required}
         aria-invalid={messages.length > 0}
         aria-describedby={`${descriptionId} ${errorsId}`}
+        onFocus={onFocus}
         onChange={(event) => onChange(event.target.value)}
       />
-      <p id={descriptionId}>{parameter.description}</p>
+      <p id={descriptionId} className="parameter__description">
+        {parameter.description}
+      </p>
       <FieldMessages id={errorsId} messages={messages} />
     </div>
   );

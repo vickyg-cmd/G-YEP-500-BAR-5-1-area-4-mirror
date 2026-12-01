@@ -1,3 +1,5 @@
+import { CircleAlert } from 'lucide-react';
+
 export function FieldMessages({
   id,
   messages,
@@ -11,7 +13,10 @@ export function FieldMessages({
   return (
     <ul id={id}>
       {messages.map((message) => (
-        <li key={message}>{message}</li>
+        <li key={message} className="field__error">
+          <CircleAlert size={14} aria-hidden="true" />
+          {message}
+        </li>
       ))}
     </ul>
   );

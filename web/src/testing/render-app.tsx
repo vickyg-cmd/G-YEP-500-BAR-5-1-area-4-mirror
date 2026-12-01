@@ -19,6 +19,7 @@ export function installFakeServer() {
     queuedAnswers = [];
     // The workflows page loads the list as soon as it opens: empty by default.
     answerRoute('GET /workflows', 200, []);
+    answerRoute('GET /auth/me', 200, { id: 'user-1', email: 'ana@example.com' });
     fakeFetch.mockImplementation((address, init) => {
       const route = `${init?.method ?? 'GET'} ${pathOf(address)}`;
       const answer = routeAnswers.get(route) ?? queuedAnswers.shift();
