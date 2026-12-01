@@ -7,16 +7,22 @@ NestJS application server. The web client goes in `web/` and the mobile client i
 Copy `../.env.example` to `../.env`, fill in the passwords, then from the **repo root**:
 
 ```sh
-docker compose up -d db          # start only the database
-npm run migration:run --prefix server   # create tables (first time only)
-docker compose up                # start database + server
+docker compose up           # database, migrations, server and web
 curl localhost:8080/ping    # {"status":"ok"}
 ```
+
+The `migrate` service runs the migrations as the migration user, then stops.
+The server starts only when it has succeeded, so it never starts without its
+tables. It runs at every `up` and does nothing when the tables are up to date.
+
+If a PostgreSQL already runs on the machine, it holds port 5432 and the
+database container cannot start: stop it first (on macOS with Homebrew:
+`brew services stop postgresql@16`).
 
 | Service | Port |
 |---------|------|
 | Server  | 8080 (or `PORT` in `.env`) |
-| Database | 5432 |
+| Database | 5432 (on 127.0.0.1 only) |
 | Web | 5173 |
 
 ## Run locally (without Docker)

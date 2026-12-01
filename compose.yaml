@@ -18,6 +18,22 @@ services:
       timeout: 5s
       retries: 10
 
+  # Creates or updates the tables, then stops. It uses the build stage of the
+  # server image, which still has the sources and the migration tool, and the
+  # migration user: the server itself has no right to change the schema.
+  migrate:
+    build:
+      context: ./server
+      target: build
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+    command: ["npm", "run", "migration:run"]
+    depends_on:
+      db:
+        condition: service_healthy
+
   server:
     build: ./server
     env_file: .env
@@ -29,6 +45,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   web:
     build:
