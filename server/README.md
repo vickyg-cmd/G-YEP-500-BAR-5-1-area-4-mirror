@@ -239,7 +239,7 @@ So an event starts **at most once**, even if the server stops in the middle of i
 |---|---|
 | the same event at the next check | skipped |
 | an Action fails, for example its service is down | a warning in the log, and the other workflows are still checked |
-| an Action does not answer within its timeout (10 seconds by default) | it counts as failed for this check, and the other workflows are still checked |
+| an Action does not answer within its timeout (5 seconds by default) | it counts as failed for this check, and the other workflows are still checked |
 | a workflow cannot be checked, for example the database fails while recording its event | an error in the log, and the other workflows are still checked. The server keeps running |
 | the enabled workflows cannot be listed | an error in the log, and the next check tries again |
 | a run is slow | the next checks do not wait for it |

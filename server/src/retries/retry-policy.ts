@@ -7,7 +7,7 @@ export interface RetryPolicy {
 
 export const DEFAULT_RETRY_POLICY: RetryPolicy = {
   maxAttempts: 3,
-  firstDelayInSeconds: 1,
+  firstDelayInSeconds: 5,
 };
 
 export const MAXIMUM_ATTEMPTS = 10;

@@ -7,7 +7,7 @@ export interface HookSettings {
 
 export const DEFAULT_HOOK_SETTINGS: HookSettings = {
   checkIntervalInSeconds: 30,
-  actionTimeoutInSeconds: 10,
+  actionTimeoutInSeconds: 5,
 };
 
 export const MAXIMUM_HOOK_SECONDS = 24 * 60 * 60;

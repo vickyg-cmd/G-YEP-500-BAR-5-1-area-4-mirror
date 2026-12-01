@@ -32,7 +32,7 @@ The team's main rule for features applies here: a feature works on its own, so t
 - On a failure, the wrapper logs it, waits, and tries again. After the last attempt, it fails with `failed after <n> attempts: <last error>`, which the engine records as the node's error, as for any failure.
 - It is connected in one place, `src/nodes/nodes.module.ts`, where the registry is built. The engine, the validator and `about.json` do not know about it.
 
-**Growing delays: each delay is twice the one before** (exponential backoff): 1 s, then 2 s, by default. A service that is briefly overloaded gets more and more time to recover, and a fixed delay would hit it again at the same rhythm.
+**Growing delays: each delay is twice the one before** (exponential backoff): 5 s, then 10 s, by default, the values measured in [research 13](13-measured-settings.md). A service that is briefly overloaded gets more and more time to recover, and a fixed delay would hit it again at the same rhythm.
 
 **Configuration, with defaults:** `RETRY_MAX_ATTEMPTS` (default 3, from 1 to 10) and `RETRY_FIRST_DELAY_IN_SECONDS` (default 1, from 1 to 3600). Unlike `PORT`, they have a default, because the product works the same way without them. A value outside its range stops the server at start-up, like a wrong `PORT`. Seconds, like the hook settings, so every time setting of the server uses one unit.
 
@@ -66,4 +66,4 @@ The tests pass a fake `wait` that records the delays instead of waiting, so they
 - **A success after a retry only shows in the server log**, not in the run record. Run records are saved since #104, so an `attempts` field can be added to each node's record. For the demo, a REAction that keeps failing shows the retries in the run record.
 - **Every error is retried**, even one that will happen again, such as a refused token. A node will be able to mark an error as final, so it is not retried.
 - **No timeout on one attempt yet.** A service that never answers holds its run. A timeout per attempt can go in the same wrapper.
-- With the defaults, a REAction that keeps failing takes about 3 seconds more before its run fails. The hook scheduler does not wait for runs, so the other workflows are not delayed.
+- With the defaults, a REAction that keeps failing takes about 15 seconds more before its run fails (5 s then 10 s of waiting). The hook scheduler does not wait for runs, so the other workflows are not delayed.

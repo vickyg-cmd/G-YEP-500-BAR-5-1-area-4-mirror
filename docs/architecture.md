@@ -113,8 +113,8 @@ sequenceDiagram
 | Case | What happens | Status |
 |---|---|---|
 | an Action fails (its service is down) | a warning in the server log; the other workflows are still checked; the Action is asked again at the next check | on main (#98) |
-| an Action never answers | it is stopped after 10 seconds by default (`HOOK_ACTION_TIMEOUT_IN_SECONDS`) and handled as a failure, so the other workflows are not held | on main (#98, #109) |
-| a REAction throws an error | it is tried again, 3 attempts in total by default, waiting 1 s then 2 s ([research 11](research/11-retries.md)). If every attempt fails, the run stops there and is `failed`, and the node's record says `failed after 3 attempts: <last error>`. Nodes that already ran are not undone | on main (#107) |
+| an Action never answers | it is stopped after 5 seconds by default (`HOOK_ACTION_TIMEOUT_IN_SECONDS`, [research 13](research/13-measured-settings.md)) and handled as a failure, so the other workflows are not held | on main (#98, #109) |
+| a REAction throws an error | it is tried again, 3 attempts in total by default, waiting 5 s then 10 s ([research 11](research/11-retries.md), values measured in [research 13](research/13-measured-settings.md)). If every attempt fails, the run stops there and is `failed`, and the node's record says `failed after 3 attempts: <last error>`. Nodes that already ran are not undone | on main (#107) |
 | a value is missing for a `{{ node.key }}` | the node does not run, its record names the missing value, and the run is `failed` | on main |
 | the condition's value is missing | no branch runs, and the run is `failed` | on main |
 | a node type is no longer registered | the node fails with a reason | on main |
@@ -156,7 +156,7 @@ The research notes in [`research/`](research/) hold the experiments behind these
 |---|---|---|
 | runs and handled events are kept in memory | a restart of the server loses the run history, and an event can start again | tables for runs and handled events after the MVP |
 | the REAction timeout is in each service, not in one place | the Todoist REActions stop after 10 s (#105), and the retry wrapper counts that as a failed attempt. A new service that forgets its own timeout would hold its run indefinitely, and the 10 s is not a setting like the Action timeout | one timeout for each attempt, in the retry wrapper, after the MVP |
-| every REAction error is retried | a refused request, such as a Todoist 400 for a wrong task id, gets 3 attempts that cannot succeed. It costs about 3 s and two useless calls, and the run still ends `failed` with the right reason | a service marks an error as final (4xx except 408 and 429), and the retry wrapper stops at once ([research 11](research/11-retries.md)), with ENG-RETRY in the Final |
+| every REAction error is retried | a refused request, such as a Todoist 400 for a wrong task id, gets 3 attempts that cannot succeed. It costs about 15 s and two useless calls, and the run still ends `failed` with the right reason | a service marks an error as final (4xx except 408 and 429), and the retry wrapper stops at once ([research 11](research/11-retries.md)), with ENG-RETRY in the Final |
 | a retried REAction may act twice | if a service did the work but its answer was lost, the next attempt does it again | the second part of ENG-RETRY in the Final ([research 11](research/11-retries.md)) |
 | the services have no OAuth2 subscription yet | the MVP uses one personal token from the environment for its service (#66) | OAuth2 subscriptions in the Final |
 | the Timer works in UTC | a user in Paris writes `07:00` to get 08:00 in winter | a time zone parameter if users ask |
