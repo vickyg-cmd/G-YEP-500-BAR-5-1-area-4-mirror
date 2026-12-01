@@ -1,4 +1,4 @@
-import { Plus, Workflow } from 'lucide-react';
+import { ArrowUpRight, Plus, Workflow } from 'lucide-react';
 import { Link } from 'react-router';
 import { Loading } from '../components/Loading.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
@@ -45,27 +45,39 @@ export function WorkflowsPage() {
         </div>
       )}
       {loaded.status === 'loaded' && loaded.data.length > 0 && (
+        <p className="list-summary">
+          {texts.workflowsPage.summary(
+            loaded.data.length,
+            loaded.data.filter((workflow) => workflow.enabled).length,
+          )}
+        </p>
+      )}
+      {loaded.status === 'loaded' && loaded.data.length > 0 && (
         <ul className="workflow-list">
           {loaded.data.map((workflow) => (
-            <li key={workflow.id} className="card workflow-row">
-              <div>
+            <li
+              key={workflow.id}
+              className={`card workflow-card ${workflow.enabled ? 'workflow-card--enabled' : ''}`}
+            >
+              <span className="workflow-card__icon" aria-hidden="true">
+                <Workflow size={22} />
+              </span>
+              <div className="workflow-card__text">
                 <Link
                   id={`workflow-${workflow.id}`}
                   to={`/workflows/${workflow.id}`}
-                  className="workflow-row__name"
+                  className="workflow-card__name"
                 >
-                  <span className="workflow-row__icon" aria-hidden="true">
-                    <Workflow size={18} />
-                  </span>
                   {workflow.name}
                 </Link>
-              </div>
-              <div className="workflow-row__side">
-                <span className="workflow-row__date">
+                <span className="workflow-card__date">
                   {texts.workflows.created(
                     formatDate(workflow.createdAt, texts.application.locale),
                   )}
                 </span>
+              </div>
+              <ArrowUpRight className="workflow-card__arrow" size={20} aria-hidden="true" />
+              <div className="workflow-card__footer">
                 <WorkflowToggle
                   workflow={workflow}
                   nameId={`workflow-${workflow.id}`}

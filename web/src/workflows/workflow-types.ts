@@ -25,3 +25,25 @@ export interface Run {
   nodes: RunNode[];
   condition?: { result?: boolean; error?: string };
 }
+
+export interface WorkflowNode {
+  id: string;
+  type: string;
+  params: Record<string, string>;
+}
+
+export interface WorkflowDefinition {
+  trigger: WorkflowNode;
+  steps: WorkflowNode[];
+  condition?: {
+    left: string;
+    operator: 'equals' | 'contains';
+    right: string;
+    then: WorkflowNode[];
+    else: WorkflowNode[];
+  };
+}
+
+export interface Workflow extends WorkflowSummary {
+  definition?: WorkflowDefinition;
+}

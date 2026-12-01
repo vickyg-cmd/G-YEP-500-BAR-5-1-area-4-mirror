@@ -71,9 +71,6 @@
   animation: rise-in var(--duration-base) var(--ease-out) both;
 }
 
-.run[open] .run__body {
-  animation: fade-in var(--duration-base) var(--ease-out) both;
-}
 
 @keyframes slide-in-forward {
   from {
