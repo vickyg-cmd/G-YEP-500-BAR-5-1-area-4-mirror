@@ -80,7 +80,7 @@ Feature points with progress at the MVP: ENG-EXT (M04), ENG-RETRY (M22), SYS-HEA
 
 ## MVP: plan against what happened
 
-State on 30/11 in the evening. "Merged" is the day the issue was closed by its merged pull request (French time). We did not record the time spent, so this compares dates, not effort. The changes are explained in [mvp-plan-update.md](mvp-plan-update.md).
+State on 30/11 in the evening, with the issues closed on 01/12 added. "Merged" is the day the issue was closed by its merged pull request (French time). We did not record the time spent, so this compares dates, not effort. The changes are explained in [mvp-plan-update.md](mvp-plan-update.md).
 
 | Id | Estimate | Planned | Issues | Merged | What changed |
 |---|---|---|---|---|---|
@@ -88,9 +88,9 @@ State on 30/11 in the evening. "Merged" is the day the issue was closed by its m
 | M02 | 1 d | 17/11 | #56 | 30/11 | only the connection, the migration tool and the `users` table. Storing users, sessions and workflows is in #112, not merged yet |
 | M03 | 2 d | 17/11–18/11 | #57 | 28/11 | one language. The second one moves to the Final |
 | M04 | 1 d | 18/11 | #61 | 28/11 | — |
-| M05 | 1 d | 18/11 | #58 | not merged yet | no job ever ran: GitHub billing of the organisation |
+| M05 | 1 d | 18/11 | #58 | 01/12 | for part of the MVP, no job could start (GitHub billing of the organisation). It passes on `main` since 01/12 |
 | M06 | 1 d | 17/11 | — | — | moved to the Final (OAuth2) |
-| M07 | 1 d | 19/11 | #59 | not merged yet | — |
+| M07 | 1 d | 19/11 | #59 | 01/12 | — |
 | M08 | 2 d | 18/11–19/11 | #60 | 27/11 | without account confirmation, moved to the Final |
 | M09 | 2 d | 19/11–20/11 | #63 | 27/11 | owner changed to FranciscooGarciaa |
 | M10 | 1 d | 19/11 | #62 | 29/11 | done together with M15 |
@@ -100,7 +100,7 @@ State on 30/11 in the evening. "Merged" is the day the issue was closed by its m
 | M14 | 1 d | 23/11 | #65 | 27/11 | owner changed to FranciscooGarciaa |
 | M15 | 2 d | 20/11–23/11 | #62 | 29/11 | handled events are still kept in memory |
 | M16 | 2 d | 24/11–25/11 | #64 | 28/11 | — |
-| M17 | 2 d | 25/11–26/11 | #66 | not merged yet | — |
+| M17 | 2 d | 25/11–26/11 | #66 | 01/12 | — |
 | M18 | 2 d | 24/11–25/11 | #73 | 30/11 | — |
 | M19 | 1 d | 26/11 | #74 | 29/11 | owner changed to FranciscooGarciaa |
 | M21 | 1 d | 27/11 | #67 | 29/11 | records are still kept in memory |
@@ -111,7 +111,7 @@ State on 30/11 in the evening. "Merged" is the day the issue was closed by its m
 | M26 | 1 d | 26/11 | #76 | 27/11 | — |
 | M27 | 1 d | 27/11 | #77 | 30/11 | owner changed to kamal999A |
 | M28 | 1 d | 30/11 | #79 | not merged yet | — |
-| M29 | 0.5 d | 01/12 | #78 | not merged yet | owner changed to AlecBeausoleil |
+| M29 | 0.5 d | 01/12 | #78 | 30/11 | owner changed to AlecBeausoleil |
 | M30 | 0.5 d | 01/12 | — | — | the delivery |
 
 ## Phase 3 — Final (02/12 to 03/01)

@@ -18,7 +18,7 @@ Issue #70 (SYS-SECRETS, first part).
 
 It needs Docker. It reads every commit of the current branch and fails if it finds a possible secret. Changes that are not committed yet are not scanned.
 
-In CI it is the same command, once the CI works (#58). The checkout needs the whole history (`fetch-depth: 0`), or only the last commit is scanned.
+CI runs the same command on every pull request and on `main` (the `secrets` job of `.github/workflows/ci.yml`). Its checkout takes the whole history (`fetch-depth: 0`), or only the last commit would be scanned.
 
 ### Why gitleaks
 
@@ -41,7 +41,11 @@ We did not compare it with other scanners by experiment.
 
 On 30/11/2026, I ran the server of `main` and used it with marked values: register, login, a wrong password, a refused password, broken JSON that holds a password, an invalid token, logout, health, and a workflow that the Timer ran twice. I searched the 32 log lines for the passwords, the invalid token, the session token and the e-mail address: none of them was there.
 
-This run had no database and no third-party service. It must be repeated with PostgreSQL and the Todoist token once they are on `main`, searching the logs for the database passwords and the token too. The server tests also check that passwords and session tokens are not logged.
+That run had no database and no third-party service.
+
+On 01/12/2026, I repeated it on the whole product started with Docker Compose, with PostgreSQL and a real Todoist token, after the demo workflow had created and closed real tasks. I searched the 220 log lines of the containers for the Todoist token, both database passwords and the password of the test account: none of them was there, no line held a bearer token, and the server logged no warning or error. The database passwords were test values.
+
+The server tests also check that passwords and session tokens are not logged.
 
 ## Limits
 
