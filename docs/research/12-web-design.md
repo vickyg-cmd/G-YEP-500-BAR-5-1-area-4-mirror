@@ -51,7 +51,24 @@ npm run build
 | tests | 69 pass, with the wizard, the value buttons and the account menu |
 | build | CSS 35.5 kB (6.9 kB compressed), JavaScript 304 kB (95 kB compressed) |
 
+## Update, 01/12/2026: the page of a workflow
+
+The first version showed each run as tables of keys and values, with the ids of the nodes (`reaction_1`, `fired_at`) and ISO dates. It was correct, but a user could not see what the workflow does or how it went without opening every run. The page now has four parts, all built from what the server already sends (`GET /workflows/:id`, its runs and `about.json`), with no new route:
+
+| Part | What it shows |
+|---|---|
+| At a glance | the number of runs, the success rate with a bar, the last run ("2 minutes ago") and the average time, then the last 30 runs as green and red bars |
+| How it works | the trigger, the REActions and the condition with its two branches, with the service and the name of each node from `about.json` |
+| Runs | one line per run: when, how long ago, how many steps, how long it took, and its outcome. The most recent one is open |
+| A run | a timeline: one card per step with its service, its name, what it received and what it produced, and the condition placed before the branch it chose. Dates are written for people, links open, empty values are left out |
+
+- The names come from `about.json`. If it cannot be loaded, the page still works and shows the ids.
+- Text is larger everywhere (body 16 px instead of 15 px) and pages are wider (72 rem instead of 60 rem).
+- Every colour still has a word next to it: a run says "Succeeded" or "Failed", the stats say "2 did not succeed". The history bars repeat the stats, so they are hidden from screen readers.
+- Steps of a run come in one after another, and the success bar and the history bars grow in. `prefers-reduced-motion` still turns it all off.
+
 ## Limits
 
 - Pages fade in, but not out when the user leaves them. A fade-out needs React Router's data router, and we use `BrowserRouter`.
-- The home page shows the list of workflows, not statistics: the numbers a dashboard would need (runs per day, last run) need a new server route.
+- The statistics are computed in the browser from the runs the server sends. Runs are kept in memory on the server for the MVP, so a restart resets them (see the known gaps in [architecture.md](../architecture.md)).
+- New runs appear when the page is reloaded. Refreshing on its own is planned with the run records in PostgreSQL.
