@@ -22,13 +22,13 @@ An **Action** starts a workflow. A **REAction** is a step the workflow runs. The
 | Dropbox | `dropbox.new_file`: a new file in a folder | `name`, `path`, `link` | `dropbox.save_text`: save a text as a file | `path` | Final |
 | Notion | `notion.new_page`: a new page in a database | `title`, `url` | `notion.create_page`: create a page in a database | `url` | Final |
 
-That is 5 services, 6 Actions and 6 REActions. The names of the Final ones are our plan; each is checked against the real API of its service when it is built.
+That is 5 services, 5 Actions and 5 REActions: 10, exactly the minimum, so we plan one or two spare ones. The names of the Final ones are our plan; each is checked against the real API of its service when it is built.
 
 ## The workflows
 
 Each estimate counts the manual steps the workflow replaces, at about 30 seconds per step (open the tool, find the item, copy, paste, save). They are estimates, not measures.
 
-### 1. Plan the week, every morning (the MVP demo)
+### 1. Plan the week, every morning
 
 - **When:** every day at 07:00 (`timer.daily_at`).
 - **Only if** `{{ trigger.weekday }}` is equal to `Monday`:
@@ -63,12 +63,18 @@ Each estimate counts the manual steps the workflow replaces, at about 30 seconds
 
 - **When:** every day at 08:30 (`timer.daily_at`).
 - **Then:** create the Todoist task "Read the new GitHub issues", due today.
-- **What it saves:** a reminder the user would otherwise set by hand. Small alone, but it shows that a Timer workflow needs no account at all.
+- **What it saves:** a reminder the user would otherwise set by hand. Small alone, but it shows that the Timer needs no account: only the Todoist step does.
 - **Status:** works on main.
 
 ## What the demo shows
 
-The demo builds workflow 1 in the web builder, from the trigger to the review screen, saves it, and opens its run: the Timer fired, the condition chose a branch, and the task appeared in Todoist. Every value the run received and produced is shown, step by step.
+Workflow 1 waits for a time of day and runs one REAction per run, so the MVP demo uses a shorter one that shows two REActions passing a value:
+
+- **When:** every minute (`timer.every_minutes`, `minutes` = 1).
+- **Only if** `{{ trigger.weekday }}` contains `day`, which is true every day:
+  - **then** create the Todoist task "AREA demo on {{ trigger.weekday }}" (`reaction_1`), then close it with `task_id` = `{{ reaction_1.task_id }}`.
+
+The demo builds it in the web builder, from the trigger to the review screen, and saves it. Within a minute its run shows the Timer fired, the condition true, the task created then closed, and every value each step received and produced.
 
 ## Limits
 
