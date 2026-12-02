@@ -1,8 +1,8 @@
 import { getLocales } from 'expo-localization';
 import { en } from './en';
-import { fi } from './fi';
+import { es } from './es';
 
-const translations = { en, fi } as const;
+const translations = { en, es } as const;
 type Locale = keyof typeof translations;
 
 const deviceLocale = getLocales()[0]?.languageCode ?? 'en';
