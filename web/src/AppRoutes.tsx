@@ -8,9 +8,11 @@ import { WorkflowPage } from './pages/WorkflowPage.tsx';
 import { WorkflowsPage } from './pages/WorkflowsPage.tsx';
 import { RequireSession } from './session/RequireSession.tsx';
 import { SessionProvider } from './session/SessionProvider.tsx';
+import { LanguageProvider } from './translations/LanguageProvider.tsx';
 
 export function AppRoutes() {
   return (
+    <LanguageProvider>
     <SessionProvider>
       <Routes>
         <Route element={<AppLayout />}>
@@ -27,5 +29,6 @@ export function AppRoutes() {
         </Route>
       </Routes>
     </SessionProvider>
+    </LanguageProvider>
   );
 }
