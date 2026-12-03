@@ -1,4 +1,4 @@
-import { ChartColumn, LayoutList, Plug, Plus, Split, Workflow } from 'lucide-react';
+import { ChartColumn, LayoutList, Plug, Plus, Split, TriangleAlert, User, Workflow } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { callServer } from '../api/api-client.ts';
 import { SidebarAccount } from './SidebarAccount.tsx';
@@ -100,6 +100,18 @@ export function AppLayout() {
               <NavLink to="/activity" className="nav__link">
                 <ChartColumn size={18} aria-hidden="true" />
                 {texts.navigation.activity}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/failed-runs" className="nav__link">
+                <TriangleAlert size={18} aria-hidden="true" />
+                {texts.navigation.failedRuns}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/my-data" className="nav__link">
+                <User size={18} aria-hidden="true" />
+                {texts.navigation.myData}
               </NavLink>
             </li>
             <li>

@@ -16,6 +16,7 @@ describe('the routes of the web client', () => {
   it.each([
     ['/login', english.loginPage.title],
     ['/register', english.registerPage.title],
+    ['/confirm', english.confirmPage.title],
   ])('shows the right page at %s', (address, expectedTitle) => {
     renderApp(address);
     expect(pageHeading()).toHaveTextContent(expectedTitle);
@@ -30,6 +31,8 @@ describe('the routes of the web client', () => {
     ['/services', english.servicesPage.title],
     ['/activity', english.activityPage.title],
     ['/editor', english.editorPage.title],
+    ['/failed-runs', english.failedRunsPage.title],
+    ['/my-data', english.myDataPage.title],
   ])('shows the sample page at %s to a logged-in user', (address, expectedTitle) => {
     renderApp(address, { session: VALID_SESSION });
     expect(pageHeading()).toHaveTextContent(expectedTitle);

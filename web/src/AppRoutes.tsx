@@ -2,7 +2,10 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { ActivityPage } from './pages/ActivityPage.tsx';
 import { EditorPreviewPage } from './pages/EditorPreviewPage.tsx';
+import { ConfirmPage } from './pages/ConfirmPage.tsx';
+import { FailedRunsPage } from './pages/FailedRunsPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
+import { MyDataPage } from './pages/MyDataPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { ServicesPage } from './pages/ServicesPage.tsx';
@@ -22,6 +25,7 @@ export function AppRoutes() {
           <Route index element={<Navigate to="/workflows" replace />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+          <Route path="confirm" element={<ConfirmPage />} />
           {/* Every page that needs a session goes inside this route. */}
           <Route element={<RequireSession />}>
             <Route path="workflows" element={<WorkflowsPage />} />
@@ -29,6 +33,8 @@ export function AppRoutes() {
             <Route path="workflows/:workflowId" element={<WorkflowPage />} />
             <Route path="services" element={<ServicesPage />} />
             <Route path="activity" element={<ActivityPage />} />
+            <Route path="failed-runs" element={<FailedRunsPage />} />
+            <Route path="my-data" element={<MyDataPage />} />
             <Route path="editor" element={<EditorPreviewPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

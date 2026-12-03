@@ -13,6 +13,8 @@ export const english = {
     createWorkflow: 'Create workflow',
     services: 'Services',
     activity: 'Activity',
+    failedRuns: 'Failed runs',
+    myData: 'My data',
     editor: 'Editor preview',
     signedInAs: 'Signed in as',
   },
@@ -228,6 +230,44 @@ export const english = {
       upload: 'Upload a text file',
       addRow: 'Add a row to a database',
     },
+  },
+  confirmPage: {
+    title: 'Check your email',
+    text: 'We sent a confirmation link to you@example.com. Your account works once you open it. Sample screen: no email is sent yet.',
+    sendAgain: 'Send the link again',
+    backToLogin: 'Back to log in',
+  },
+  failedRunsPage: {
+    title: 'Failed runs',
+    description: 'Runs that failed every retry are kept here. Fix the cause, then replay: reactions already done are not done twice. Sample data.',
+    inspect: 'Inspect',
+    replay: 'Replay',
+    samples: [
+      {
+        workflow: 'Triage a bug assigned to me',
+        reason: 'Notion: add a row. Failed after all retries, 30 Nov 2026, 09:15',
+      },
+      {
+        workflow: 'Daily planning task',
+        reason: 'Todoist: create a task. Failed after all retries, 29 Nov 2026, 08:00',
+      },
+    ],
+  },
+  myDataPage: {
+    title: 'My data',
+    description: 'See what AREA holds about you, download it, or delete your account. Sample screen: nothing happens yet.',
+    stored: 'What we store',
+    items: [
+      { what: 'Email and password hash', why: 'To log you in' },
+      { what: 'Access to connected services', why: 'Encrypted, to run your workflows' },
+      { what: 'Run records', why: 'To show history. Retention period to be decided' },
+    ],
+    exportTitle: 'Export my data',
+    exportText: 'A machine-readable file (JSON).',
+    download: 'Download',
+    deleteTitle: 'Delete my account',
+    deleteText: 'Removes your data and revokes access to your services. This cannot be undone.',
+    deleteButton: 'Delete account',
   },
   notFoundPage: {
     title: 'Page not found',

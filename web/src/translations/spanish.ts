@@ -14,6 +14,8 @@ export const spanish: Texts = {
     createWorkflow: 'Crear workflow',
     services: 'Servicios',
     activity: 'Actividad',
+    failedRuns: 'Fallidas',
+    myData: 'Mis datos',
     editor: 'Vista del editor',
     signedInAs: 'Conectado como',
   },
@@ -229,6 +231,44 @@ export const spanish: Texts = {
       upload: 'Subir un archivo de texto',
       addRow: 'Añadir una fila a una base de datos',
     },
+  },
+  confirmPage: {
+    title: 'Revisa tu correo',
+    text: 'Hemos enviado un enlace de confirmación a you@example.com. Tu cuenta funciona cuando lo abras. Pantalla de muestra: aún no se envía ningún correo.',
+    sendAgain: 'Enviar el enlace otra vez',
+    backToLogin: 'Volver a iniciar sesión',
+  },
+  failedRunsPage: {
+    title: 'Ejecuciones fallidas',
+    description: 'Aquí quedan las ejecuciones que fallaron en todos los reintentos. Arregla la causa y repítelas: lo ya hecho no se hace dos veces. Datos de muestra.',
+    inspect: 'Examinar',
+    replay: 'Repetir',
+    samples: [
+      {
+        workflow: 'Triage a bug assigned to me',
+        reason: 'Notion: añadir una fila. Falló tras todos los reintentos, 30 nov 2026, 09:15',
+      },
+      {
+        workflow: 'Daily planning task',
+        reason: 'Todoist: crear una tarea. Falló tras todos los reintentos, 29 nov 2026, 08:00',
+      },
+    ],
+  },
+  myDataPage: {
+    title: 'Mis datos',
+    description: 'Mira qué guarda AREA sobre ti, descárgalo o borra tu cuenta. Pantalla de muestra: aún no hace nada.',
+    stored: 'Qué guardamos',
+    items: [
+      { what: 'Correo y hash de la contraseña', why: 'Para iniciar tu sesión' },
+      { what: 'Acceso a los servicios conectados', why: 'Cifrado, para ejecutar tus flujos' },
+      { what: 'Registro de ejecuciones', why: 'Para mostrar el historial. Plazo de conservación por decidir' },
+    ],
+    exportTitle: 'Exportar mis datos',
+    exportText: 'Un archivo legible por máquina (JSON).',
+    download: 'Descargar',
+    deleteTitle: 'Borrar mi cuenta',
+    deleteText: 'Borra tus datos y revoca el acceso a tus servicios. No se puede deshacer.',
+    deleteButton: 'Borrar la cuenta',
   },
   notFoundPage: {
     title: 'Página no encontrada',
