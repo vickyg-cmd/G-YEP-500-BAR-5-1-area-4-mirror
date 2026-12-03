@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { ActivityPage } from './pages/ActivityPage.tsx';
+import { EditorPreviewPage } from './pages/EditorPreviewPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
@@ -28,6 +29,7 @@ export function AppRoutes() {
             <Route path="workflows/:workflowId" element={<WorkflowPage />} />
             <Route path="services" element={<ServicesPage />} />
             <Route path="activity" element={<ActivityPage />} />
+            <Route path="editor" element={<EditorPreviewPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
