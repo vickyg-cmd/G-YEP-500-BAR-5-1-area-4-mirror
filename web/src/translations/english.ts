@@ -11,6 +11,8 @@ export const english = {
     workflows: 'Workflows',
     logout: 'Log out',
     createWorkflow: 'Create workflow',
+    services: 'Services',
+    activity: 'Activity',
     signedInAs: 'Signed in as',
   },
   credentialsForm: {
@@ -141,6 +143,56 @@ export const english = {
     condition: 'Condition',
     conditionTrue: 'true, the "then" steps ran',
     conditionFalse: 'false, the "else" steps ran',
+  },
+  servicesPage: {
+    title: 'Services',
+    description: 'Connect the accounts your workflows act on. Sample screen: not connected yet.',
+    noAccount: 'No account needed',
+    connected: 'Connected',
+    notConnected: 'Not connected',
+    connect: 'Connect',
+    disconnect: 'Disconnect',
+    services: {
+      timer: {
+        about: 'Start a workflow at a fixed rhythm.',
+        nodes: ['When: every N minutes', 'When: every day at a given time (UTC)'],
+      },
+      github: {
+        about: 'Issues and reviews.',
+        nodes: [
+          'When: an issue is assigned to me',
+          'When: a review is requested',
+          'Do: comment on an issue',
+          'Do: create an issue',
+        ],
+      },
+      todoist: {
+        about: 'Turn events into work to do.',
+        nodes: ['When: a task is completed', 'Do: create a task', 'Do: mark a task as done'],
+      },
+      dropbox: {
+        about: 'Documents.',
+        nodes: ['When: a new file appears', 'Do: upload a text file'],
+      },
+      notion: {
+        about: 'Keep a log in a database.',
+        nodes: ['When: a new row', 'Do: add a row'],
+      },
+    },
+  },
+  activityPage: {
+    title: 'Activity',
+    description: 'How much your workflows ran, and which one fails most. Sample data.',
+    period: 'Period',
+    lastSevenDays: 'Last 7 days',
+    runs: 'Runs',
+    failureRate: 'Failure rate',
+    averageDuration: 'Average duration',
+    runsPerDay: 'Runs per day',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    runCount: (count: number) => `${count} runs`,
+    mostFailing: 'Most failing workflows',
+    failedCount: (count: number) => `${count} failed`,
   },
   notFoundPage: {
     title: 'Page not found',

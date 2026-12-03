@@ -1,0 +1,118 @@
+/* Services and activity. */
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+/* Brand colours need a white background, in light and dark mode. */
+.service-icon--brand {
+  background: #ffffff;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-4);
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.service-card__title,
+.service-card__foot,
+.failing li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.service-card__about {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.service-card__nodes {
+  flex: 1;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  list-style: disc;
+}
+
+.service-card__foot,
+.failing li {
+  justify-content: space-between;
+}
+
+.period {
+  min-width: 12rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.stat {
+  padding: var(--space-5);
+}
+
+.stat dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.bars li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.bars__bar {
+  width: 100%;
+  max-width: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--color-switch-on);
+}
+
+.failing {
+  display: grid;
+  gap: var(--space-3);
+}

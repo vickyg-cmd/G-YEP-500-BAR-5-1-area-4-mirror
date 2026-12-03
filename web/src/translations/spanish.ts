@@ -12,6 +12,8 @@ export const spanish: Texts = {
     workflows: 'Flujos de trabajo',
     logout: 'Cerrar sesión',
     createWorkflow: 'Crear workflow',
+    services: 'Servicios',
+    activity: 'Actividad',
     signedInAs: 'Conectado como',
   },
   credentialsForm: {
@@ -142,6 +144,56 @@ export const spanish: Texts = {
     condition: 'Condición',
     conditionTrue: 'verdadero, se ejecutaron los pasos "entonces"',
     conditionFalse: 'falso, se ejecutaron los pasos "de lo contrario"',
+  },
+  servicesPage: {
+    title: 'Servicios',
+    description: 'Conecta las cuentas sobre las que actúan tus flujos. Pantalla de muestra: aún sin conexión.',
+    noAccount: 'No necesita cuenta',
+    connected: 'Conectado',
+    notConnected: 'Sin conectar',
+    connect: 'Conectar',
+    disconnect: 'Desconectar',
+    services: {
+      timer: {
+        about: 'Inicia un flujo con un ritmo fijo.',
+        nodes: ['Cuando: cada N minutos', 'Cuando: cada día a una hora dada (UTC)'],
+      },
+      github: {
+        about: 'Incidencias y revisiones.',
+        nodes: [
+          'Cuando: me asignan una incidencia',
+          'Cuando: me piden una revisión',
+          'Hacer: comentar una incidencia',
+          'Hacer: crear una incidencia',
+        ],
+      },
+      todoist: {
+        about: 'Convierte eventos en tareas pendientes.',
+        nodes: ['Cuando: se completa una tarea', 'Hacer: crear una tarea', 'Hacer: marcar una tarea como hecha'],
+      },
+      dropbox: {
+        about: 'Documentos.',
+        nodes: ['Cuando: aparece un archivo nuevo', 'Hacer: subir un archivo de texto'],
+      },
+      notion: {
+        about: 'Guarda un registro en una base de datos.',
+        nodes: ['Cuando: hay una fila nueva', 'Hacer: añadir una fila'],
+      },
+    },
+  },
+  activityPage: {
+    title: 'Actividad',
+    description: 'Cuánto se han ejecutado tus flujos y cuál falla más. Datos de muestra.',
+    period: 'Periodo',
+    lastSevenDays: 'Últimos 7 días',
+    runs: 'Ejecuciones',
+    failureRate: 'Porcentaje de fallos',
+    averageDuration: 'Duración media',
+    runsPerDay: 'Ejecuciones por día',
+    days: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+    runCount: (count: number) => `${count} ejecuciones`,
+    mostFailing: 'Flujos que más fallan',
+    failedCount: (count: number) => `${count} fallidas`,
   },
   notFoundPage: {
     title: 'Página no encontrada',

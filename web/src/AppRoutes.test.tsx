@@ -26,6 +26,14 @@ describe('the routes of the web client', () => {
     expect(pageHeading()).toHaveTextContent(english.workflowsPage.title);
   });
 
+  it.each([
+    ['/services', english.servicesPage.title],
+    ['/activity', english.activityPage.title],
+  ])('shows the sample page at %s to a logged-in user', (address, expectedTitle) => {
+    renderApp(address, { session: VALID_SESSION });
+    expect(pageHeading()).toHaveTextContent(expectedTitle);
+  });
+
   it('sends the home address to the workflows', () => {
     renderApp('/', { session: VALID_SESSION });
     expect(pageHeading()).toHaveTextContent(english.workflowsPage.title);
