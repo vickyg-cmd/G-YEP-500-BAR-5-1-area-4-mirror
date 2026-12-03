@@ -27,9 +27,34 @@ During the MVP (task M15, hook scheduler, in `planning/project-wbs.md`), I will 
 
 It is linked to my feature ENG-RETRY: a retried REAction must not run twice either, so both need the same "already done" record.
 
-## vickyg-cmd
+## vickyg-cmd — Can one run record store serve the web client, the metrics endpoint and the dashboard without duplicating data or slowing down any of them?
 
-_To write._
+### Why it matters
+
+SYS-OBS requires that "history, metrics and web views all read from one single store of run records". If we use a separate store for metrics (a counter, a time-series table), it can go out of sync with what the web client shows. If we run aggregation queries on the same table the web client uses, every `/metrics` call could slow every `/workflows/:id/runs` call. The subject also asks for a dashboard that fills after a few runs with no manual setup, which means the metrics must be ready at the moment a run is saved, not rebuilt from scratch on each request.
+
+### What I already know from my spikes
+
+- **Stack C spike:** the spike server had `/api/status` returning the full state of the application. When the database was down, that endpoint still returned `{"status": "ok"}` because it read from memory, not from the real dependency. Separating "is the system healthy" from "is the data correct" is not obvious.
+- **The existing run records design:** `runs` already stores start time, end time, outcome and each node's inputs and outputs. That is the data both the web client and the metrics need: outcome gives failure rate, end minus start gives duration, counting rows gives run count.
+- **What the architecture document says:** "A finished run is never changed." That constraint means aggregations are over an append-only table, which is easier to cache and to index.
+
+### Options to investigate
+
+| Option | Idea | What I need to find out |
+|---|---|---|
+| Aggregate on the fly | each `GET /metrics` runs a `COUNT`, `AVG` and `GROUP BY` directly on the `runs` table | how slow is this with 10 000 rows? Does it block the web client's queries? |
+| Materialised view | a PostgreSQL materialised view pre-computes the aggregates, refreshed after each run | how often to refresh, and does a stale view by a few seconds matter for a dashboard? |
+| In-memory counters | the server keeps counters in memory, updated each time a run is saved | counters reset on restart; are they still correct enough for a demo? |
+| Separate metrics table | each run writes one summary row to a `run_metrics` table (outcome, duration) for fast aggregation | does one extra insert per run add enough latency to matter? |
+
+### How I will answer it
+
+During the MVP, I will save 100 runs to the database and measure the time of each aggregation query on the `runs` table directly. If it stays under 100 ms, the simplest option (aggregate on the fly) works and I keep the single store. If it is too slow, I add a materialised view or in-memory counters and document the trade-off.
+
+For SYS-HEALTH, the linked question is: how do we check each dependency (database, hook runner, auth providers) within one second even if one of them hangs? The answer is a per-check timeout with `Promise.race` or `AbortController`, so a slow dependency does not block the response. I will verify it by stopping the database container and timing the `/health` response: it must name the database as failing in under one second.
+
+Both results go in a note in `docs/architecture-questions.md` once measured.
 
 ## AlecBeausoleil — Can a Flutter Web client meet WCAG AA?
 
