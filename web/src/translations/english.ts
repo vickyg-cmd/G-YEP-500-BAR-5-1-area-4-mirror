@@ -53,6 +53,12 @@ export const english = {
     created: (date: string) => `Created on ${date}`,
   },
   workflowsPage: {
+    search: 'Search workflows',
+    status: 'Status',
+    all: 'All',
+    noMatch: 'No workflow matches.',
+    lastRun: 'Last run',
+    notYet: 'Not yet',
     title: 'Your workflows',
     description: 'Each workflow waits for an event, then runs its steps for you.',
     empty: 'No workflows yet',
@@ -121,6 +127,10 @@ export const english = {
     notSaved: 'The workflow was not saved:',
   },
   workflowPage: {
+    skipped: 'Skipped',
+    step: 'Step',
+    ifTrue: 'If true',
+    otherwise: 'Otherwise',
     title: 'Workflow',
     notFoundTitle: 'Workflow not found',
     notFound: 'This workflow does not exist, or it is not yours.',

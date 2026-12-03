@@ -1,0 +1,180 @@
+/* Workflow list, the drawing of a workflow and the run view. */
+
+.list-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.workflow-row__services {
+  display: flex;
+  min-width: 8rem;
+}
+
+.workflow-row__services > * {
+  margin-right: -0.5rem;
+}
+
+.workflow-row__title {
+  display: grid;
+  flex: 1 1 14rem;
+}
+
+.workflow-row__last {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.switch {
+  display: flex;
+  width: 3.25rem;
+  height: 1.875rem;
+  padding: 3px;
+  background: var(--color-text-faint);
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.switch::after {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.switch--on {
+  background: var(--color-switch-on);
+}
+
+.switch--on::after {
+  transform: translateX(1.375rem);
+}
+
+.canvas {
+  overflow-x: auto;
+  padding: var(--space-6) var(--space-3);
+  border-radius: var(--radius-lg);
+  background-image: radial-gradient(var(--color-border-strong) 0.8px, transparent 0.8px);
+  background-size: 22px 22px;
+}
+
+.flow-graph,
+.flow-graph__column,
+.flow-graph__column li,
+.flow-graph__branches > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The line between two steps. */
+.flow-graph__column li + li::before,
+.flow-graph__branches > div::before,
+.flow-graph__branches .flow-graph__column::before {
+  content: '';
+  width: 2px;
+  height: 1.25rem;
+  background: var(--color-border-strong);
+}
+
+.flow-graph__branches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+  border-top: 2px solid var(--color-border-strong);
+}
+
+.flow-node {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 16rem;
+  max-width: 100%;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.flow-node[aria-pressed='true'] {
+  border-color: var(--color-text);
+  box-shadow: 0 0 0 4px var(--color-primary);
+}
+
+.flow-node__text {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.flow-node__kind {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.flow-node__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.run-view {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.run-view__runs {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.run-button {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.run-button[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-text);
+}
+
+.run-view__panel {
+  display: grid;
+  grid-column: 2;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+@media (max-width: 48rem) {
+  .list-filters,
+  .run-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .run-view__panel {
+    grid-column: auto;
+  }
+}

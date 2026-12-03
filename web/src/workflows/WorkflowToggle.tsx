@@ -13,6 +13,8 @@ interface WorkflowToggleProps {
    */
   nameId?: string;
   onChange: (workflow: WorkflowSummary) => void;
+  /** Drawn as a switch: the knob's side shows the state, the words stay for screen readers. */
+  asSwitch?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ interface WorkflowToggleProps {
  * button that changes it. The page shows the new state only once the server
  * has saved it.
  */
-export function WorkflowToggle({ workflow, nameId, onChange }: WorkflowToggleProps) {
+export function WorkflowToggle({ workflow, nameId, onChange, asSwitch = false }: WorkflowToggleProps) {
   const texts = useTexts();
   const callWithSession = useServer();
   const [isSaving, setIsSaving] = useState(false);
@@ -43,25 +45,36 @@ export function WorkflowToggle({ workflow, nameId, onChange }: WorkflowTogglePro
   }
 
   return (
-    <span className="toggle">
+    <span className={asSwitch ? 'toggle toggle--switch' : 'toggle'}>
       <span
-        className={`badge badge--dot ${workflow.enabled ? 'badge--success' : 'badge--neutral'}`}
+        className={
+          asSwitch
+            ? 'visually-hidden'
+            : `badge badge--dot ${workflow.enabled ? 'badge--success' : 'badge--neutral'}`
+        }
       >
         {workflow.enabled ? texts.workflows.enabled : texts.workflows.disabled}
       </span>{' '}
       <button
         type="button"
-        className="button button--secondary button--small"
+        className={
+          asSwitch
+            ? `switch ${workflow.enabled ? 'switch--on' : ''}`
+            : 'button button--secondary button--small'
+        }
         onClick={() => void toggle()}
         disabled={isSaving}
         aria-describedby={nameId}
       >
-        {workflow.enabled ? (
-          <Pause size={14} aria-hidden="true" />
-        ) : (
-          <Play size={14} aria-hidden="true" />
-        )}
-        {workflow.enabled ? texts.workflows.disable : texts.workflows.enable}
+        {!asSwitch &&
+          (workflow.enabled ? (
+            <Pause size={14} aria-hidden="true" />
+          ) : (
+            <Play size={14} aria-hidden="true" />
+          ))}
+        <span className={asSwitch ? 'visually-hidden' : undefined}>
+          {workflow.enabled ? texts.workflows.disable : texts.workflows.enable}
+        </span>
       </button>
       {hasFailed && (
         <span role="alert" className="toggle__error">

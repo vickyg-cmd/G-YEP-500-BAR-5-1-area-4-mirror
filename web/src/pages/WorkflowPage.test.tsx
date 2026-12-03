@@ -58,10 +58,11 @@ function openWorkflow(runs: Run[]) {
   renderApp(ADDRESS, { session: VALID_SESSION });
 }
 
+/** The panel of the step shown for the chosen run. */
 async function openRun(outcome: string) {
-  const summary = await screen.findByText(outcome, { exact: false });
-  await userEvent.setup().click(summary);
-  return summary.closest('details')!;
+  const runs = await screen.findByRole('list', { name: english.workflowPage.runsTitle });
+  await userEvent.setup().click(within(runs).getByRole('button', { name: new RegExp(outcome) }));
+  return runs.parentElement!;
 }
 
 describe('the page of one workflow', () => {
@@ -93,6 +94,7 @@ describe('the page of one workflow', () => {
 
     const run = await openRun(english.workflowPage.outcome.succeeded);
 
+    await userEvent.setup().click(within(run).getByRole('button', { name: /create_task/ }));
     const createTask = within(run).getByRole('region', { name: 'create_task' });
     const received = within(createTask).getByRole('table', {
       name: english.workflowPage.received,

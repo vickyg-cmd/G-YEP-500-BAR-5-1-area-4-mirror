@@ -54,6 +54,12 @@ export const spanish: Texts = {
     created: (date: string) => `Creado el ${date}`,
   },
   workflowsPage: {
+    search: 'Buscar flujos',
+    status: 'Estado',
+    all: 'Todos',
+    noMatch: 'Ningún flujo coincide.',
+    lastRun: 'Última ejecución',
+    notYet: 'Aún no',
     title: 'Tus flujos de trabajo',
     description: 'Cada flujo de trabajo espera un evento y luego ejecuta sus pasos.',
     empty: 'Aún no hay flujos de trabajo',
@@ -122,6 +128,10 @@ export const spanish: Texts = {
     notSaved: 'El flujo de trabajo no se guardó:',
   },
   workflowPage: {
+    skipped: 'Omitido',
+    step: 'Paso',
+    ifTrue: 'Si es verdadero',
+    otherwise: 'Si no',
     title: 'Flujo de trabajo',
     notFoundTitle: 'Flujo de trabajo no encontrado',
     notFound: 'Este flujo de trabajo no existe o no te pertenece.',
