@@ -9,7 +9,11 @@ function getToken(): string {
   return readRequiredEnvironmentVariable('GITHUB_TOKEN');
 }
 
-async function githubFetch<T>(method: string, path: string): Promise<T> {
+async function githubFetch<T>(
+  method: string,
+  path: string,
+  body?: Record<string, unknown>,
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -20,7 +24,9 @@ async function githubFetch<T>(method: string, path: string): Promise<T> {
         Authorization: `Bearer ${getToken()}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
       },
+      body: body ? JSON.stringify(body) : undefined,
     });
     if (!response.ok) {
       throw new Error(`GitHub answered ${response.status} ${response.statusText}`);
@@ -116,6 +122,60 @@ export const githubService: Service = {
             },
           };
         });
+      },
+    },
+    {
+      id: 'github.comment_issue',
+      kind: 'reaction',
+      description: 'Post a comment on a GitHub issue or pull request',
+      parameters: {
+        repo: { description: 'Repository, written owner/repo', required: true },
+        number: { description: 'Issue or pull request number', required: true },
+        body: { description: 'Text of the comment', required: true },
+      },
+      publishes: ['comment_url'],
+      validateParameters: ({ repo, number }) => {
+        const problems = [];
+        if (repo !== undefined && !/^[^/]+\/[^/]+$/.test(repo)) {
+          problems.push({ parameter: 'repo', message: 'must be written owner/repo' });
+        }
+        if (number !== undefined && !/^\d+$/.test(number)) {
+          problems.push({ parameter: 'number', message: 'must be a whole number' });
+        }
+        return problems;
+      },
+      execute: async ({ repo, number, body }) => {
+        const comment = await githubFetch<{ html_url: string }>(
+          'POST',
+          `/repos/${repo}/issues/${number}/comments`,
+          { body },
+        );
+        return { comment_url: comment.html_url };
+      },
+    },
+    {
+      id: 'github.create_issue',
+      kind: 'reaction',
+      description: 'Create a new issue in a GitHub repository',
+      parameters: {
+        repo: { description: 'Repository, written owner/repo', required: true },
+        title: { description: 'Title of the issue', required: true },
+        body: { description: 'Body of the issue', required: false },
+      },
+      publishes: ['number', 'url'],
+      validateParameters: ({ repo }) => {
+        if (repo !== undefined && !/^[^/]+\/[^/]+$/.test(repo)) {
+          return [{ parameter: 'repo', message: 'must be written owner/repo' }];
+        }
+        return [];
+      },
+      execute: async ({ repo, title, body }) => {
+        const issue = await githubFetch<{ number: number; html_url: string }>(
+          'POST',
+          `/repos/${repo}/issues`,
+          { title, body: body ?? '' },
+        );
+        return { number: String(issue.number), url: issue.html_url };
       },
     },
   ],
