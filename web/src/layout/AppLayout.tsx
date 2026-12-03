@@ -4,10 +4,12 @@ import { callServer } from '../api/api-client.ts';
 import { AccountMenu } from './AccountMenu.tsx';
 import { useSession } from '../session/session-context.ts';
 import { useTexts } from '../translations/use-texts.ts';
+import { useLanguage } from '../translations/LanguageProvider.tsx';
 
 export function AppLayout() {
   const texts = useTexts();
   const { session, endSession } = useSession();
+  const { language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -34,6 +36,16 @@ export function AppLayout() {
           </Link>
           <nav aria-label={texts.navigation.label}>
             <ul className="nav">
+              <li>
+                <button
+                  type="button"
+                  className="nav__link"
+                  onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
+                  aria-label={language === 'en' ? 'Cambiar a español' : 'Switch to English'}
+                >
+                  {language === 'en' ? 'ES' : 'EN'}
+                </button>
+              </li>
               {session ? (
                 <>
                   <li>
