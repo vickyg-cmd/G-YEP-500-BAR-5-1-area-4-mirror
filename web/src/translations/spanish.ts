@@ -43,6 +43,8 @@ export const spanish: Texts = {
     linkToLogin: 'Iniciar sesión',
   },
   errors: {
+    title: 'Algo no está conectando',
+    tryAgain: 'Reintentar',
     serverUnreachable:
       'No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.',
     unexpected: 'Algo salió mal. Por favor, inténtalo de nuevo.',

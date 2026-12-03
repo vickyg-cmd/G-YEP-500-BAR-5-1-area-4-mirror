@@ -42,6 +42,8 @@ export const english = {
     linkToLogin: 'Log in',
   },
   errors: {
+    title: 'Something is not connecting',
+    tryAgain: 'Try again',
     serverUnreachable:
       'The server cannot be reached. Check your connection and try again.',
     unexpected: 'Something went wrong. Please try again.',
