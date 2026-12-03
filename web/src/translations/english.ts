@@ -10,7 +10,7 @@ export const english = {
     register: 'Create an account',
     workflows: 'Workflows',
     logout: 'Log out',
-    account: 'Your account',
+    createWorkflow: 'Create workflow',
     signedInAs: 'Signed in as',
   },
   credentialsForm: {

@@ -1,7 +1,7 @@
-import { LayoutList, Workflow } from 'lucide-react';
+import { LayoutList, Plus, Workflow } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { callServer } from '../api/api-client.ts';
-import { AccountMenu } from './AccountMenu.tsx';
+import { SidebarAccount } from './SidebarAccount.tsx';
 import { useSession } from '../session/session-context.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { useLanguage } from '../translations/LanguageProvider.tsx';
@@ -24,61 +24,80 @@ export function AppLayout() {
     await navigate('/login', { replace: true });
   }
 
-  return (
-    <>
-      <header className="app-header">
-        <div className="app-header__inner">
-          <Link to="/" className="brand">
-            <span className="brand__mark" aria-hidden="true">
-              <Workflow size={18} strokeWidth={2.25} />
-            </span>
-            {texts.application.name}
-          </Link>
+  const brand = (
+    <Link to="/" className="brand">
+      <span className="brand__mark" aria-hidden="true">
+        <Workflow size={18} strokeWidth={2.25} />
+      </span>
+      {texts.application.name}
+    </Link>
+  );
+  const languageButton = (
+    <button
+      type="button"
+      className="nav__link"
+      onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
+      aria-label={language === 'en' ? 'Cambiar a español' : 'Switch to English'}
+    >
+      {language === 'en' ? 'ES' : 'EN'}
+    </button>
+  );
+  const page = (
+    <main key={pathname} className="page">
+      <Outlet />
+    </main>
+  );
+
+  if (!session) {
+    return (
+      <>
+        <header className="app-header">
+          {brand}
           <nav aria-label={texts.navigation.label}>
             <ul className="nav">
+              <li>{languageButton}</li>
               <li>
-                <button
-                  type="button"
-                  className="nav__link"
-                  onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
-                  aria-label={language === 'en' ? 'Cambiar a español' : 'Switch to English'}
-                >
-                  {language === 'en' ? 'ES' : 'EN'}
-                </button>
+                <NavLink to="/login" className="nav__link">
+                  {texts.navigation.login}
+                </NavLink>
               </li>
-              {session ? (
-                <>
-                  <li>
-                    <NavLink to="/workflows" className="nav__link">
-                      <LayoutList size={16} aria-hidden="true" />
-                      {texts.navigation.workflows}
-                    </NavLink>
-                  </li>
-                  <li>
-                    <AccountMenu onLogOut={() => void logOut()} />
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <NavLink to="/login" className="nav__link">
-                      {texts.navigation.login}
-                    </NavLink>
-                  </li>
-                  <li>
-                    <NavLink to="/register" className="button button--primary">
-                      {texts.navigation.register}
-                    </NavLink>
-                  </li>
-                </>
-              )}
+              <li>
+                <NavLink to="/register" className="button button--secondary">
+                  {texts.navigation.register}
+                </NavLink>
+              </li>
             </ul>
           </nav>
+        </header>
+        {page}
+      </>
+    );
+  }
+
+  return (
+    <div className="shell">
+      <header className="sidebar">
+        {brand}
+        <Link to="/workflows/new" className="button button--primary button--wide">
+          <Plus size={16} aria-hidden="true" />
+          {texts.navigation.createWorkflow}
+        </Link>
+        <nav aria-label={texts.navigation.label}>
+          <ul className="nav">
+            <li>
+              <NavLink to="/workflows" className="nav__link">
+                <LayoutList size={18} aria-hidden="true" />
+                {texts.navigation.workflows}
+              </NavLink>
+            </li>
+          </ul>
+        </nav>
+        <div className="sidebar__foot">
+          {languageButton}
+          <SidebarAccount onLogOut={() => void logOut()} />
         </div>
       </header>
-      <main key={pathname} className="page">
-        <Outlet />
-      </main>
-    </>
+      {page}
+    </div>
   );
 }

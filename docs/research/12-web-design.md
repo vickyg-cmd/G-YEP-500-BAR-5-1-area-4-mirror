@@ -27,8 +27,14 @@ The team's rule for features applies: the design must be one part that can be re
 
 ## Font and icons
 
-- **Montserrat**, through `@fontsource-variable/montserrat`. The font files are part of our build: no call to Google Fonts, so the user's address is not sent to a third party, and the page does not depend on another service. One variable file covers every weight we use. Long texts stay at 15 px with a 1.6 line height, so Montserrat stays readable.
+- **Bricolage Grotesque**, through `@fontsource-variable/bricolage-grotesque` (it replaced Montserrat on 04/12/2026 with the new design). The font files are part of our build: no call to Google Fonts, so the user's address is not sent to a third party, and the page does not depend on another service. One variable file covers every weight we use. Long texts stay at 15 px with a 1.6 line height.
 - **lucide-react** for icons: one consistent set, MIT licence, and only the icons we import are in the build. Every icon is `aria-hidden`, and every button keeps its text, so a screen reader reads the same as before.
+
+## Colours and layout (04/12/2026)
+
+- Warm palette: cream page, white surfaces, brown text, yellow for the main action and the current menu item, red for the brand mark. Dark mode uses the same hues.
+- A logged-in user has a sidebar (create, menu, language, email, log out) in place of the top bar and the account menu. Below 48 rem it moves above the page.
+- Borders of fields and buttons are darker than in the mock-up, to keep 3:1 contrast (WCAG 1.4.11).
 
 ## Motion
 

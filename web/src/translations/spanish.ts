@@ -11,7 +11,7 @@ export const spanish: Texts = {
     register: 'Crear una cuenta',
     workflows: 'Flujos de trabajo',
     logout: 'Cerrar sesión',
-    account: 'Tu cuenta',
+    createWorkflow: 'Crear workflow',
     signedInAs: 'Conectado como',
   },
   credentialsForm: {
