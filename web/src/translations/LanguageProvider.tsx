@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { english } from './english.ts';
 import { spanish } from './spanish.ts';
 import { TextsContext } from './use-texts.ts';
@@ -23,6 +23,11 @@ export function useLanguage(): LanguageContextValue {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>('en');
+
+  // A screen reader picks its pronunciation from this (WCAG 3.1.1).
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage }}>

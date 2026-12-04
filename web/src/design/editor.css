@@ -67,6 +67,11 @@
   text-align: left;
 }
 
+.editor__choice[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .add-step {
   display: grid;
   place-items: center;

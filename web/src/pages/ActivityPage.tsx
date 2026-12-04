@@ -4,10 +4,7 @@ import { useTexts } from '../translations/use-texts.ts';
 // Sample screen: the server has no statistics route yet.
 const RUNS_PER_DAY = [14, 22, 19, 30, 26, 10, 7];
 const MOST_RUNS = Math.max(...RUNS_PER_DAY);
-const MOST_FAILING = [
-  { name: 'Triage a bug assigned to me', failed: 6 },
-  { name: 'Daily planning task', failed: 2 },
-];
+const FAILURES = [6, 2];
 
 export function ActivityPage() {
   const texts = useTexts();
@@ -50,10 +47,10 @@ export function ActivityPage() {
       <section className="card panel">
         <h2>{page.mostFailing}</h2>
         <ul className="failing">
-          {MOST_FAILING.map((workflow) => (
-            <li key={workflow.name}>
-              <span>{workflow.name}</span>
-              <span className="badge badge--danger">{page.failedCount(workflow.failed)}</span>
+          {FAILURES.map((failed, index) => (
+            <li key={page.sampleNames[index]}>
+              <span>{page.sampleNames[index]}</span>
+              <span className="badge badge--danger">{page.failedCount(failed)}</span>
             </li>
           ))}
         </ul>

@@ -38,6 +38,8 @@ export function AppLayout() {
       className="nav__link"
       onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
       aria-label={language === 'en' ? 'Cambiar a español' : 'Switch to English'}
+      // The label is written in the language it switches to (WCAG 3.1.2).
+      lang={language === 'en' ? 'es' : 'en'}
     >
       {language === 'en' ? 'ES' : 'EN'}
     </button>

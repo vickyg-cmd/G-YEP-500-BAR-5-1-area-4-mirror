@@ -197,6 +197,7 @@ export const spanish: Texts = {
     },
   },
   activityPage: {
+    sampleNames: ['Clasificar un error que me asignan', 'Tarea de planificación diaria'],
     title: 'Actividad',
     description: 'Cuánto se han ejecutado tus flujos y cuál falla más. Datos de muestra.',
     period: 'Periodo',
@@ -211,6 +212,7 @@ export const spanish: Texts = {
     failedCount: (count: number) => `${count} fallidas`,
   },
   editorPage: {
+    sampleContent: 'Arreglar {{ trigger.repo }} #{{ trigger.number }}',
     title: 'Editor de nodos',
     description: 'Vista previa del nuevo editor. Pantalla de muestra: aún no se guarda nada.',
     save: 'Guardar',
@@ -247,11 +249,11 @@ export const spanish: Texts = {
     replay: 'Repetir',
     samples: [
       {
-        workflow: 'Triage a bug assigned to me',
+        workflow: 'Clasificar un error que me asignan',
         reason: 'Notion: añadir una fila. Falló tras todos los reintentos, 30 nov 2026, 09:15',
       },
       {
-        workflow: 'Daily planning task',
+        workflow: 'Tarea de planificación diaria',
         reason: 'Todoist: crear una tarea. Falló tras todos los reintentos, 29 nov 2026, 08:00',
       },
     ],

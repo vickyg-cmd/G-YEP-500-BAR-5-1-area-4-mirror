@@ -196,6 +196,7 @@ export const english = {
     },
   },
   activityPage: {
+    sampleNames: ['Triage a bug assigned to me', 'Daily planning task'],
     title: 'Activity',
     description: 'How much your workflows ran, and which one fails most. Sample data.',
     period: 'Period',
@@ -210,6 +211,7 @@ export const english = {
     failedCount: (count: number) => `${count} failed`,
   },
   editorPage: {
+    sampleContent: 'Fix {{ trigger.repo }} #{{ trigger.number }}',
     title: 'Node editor',
     description: 'Preview of the new editor. Sample screen: nothing is saved yet.',
     save: 'Save',

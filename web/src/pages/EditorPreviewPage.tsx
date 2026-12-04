@@ -32,7 +32,7 @@ export function EditorPreviewPage() {
     trigger: step('trigger', 'github', 'GitHub', page.events.assigned),
     steps: [],
     condition: {
-      node: { id: 'condition', kind: texts.workflowPage.condition, label: 'trigger.labels contains "bug"' },
+      node: { id: 'condition', kind: texts.workflowPage.condition, label: texts.builderPage.conditionSentence('trigger.labels', texts.builderPage.contains, 'bug') },
       then: [
         step('task', 'todoist', 'Todoist', page.events.createTask),
         step('comment', 'github', 'GitHub', page.events.comment),
@@ -139,7 +139,7 @@ function ConditionPanel() {
 
 function ReactionPanel() {
   const page = useTexts().editorPage;
-  const [content, setContent] = useState('Fix {{ trigger.repo }} #{{ trigger.number }}');
+  const [content, setContent] = useState(page.sampleContent);
   return (
     <>
       <h2>{page.events.createTask}</h2>

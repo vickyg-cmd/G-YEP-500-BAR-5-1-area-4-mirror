@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
   installFakeServer,
   renderApp,
@@ -46,6 +47,15 @@ describe('the routes of the web client', () => {
   it('shows "page not found" for an unknown address', () => {
     renderApp('/no-such-page');
     expect(pageHeading()).toHaveTextContent(english.notFoundPage.title);
+  });
+
+  it('declares the language it is written in', async () => {
+    renderApp('/login');
+    expect(document.documentElement.lang).toBe('en');
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cambiar a español' }));
+
+    expect(document.documentElement.lang).toBe('es');
   });
 
   it('shows the menu on every page', () => {
