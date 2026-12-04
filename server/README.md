@@ -201,6 +201,8 @@ The condition is not a node type. It is the `condition` field of a workflow, run
 
 The route needs no session, because Prometheus has none. It shows counts and workflow ids, never names, owners or run contents; anyone who can reach the server can read them. If the run records do not answer within 800 ms, the answer is a 503.
 
+With Docker Compose, `prometheus` reads this route every 5 seconds and `grafana` shows the dashboard of `monitoring/grafana/` at http://localhost:3000.
+
 ## How a workflow runs
 
 `WorkflowEngine.run(workflow, values, context)` in `src/engine/` runs a saved workflow once its Action has fired. `values` is what the Action published. The engine answers the outcome and what each node received and produced. It stores nothing: the caller saves the run.
