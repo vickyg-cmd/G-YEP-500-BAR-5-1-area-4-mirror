@@ -1,5 +1,29 @@
 export const en = {
+  back: 'Back',
+  loading: 'Loading…',
+  tabs: { workflows: 'Workflows', settings: 'Settings' },
+  runs: {
+    title: 'Runs',
+    empty: 'This workflow has not run yet.',
+    outcome: { running: 'Running', succeeded: 'Succeeded', failed: 'Failed' },
+    detail: 'Run detail',
+    received: 'Received',
+    produced: 'Produced',
+    nothing: 'Nothing',
+    condition: 'Condition',
+    conditionTrue: 'true, the "then" steps ran',
+    conditionFalse: 'false, the "else" steps ran',
+  },
+  states: {
+    emptyHint: 'Create your first workflow in the web client.',
+    errorTitle: 'Cannot reach the server',
+    openSettings: 'Open Settings',
+    retry: 'Try again',
+    saveFailed: 'The change was not saved. Please try again.',
+    sessionEnded: 'Your session has ended. Please sign in again.',
+  },
   settings: {
+    language: 'Language',
     title: 'Server settings',
     label: 'Server address',
     placeholder: 'http://192.168.1.10:8080',
@@ -7,6 +31,8 @@ export const en = {
     saved: 'Saved',
   },
   login: {
+    provider: 'Continue with identity provider (coming soon)',
+    serverSettings: 'Server settings',
     title: 'Sign in',
     email: 'Email',
     password: 'Password',

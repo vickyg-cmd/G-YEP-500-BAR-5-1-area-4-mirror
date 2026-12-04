@@ -1,68 +1,144 @@
-import { useEffect, useState } from 'react';
-import { Button, FlatList, StyleSheet, Text, View } from 'react-native';
-import { type Workflow, api } from '../api/client';
-import { t } from '../i18n';
-import { storage } from '../storage';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { api, statusOf, type Workflow, type WorkflowDetails } from '../api/client';
+import { ServiceIcon } from '../components/ServiceIcon';
+import { Button, Card, Loading, Screen, StateView, type Tab, textStyles } from '../components/ui';
+import { useT } from '../i18n';
+import { colors } from '../theme';
 
-type Props = { onLogout: () => void; onSettings: () => void };
+type Props = {
+  onOpen: (workflow: Workflow) => void;
+  onTab: (tab: Tab) => void;
+  onSessionEnded: () => void;
+};
 
-export function WorkflowsScreen({ onLogout, onSettings }: Props) {
-  const [workflows, setWorkflows] = useState<Workflow[]>([]);
-  const [error, setError] = useState('');
+export function WorkflowsScreen({ onOpen, onTab, onSessionEnded }: Props) {
+  const t = useT();
+  const [workflows, setWorkflows] = useState<Workflow[]>();
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => { load(); }, []);
-
-  async function load() {
-    setError('');
+  const load = useCallback(async () => {
+    setFailed(false);
+    setWorkflows(undefined);
     try {
       setWorkflows(await api.workflows());
-    } catch {
-      setError(t.error.network);
+    } catch (e) {
+      if (statusOf(e) === 401) onSessionEnded();
+      else setFailed(true);
+    }
+  }, [onSessionEnded]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <Screen title={t.workflows.title} tab="workflows" onTab={onTab}>
+      {failed && (
+        <StateView title={t.states.errorTitle} text={t.error.network} danger>
+          <Button label={t.states.retry} onPress={load} />
+          <Button label={t.states.openSettings} onPress={() => onTab('settings')} kind="secondary" />
+        </StateView>
+      )}
+      {!failed && !workflows && <Loading />}
+      {workflows?.length === 0 && <StateView title={t.workflows.empty} text={t.states.emptyHint} />}
+      {workflows?.map((workflow) => (
+        <WorkflowRow
+          key={workflow.id}
+          workflow={workflow}
+          onOpen={() => onOpen(workflow)}
+          onSessionEnded={onSessionEnded}
+          onChange={(saved) =>
+            setWorkflows((all) => all?.map((w) => (w.id === saved.id ? saved : w)))
+          }
+        />
+      ))}
+    </Screen>
+  );
+}
+
+function WorkflowRow({
+  workflow,
+  onOpen,
+  onChange,
+  onSessionEnded,
+}: {
+  workflow: Workflow;
+  onOpen: () => void;
+  onChange: (workflow: Workflow) => void;
+  onSessionEnded: () => void;
+}) {
+  const t = useT();
+  const [details, setDetails] = useState<WorkflowDetails>();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // Only for the logos: a failure leaves the row without them.
+  useEffect(() => {
+    api.workflow(workflow.id).then(setDetails, () => undefined);
+  }, [workflow.id]);
+
+  const definition = details?.definition;
+  const services = definition
+    ? [
+        ...new Set(
+          [
+            definition.trigger,
+            ...definition.steps,
+            ...(definition.condition?.then ?? []),
+            ...(definition.condition?.else ?? []),
+          ].map((node) => node.type.split('.')[0] ?? ''),
+        ),
+      ]
+    : [];
+
+  async function toggle(enabled: boolean) {
+    setSaving(true);
+    setFailed(false);
+    try {
+      onChange(await api.setEnabled(workflow.id, enabled));
+    } catch (e) {
+      if (statusOf(e) === 401) onSessionEnded();
+      else setFailed(true);
+    } finally {
+      setSaving(false);
     }
   }
 
-  async function logout() {
-    await storage.clearToken();
-    onLogout();
-  }
-
   return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t.workflows.title}</Text>
-        <View style={styles.actions}>
-          <Button title={t.workflows.settings} onPress={onSettings} />
-          <Button title={t.workflows.logout} onPress={logout} />
-        </View>
-      </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <FlatList
-        data={workflows}
-        keyExtractor={(w) => w.id}
-        ListEmptyComponent={<Text style={styles.empty}>{t.workflows.empty}</Text>}
-        renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Text style={styles.name}>{item.name}</Text>
-            <Text style={[styles.status, item.enabled ? styles.enabled : styles.disabled]}>
-              {item.enabled ? t.workflows.enabled : t.workflows.disabled}
-            </Text>
+    <Card>
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityHint={t.runs.title} style={styles.open}>
+        <Text style={textStyles.strong}>{workflow.name}</Text>
+        {services.length > 0 && (
+          <View style={styles.services}>
+            {services.map((service) => (
+              <ServiceIcon key={service} service={service} />
+            ))}
           </View>
         )}
-      />
-    </View>
+      </Pressable>
+      <View style={textStyles.row}>
+        <Text style={textStyles.body}>{workflow.enabled ? t.workflows.enabled : t.workflows.disabled}</Text>
+        <Switch
+          value={workflow.enabled}
+          onValueChange={toggle}
+          disabled={saving}
+          accessibilityLabel={workflow.name}
+          trackColor={{ false: colors.switchOff, true: colors.switchOn }}
+          ios_backgroundColor={colors.switchOff}
+          thumbColor={colors.surface}
+        />
+      </View>
+      {failed && (
+        <Text style={textStyles.error} accessibilityLiveRegion="assertive">
+          {t.states.saveFailed}
+        </Text>
+      )}
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 24, paddingTop: 60 },
-  header: { marginBottom: 16 },
-  title: { fontSize: 22, fontWeight: 'bold' },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  empty: { color: '#888', marginTop: 32, textAlign: 'center' },
-  error: { color: '#c00', marginBottom: 12 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#eee' },
-  name: { fontSize: 16, flex: 1 },
-  status: { fontSize: 13, fontWeight: '600' },
-  enabled: { color: '#1a7a1a' },
-  disabled: { color: '#888' },
+  open: { minHeight: 44, gap: 10, justifyContent: 'center' },
+  services: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
 });
