@@ -188,6 +188,19 @@ Nothing else changes: saving a workflow and `about.json` read the same registry.
 
 The condition is not a node type. It is the `condition` field of a workflow, run by the engine.
 
+## Metrics
+
+`GET /metrics` gives the run records in the Prometheus text format. The run history of the clients and these values read the same store.
+
+| Metric | What |
+|---|---|
+| `area_runs{outcome}` | runs that succeeded, failed or are running |
+| `area_run_failure_ratio` | failed runs among the finished runs, 0 to 1 |
+| `area_run_duration_seconds_average` | average time of a finished run |
+| `area_workflow_failed_runs{workflow_id}` | failed runs of each workflow that has failed |
+
+The route needs no session, because Prometheus has none. It shows counts and workflow ids, never names, owners or run contents; anyone who can reach the server can read them. If the run records do not answer within 800 ms, the answer is a 503.
+
 ## How a workflow runs
 
 `WorkflowEngine.run(workflow, values, context)` in `src/engine/` runs a saved workflow once its Action has fired. `values` is what the Action published. The engine answers the outcome and what each node received and produced. It stores nothing: the caller saves the run.
