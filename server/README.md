@@ -73,10 +73,11 @@ npm run migration:run
 | `sessions` | SHA-256 of each session token, its user, when it expires | `PostgresSessionsRepository` |
 | `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
+| `runs` | one row per run: its workflow, start and end, outcome, and what each node received and produced | `PostgresRunsRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
-Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Runs (#67) and handled hook events are still in memory.
+Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Handled hook events are still in memory.
 
 The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
 
