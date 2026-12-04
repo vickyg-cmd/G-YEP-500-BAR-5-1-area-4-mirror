@@ -19,6 +19,11 @@ export interface NodeContext {
   /** The owner of the workflow, to find their credentials for the service. */
   userId: string;
   now: Date;
+  /**
+   * A working OAuth2 token of the owner for a service, refreshed if needed.
+   * Fails if the owner has not connected it.
+   */
+  getToken?(serviceId: string): Promise<string>;
 }
 
 /** The values a node publishes, one for each key of "publishes". */

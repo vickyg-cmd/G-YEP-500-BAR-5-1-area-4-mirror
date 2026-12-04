@@ -4,6 +4,10 @@ import { PostgresSessionsRepository } from '../../src/auth/postgres-sessions.rep
 import type { SessionsRepository } from '../../src/auth/sessions.repository.js';
 import { CreateUsers20261128000000 } from '../../src/migrations/20261128000000-CreateUsers.js';
 import { CreateSessionsAndWorkflows20261130000000 } from '../../src/migrations/20261130000000-CreateSessionsAndWorkflows.js';
+import { CreateServiceTokens20261206000000 } from '../../src/migrations/20261206000000-CreateServiceTokens.js';
+import { InMemoryServiceTokensRepository } from '../../src/oauth/in-memory-service-tokens.repository.js';
+import { PostgresServiceTokensRepository } from '../../src/oauth/postgres-service-tokens.repository.js';
+import type { ServiceTokensRepository } from '../../src/oauth/service-tokens.repository.js';
 import { InMemoryUsersRepository } from '../../src/users/in-memory-users.repository.js';
 import { PostgresUsersRepository } from '../../src/users/postgres-users.repository.js';
 import {
@@ -30,6 +34,7 @@ interface Repositories {
   users: UsersRepository;
   sessions: SessionsRepository;
   workflows: WorkflowsRepository;
+  serviceTokens: ServiceTokensRepository;
 }
 
 const DEFINITION: WorkflowDefinition = {
@@ -96,6 +101,7 @@ function connect(username?: string, password?: string) {
     migrations: [
       CreateUsers20261128000000,
       CreateSessionsAndWorkflows20261130000000,
+      CreateServiceTokens20261206000000,
     ],
   });
 }
@@ -107,6 +113,7 @@ const versions: [string, () => Repositories, boolean][] = [
       users: new InMemoryUsersRepository(),
       sessions: new InMemorySessionsRepository(),
       workflows: new InMemoryWorkflowsRepository(),
+      serviceTokens: new InMemoryServiceTokensRepository(),
     }),
     true,
   ],
@@ -116,6 +123,7 @@ const versions: [string, () => Repositories, boolean][] = [
       users: new PostgresUsersRepository(database),
       sessions: new PostgresSessionsRepository(database),
       workflows: new PostgresWorkflowsRepository(database),
+      serviceTokens: new PostgresServiceTokensRepository(database),
     }),
     isTestDatabaseConfigured,
   ],
@@ -366,6 +374,44 @@ describe.each(versions)('the %s repositories', (version, create, enabled) => {
       const enabled = await repositories.workflows.listEnabledWorkflows();
       expect(enabled.map((workflow) => workflow.id)).toEqual([bobs.id]);
       expect(enabled[0]!.definition).toEqual(DEFINITION);
+    });
+  });
+
+  describe.runIf(enabled)('service tokens', () => {
+    it('gives back the bytes, one token per user and service', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const bob = await repositories.users.createUser('bob@example.com', HASH);
+      const token = {
+        userId: ana.id,
+        serviceId: 'github',
+        encryptedToken: Buffer.from([0, 1, 2, 255]),
+        expiresAt: undefined,
+      };
+      const newer = {
+        ...token,
+        encryptedToken: Buffer.from('newer'),
+        expiresAt: new Date('2027-01-01T00:00:00Z'),
+      };
+
+      await repositories.serviceTokens.saveToken(token);
+      await expect(
+        repositories.serviceTokens.findToken(ana.id, 'github'),
+      ).resolves.toEqual(token);
+      await repositories.serviceTokens.saveToken(newer);
+      await repositories.serviceTokens.saveToken({
+        ...token,
+        serviceId: 'dropbox',
+      });
+
+      await expect(
+        repositories.serviceTokens.findToken(ana.id, 'github'),
+      ).resolves.toEqual(newer);
+      await expect(
+        repositories.serviceTokens.listConnectedServices(ana.id),
+      ).resolves.toEqual(['dropbox', 'github']);
+      await expect(
+        repositories.serviceTokens.findToken(bob.id, 'github'),
+      ).resolves.toBeUndefined();
     });
   });
 });

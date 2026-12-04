@@ -73,6 +73,7 @@ npm run migration:run
 | `sessions` | SHA-256 of each session token, its user, when it expires | `PostgresSessionsRepository` |
 | `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
+| `service_tokens` | the OAuth2 tokens of each user for each connected service, as bytes (**not encrypted yet**, #132) | `PostgresServiceTokensRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
