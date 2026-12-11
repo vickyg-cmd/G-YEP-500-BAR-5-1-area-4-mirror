@@ -28,9 +28,7 @@ import type { WorkflowsRepository } from '../../src/workflows/workflows.reposito
 // tell them apart. The PostgreSQL ones run only when a test database is
 // configured, so `npm test` needs no database:
 //
-//   DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
-//   DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=… \
-//   DB_USER=area_server DB_PASSWORD=… npx vitest run test/database
+//   node --env-file=../.env node_modules/vitest/vitest.mjs run
 //
 // The tables are created as the migration user, and the repositories use the
 // limited server user, as in production: a missing right shows up here.
@@ -90,7 +88,7 @@ const DEFINITION: WorkflowDefinition = {
 const HASH = 'not-a-real-hash';
 
 const isTestDatabaseConfigured = Boolean(
-  process.env.DB_HOST && process.env.TEST_DB_NAME,
+  process.env.TEST_DB_HOST && process.env.TEST_DB_NAME,
 );
 
 let migrations: DataSource;
@@ -99,7 +97,8 @@ let database: DataSource;
 function connect(username?: string, password?: string) {
   return new DataSource({
     type: 'postgres',
-    host: process.env.DB_HOST,
+    // DB_HOST, moved there by test/setup.ts.
+    host: process.env.TEST_DB_HOST,
     port: Number(process.env.DB_PORT ?? 5432),
     username,
     password,

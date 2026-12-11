@@ -46,9 +46,10 @@ curl localhost:8080/ping    # {"status":"ok"}
    psql -U postgres -c "CREATE DATABASE area;"
    psql -U postgres -c "CREATE DATABASE area_test;"
    ```
-3. Create the limited server user (requires the `area` database to exist):
+3. Create the limited server user, with its rights on both databases:
    ```sh
    psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
+   psql -U postgres -v DB_PASSWORD=change_me -d area_test -f database/init-db-user.sql
    ```
 
 ### Migrations
@@ -83,12 +84,18 @@ Without `DB_HOST`, the server keeps everything in memory instead (`src/database/
 The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
 
 ```sh
-DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
-DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=<password> \
-DB_USER=area_server DB_PASSWORD=<password> npx vitest run test/database
+docker compose up -d db
+node --env-file=../.env node_modules/vitest/vitest.mjs run
 ```
 
-They create the tables as the migration user and use the limited `area_server` user, as in production, so `area_server` needs its rights on `area_test` (#110).
+They create the tables as the migration user and use the limited `area_server` user, as in production. No test can reach the real database, even with `DB_HOST` set: `test/setup.ts` hides it, and refuses a `TEST_DB_NAME` equal to `DB_NAME`.
+
+Docker Compose creates `area_test` in a new volume. In a volume made before, create it once:
+
+```sh
+docker compose up -d db
+docker compose exec db bash /docker-entrypoint-initdb.d/01-init-db-user.sh
+```
 
 ### Convention: foreign keys
 
