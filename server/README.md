@@ -73,11 +73,12 @@ npm run migration:run
 | `sessions` | SHA-256 of each session token, its user, when it expires | `PostgresSessionsRepository` |
 | `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
+| `runs` | one row per run: its workflow, start and end, outcome, and what each node received and produced | `PostgresRunsRepository` |
 | `service_tokens` | the OAuth2 tokens of each user for each connected service, as bytes (**not encrypted yet**, #132) | `PostgresServiceTokensRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
-Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Runs (#67) and handled hook events are still in memory.
+Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Handled hook events are still in memory.
 
 The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
 
@@ -206,6 +207,21 @@ Every Action and REAction follows the interface in [`src/nodes/node-type.ts`](sr
 Nothing else changes: saving a workflow and `about.json` read the same registry. A wrong declaration (an id used twice, an id that does not start with its service) stops the server at start-up.
 
 The condition is not a node type. It is the `condition` field of a workflow, run by the engine.
+
+## Metrics
+
+`GET /metrics` gives the run records in the Prometheus text format. The run history of the clients and these values read the same store.
+
+| Metric | What |
+|---|---|
+| `area_runs{outcome}` | runs that succeeded, failed or are running |
+| `area_run_failure_ratio` | failed runs among the finished runs, 0 to 1 |
+| `area_run_duration_seconds_average` | average time of a finished run |
+| `area_workflow_failed_runs{workflow_id}` | failed runs of each workflow that has failed |
+
+The route needs no session, because Prometheus has none. It shows counts and workflow ids, never names, owners or run contents; anyone who can reach the server can read them. If the run records do not answer within 800 ms, the answer is a 503.
+
+With Docker Compose, `prometheus` reads this route every 5 seconds and `grafana` shows the dashboard of `monitoring/grafana/` at http://localhost:3000.
 
 ## How a workflow runs
 
