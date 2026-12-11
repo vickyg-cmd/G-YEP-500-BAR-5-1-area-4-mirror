@@ -41,14 +41,25 @@ export class PostgresServiceTokensRepository implements ServiceTokensRepository 
        FROM service_tokens WHERE user_id = $1 AND service_id = $2`,
       [userId, serviceId],
     );
-    const row = rows[0];
-    return (
-      row && {
-        userId: row.user_id,
-        serviceId: row.service_id,
-        encryptedToken: row.encrypted_token,
-        expiresAt: row.expires_at ?? undefined,
-      }
+    return rows[0] && toToken(rows[0]);
+  }
+
+  async listAllTokens(): Promise<StoredServiceToken[]> {
+    const rows: TokenRow[] = await this.database.query(
+      'SELECT user_id, service_id, encrypted_token, expires_at FROM service_tokens',
+    );
+    return rows.map(toToken);
+  }
+
+  // The old bytes are compared: a token refreshed meanwhile is not lost.
+  async replaceEncryptedToken(
+    token: StoredServiceToken,
+    encryptedToken: Buffer,
+  ): Promise<void> {
+    await this.database.query(
+      `UPDATE service_tokens SET encrypted_token = $4
+       WHERE user_id = $1 AND service_id = $2 AND encrypted_token = $3`,
+      [token.userId, token.serviceId, token.encryptedToken, encryptedToken],
     );
   }
 
@@ -59,4 +70,13 @@ export class PostgresServiceTokensRepository implements ServiceTokensRepository 
     );
     return rows.map((row) => row.service_id);
   }
+}
+
+function toToken(row: TokenRow): StoredServiceToken {
+  return {
+    userId: row.user_id,
+    serviceId: row.service_id,
+    encryptedToken: row.encrypted_token,
+    expiresAt: row.expires_at ?? undefined,
+  };
 }

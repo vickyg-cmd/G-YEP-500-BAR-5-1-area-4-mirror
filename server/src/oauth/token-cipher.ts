@@ -1,29 +1,19 @@
-import { Injectable, Logger } from '@nestjs/common';
+/** The place of a token. Its bytes are refused anywhere else. */
+export interface TokenPlace {
+  userId: string;
+  serviceId: string;
+}
 
-/** How tokens are written to the database. SEC-CRYPTO (#132) provides the real one. */
+/** How tokens are written to the database (SEC-CRYPTO, #132). */
 export interface TokenCipher {
-  encrypt(text: string): Buffer;
-  /** Must throw if the bytes were changed. */
-  decrypt(bytes: Buffer): string;
+  encrypt(text: string, place: TokenPlace): Buffer;
+  /** Throws UnreadableTokenError if a byte was changed or the key is unknown. */
+  decrypt(bytes: Buffer, place: TokenPlace): string;
+  /** False for a token made with a previous key. */
+  usesCurrentKey(bytes: Buffer): boolean;
 }
 
 export const TOKEN_CIPHER = Symbol('TokenCipher');
 
-// NOT ENCRYPTION. It only keeps the shape until #132 replaces it: whoever reads
-// the database reads the tokens, so no real account must be connected before.
-@Injectable()
-export class PlainTextTokenCipher implements TokenCipher {
-  constructor() {
-    new Logger(PlainTextTokenCipher.name).warn(
-      'Service tokens are NOT encrypted yet (#132): connect test accounts only',
-    );
-  }
-
-  encrypt(text: string): Buffer {
-    return Buffer.from(text, 'utf8');
-  }
-
-  decrypt(bytes: Buffer): string {
-    return bytes.toString('utf8');
-  }
-}
+/** Says nothing of the bytes, so it can be logged. */
+export class UnreadableTokenError extends Error {}

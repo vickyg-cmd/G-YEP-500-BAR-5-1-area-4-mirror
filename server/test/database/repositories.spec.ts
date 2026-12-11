@@ -482,6 +482,29 @@ describe.each(versions)('the %s repositories', (version, create, enabled) => {
   });
 
   describe.runIf(enabled)('service tokens', () => {
+    it('replaces the bytes of a token, unless it changed meanwhile', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const token = {
+        userId: ana.id,
+        serviceId: 'github',
+        encryptedToken: Buffer.from('old key'),
+        expiresAt: new Date('2027-01-01T00:00:00Z'),
+      };
+      const moved = { ...token, encryptedToken: Buffer.from('new key') };
+      await repositories.serviceTokens.saveToken(token);
+
+      for (const bytes of ['new key', 'too late']) {
+        await repositories.serviceTokens.replaceEncryptedToken(
+          token,
+          Buffer.from(bytes),
+        );
+      }
+
+      await expect(repositories.serviceTokens.listAllTokens()).resolves.toEqual(
+        [moved],
+      );
+    });
+
     it('gives back the bytes, one token per user and service', async () => {
       const ana = await repositories.users.createUser('ana@example.com', HASH);
       const bob = await repositories.users.createUser('bob@example.com', HASH);

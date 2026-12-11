@@ -21,6 +21,23 @@ export class InMemoryServiceTokensRepository implements ServiceTokensRepository 
     return Promise.resolve(token && { ...token });
   }
 
+  listAllTokens(): Promise<StoredServiceToken[]> {
+    return Promise.resolve(
+      [...this.tokens.values()].map((token) => ({ ...token })),
+    );
+  }
+
+  replaceEncryptedToken(
+    { userId, serviceId, encryptedToken: old }: StoredServiceToken,
+    encryptedToken: Buffer,
+  ): Promise<void> {
+    const stored = this.tokens.get(`${userId} ${serviceId}`);
+    if (stored?.encryptedToken.equals(old)) {
+      stored.encryptedToken = encryptedToken;
+    }
+    return Promise.resolve();
+  }
+
   listConnectedServices(userId: string): Promise<string[]> {
     return Promise.resolve(
       [...this.tokens.values()]

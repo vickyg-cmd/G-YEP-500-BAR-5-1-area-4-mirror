@@ -14,6 +14,13 @@ export interface ServiceTokensRepository {
     userId: string,
     serviceId: string,
   ): Promise<StoredServiceToken | undefined>;
+  /** Of every user. */
+  listAllTokens(): Promise<StoredServiceToken[]>;
+  /** Does nothing if the stored token is no longer this one. */
+  replaceEncryptedToken(
+    token: StoredServiceToken,
+    encryptedToken: Buffer,
+  ): Promise<void>;
   listConnectedServices(userId: string): Promise<string[]>;
 }
 
