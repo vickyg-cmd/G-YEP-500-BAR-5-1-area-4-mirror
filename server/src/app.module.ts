@@ -6,6 +6,7 @@ import { EngineModule } from './engine/engine.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HooksModule } from './hooks/hooks.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
+import { OAuthModule } from './oauth/oauth.module.js';
 import { PingModule } from './ping/ping.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
 
@@ -18,6 +19,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     HealthModule,
     HooksModule,
     MetricsModule,
+    OAuthModule,
     PingModule,
     WorkflowsModule,
   ],

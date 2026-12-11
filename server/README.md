@@ -74,6 +74,7 @@ npm run migration:run
 | `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
 | `runs` | one row per run: its workflow, start and end, outcome, and what each node received and produced | `PostgresRunsRepository` |
+| `service_tokens` | the OAuth2 tokens of each user for each connected service, as bytes (**not encrypted yet**, #132) | `PostgresServiceTokensRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
@@ -120,6 +121,25 @@ TOKEN=$(curl -s -X POST localhost:8080/auth/login -H 'Content-Type: application/
 curl -i localhost:8080/auth/me                                   # 401
 curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 ```
+
+## Connecting a service (OAuth2)
+
+> **Tokens are not encrypted yet (#132).** Connect test accounts only.
+
+A service can be connected when the server has `<SERVICE>_CLIENT_ID` and `<SERVICE>_CLIENT_SECRET` (`GITHUB`, `DROPBOX`, `NOTION`, `TODOIST`). Register each app with the callback address `<OAUTH_CALLBACK_BASE_ADDRESS>/oauth/<service>/callback`, by default `http://localhost:<PORT>/oauth/<service>/callback`.
+
+| Step | Call | Session |
+|---|---|---|
+| 1 | `GET /services`: which services exist, are available and are connected | yes |
+| 2 | `POST /services/<service>/authorization` `{ "redirectTo" }` answers the `url` to send the browser to | yes |
+| 3 | the provider sends the browser to `GET /oauth/<service>/callback`, which redirects to `redirectTo?service=…&code=…&state=…`, or `&error=not_connected` | no |
+| 4 | the page calls `POST /services/<service>/connection` `{ "code", "state" }`, then removes them from its address | yes |
+
+Step 4 needs the session of the user who did step 2, so a link made by someone else cannot attach your account to theirs. A `state` works once, for ten minutes, and is kept in memory.
+
+**Allow list of redirect targets.** `redirectTo` must be exactly one of the addresses in `OAUTH_ALLOWED_REDIRECTS` (comma-separated), by default only `<WEB_CLIENT_ADDRESS>/services`. Whole strings are compared: another port, a trailing slash or an added query is refused.
+
+**Using a token in a node.** `await context.getToken!('github')` gives a token of the workflow's owner that works now: an expired one is refreshed first. It fails if the owner has not connected the service. Tokens are never logged and no route returns them.
 
 ## Workflow API
 

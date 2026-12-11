@@ -13,6 +13,7 @@ import {
   RUNS_REPOSITORY,
   type RunsRepository,
 } from '../runs/runs.repository.js';
+import { OAuthTokenService } from '../oauth/oauth-token.service.js';
 import {
   WORKFLOWS_REPOSITORY,
   type Workflow,
@@ -50,6 +51,7 @@ export class HookScheduler
     private readonly engine: WorkflowEngine,
     @Inject(HOOK_SETTINGS)
     private readonly settings: HookSettings = DEFAULT_HOOK_SETTINGS,
+    private readonly tokens?: OAuthTokenService,
   ) {}
 
   onApplicationBootstrap() {
@@ -94,7 +96,16 @@ export class HookScheduler
   }
 
   private async checkWorkflow(workflow: Workflow, now: Date) {
-    const context: NodeContext = { userId: workflow.ownerId, now };
+    const tokens = this.tokens;
+    const context: NodeContext = {
+      userId: workflow.ownerId,
+      now,
+      // Tied to the owner here: a node cannot ask for someone else's token.
+      ...(tokens && {
+        getToken: (serviceId: string) =>
+          tokens.getToken(workflow.ownerId, serviceId),
+      }),
+    };
     const occurrences = await this.findOccurrences(workflow, context);
     for (const occurrence of occurrences) {
       const isNewOccurrence = await this.handledEvents.recordIfNew(

@@ -168,7 +168,8 @@ describe('the OpenAPI description', () => {
       const operation = operationOf(route)!;
       const statuses = Object.keys(operation.responses);
 
-      expect(statuses.some((status) => status.startsWith('2'))).toBe(true);
+      // 3xx too: the OAuth2 callback succeeds by redirecting the browser.
+      expect(statuses.some((status) => /^[23]/.test(status))).toBe(true);
       if (!route.isPublic) {
         expect(statuses).toContain('401');
         expect(operation.security).toEqual([{ session: [] }]);
@@ -179,7 +180,7 @@ describe('the OpenAPI description', () => {
       if (route.path.includes('{id}')) {
         expect(statuses).toContain('404');
       }
-      for (const status of statuses.filter((code) => !code.startsWith('2'))) {
+      for (const status of statuses.filter((code) => /^[45]/.test(code))) {
         expect(JSON.stringify(operation.responses[status])).toContain(
           'ErrorResponse',
         );
