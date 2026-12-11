@@ -13,6 +13,7 @@ export const spanish: Texts = {
     logout: 'Cerrar sesión',
     account: 'Tu cuenta',
     signedInAs: 'Conectado como',
+    myData: 'Mis datos',
   },
   credentialsForm: {
     email: 'Correo electrónico',
@@ -142,6 +143,30 @@ export const spanish: Texts = {
     condition: 'Condición',
     conditionTrue: 'verdadero, se ejecutaron los pasos "entonces"',
     conditionFalse: 'falso, se ejecutaron los pasos "de lo contrario"',
+  },
+  myDataPage: {
+    title: 'Mis datos',
+    description: 'Descarga lo que AREA guarda sobre ti o elimina tu cuenta.',
+    exportTitle: 'Descargar mis datos',
+    exportText:
+      'Un archivo JSON con tu cuenta, tus flujos de trabajo, sus ejecuciones y los servicios que conectaste. No contiene contraseñas ni claves de acceso.',
+    exportButton: 'Descargar mis datos',
+    exportFailed: 'No se pudieron descargar tus datos. Por favor, inténtalo de nuevo.',
+    deleteTitle: 'Eliminar mi cuenta',
+    deleteText:
+      'Elimina tu cuenta, tus flujos de trabajo y sus ejecuciones, y retira el acceso de AREA a tus servicios. No se puede deshacer.',
+    deleteButton: 'Eliminar mi cuenta',
+    typeEmail: (email: string) => `Escribe ${email} para confirmar`,
+    confirmDelete: 'Eliminar para siempre',
+    cancel: 'Cancelar',
+    deleteFailed: 'No se pudo eliminar tu cuenta. Por favor, inténtalo de nuevo.',
+  },
+  accountDeletedPage: {
+    title: 'Cuenta eliminada',
+    text: 'Tu cuenta y sus datos se han eliminado.',
+    notRevoked: (services: string) =>
+      `Hemos borrado nuestras claves de acceso, pero estos servicios no lo confirmaron: ${services}. Para mayor seguridad, retira AREA en sus ajustes.`,
+    linkToRegister: 'Crear una cuenta nueva',
   },
   notFoundPage: {
     title: 'Página no encontrada',

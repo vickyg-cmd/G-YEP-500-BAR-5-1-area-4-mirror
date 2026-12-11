@@ -1,4 +1,4 @@
-import { ChevronDown, LayoutList, LogOut, Plus } from 'lucide-react';
+import { ChevronDown, LayoutList, LogOut, Plus, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { callServer } from '../api/api-client.ts';
@@ -95,6 +95,16 @@ export function AccountMenu({ onLogOut }: { onLogOut: () => void }) {
               >
                 <Plus size={16} aria-hidden="true" />
                 {texts.workflowsPage.createWorkflow}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/my-data"
+                className="account-menu__item"
+                onClick={() => setIsOpen(false)}
+              >
+                <UserRound size={16} aria-hidden="true" />
+                {texts.navigation.myData}
               </Link>
             </li>
             <li className="account-menu__separator">

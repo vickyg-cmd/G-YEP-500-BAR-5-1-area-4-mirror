@@ -12,6 +12,7 @@ export const english = {
     logout: 'Log out',
     account: 'Your account',
     signedInAs: 'Signed in as',
+    myData: 'My data',
   },
   credentialsForm: {
     email: 'Email',
@@ -141,6 +142,30 @@ export const english = {
     condition: 'Condition',
     conditionTrue: 'true, the "then" steps ran',
     conditionFalse: 'false, the "else" steps ran',
+  },
+  myDataPage: {
+    title: 'My data',
+    description: 'Download what AREA holds about you, or delete your account.',
+    exportTitle: 'Download my data',
+    exportText:
+      'A JSON file with your account, your workflows, their runs and the services you connected. It holds no password and no access key.',
+    exportButton: 'Download my data',
+    exportFailed: 'Your data could not be downloaded. Please try again.',
+    deleteTitle: 'Delete my account',
+    deleteText:
+      'Deletes your account, workflows and runs, and ends the access of AREA to your services. It cannot be undone.',
+    deleteButton: 'Delete my account',
+    typeEmail: (email: string) => `Type ${email} to confirm`,
+    confirmDelete: 'Delete for ever',
+    cancel: 'Cancel',
+    deleteFailed: 'Your account could not be deleted. Please try again.',
+  },
+  accountDeletedPage: {
+    title: 'Account deleted',
+    text: 'Your account and its data have been deleted.',
+    notRevoked: (services: string) =>
+      `We deleted our access keys, but these services did not confirm: ${services}. To be sure, remove AREA in their settings.`,
+    linkToRegister: 'Create a new account',
   },
   notFoundPage: {
     title: 'Page not found',

@@ -19,6 +19,7 @@ export interface UsersRepository {
   createUser(email: string, passwordHash: string): Promise<User>;
   findUserByEmail(email: string): Promise<User | undefined>;
   findUserById(id: string): Promise<User | undefined>;
+  deleteUser(id: string): Promise<void>;
 }
 
 export const USERS_REPOSITORY = Symbol('UsersRepository');

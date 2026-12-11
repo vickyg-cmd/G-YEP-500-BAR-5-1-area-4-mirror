@@ -267,3 +267,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.my-data {
+  margin-bottom: var(--space-5);
+  padding: var(--space-6);
+}
+
+.my-data > p {
+  margin-block: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.my-data__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

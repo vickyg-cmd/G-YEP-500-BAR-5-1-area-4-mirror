@@ -83,6 +83,21 @@ export class PostgresRunsRepository implements RunsRepository {
       durationSeconds: Number(row.duration_seconds),
     }));
   }
+
+  async deleteRunsOfWorkflow(workflowId: string): Promise<void> {
+    await this.database.query('DELETE FROM runs WHERE workflow_id = $1', [
+      workflowId,
+    ]);
+  }
+
+  async deleteRunsStartedBefore(date: Date): Promise<number> {
+    const rows: { count: string }[] = await this.database.query(
+      `WITH deleted AS (DELETE FROM runs WHERE started_at < $1 RETURNING 1)
+       SELECT count(*) AS count FROM deleted`,
+      [date],
+    );
+    return Number(rows[0]!.count);
+  }
 }
 
 function toRun(row: RunRow): Run {

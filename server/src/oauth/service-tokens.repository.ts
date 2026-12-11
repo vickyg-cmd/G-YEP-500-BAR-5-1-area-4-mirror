@@ -15,6 +15,7 @@ export interface ServiceTokensRepository {
     serviceId: string,
   ): Promise<StoredServiceToken | undefined>;
   listConnectedServices(userId: string): Promise<string[]>;
+  deleteTokensOfUser(userId: string): Promise<void>;
 }
 
 export const SERVICE_TOKENS_REPOSITORY = Symbol('ServiceTokensRepository');

@@ -1,5 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { OAuthClient, type TokenSet } from './oauth-client.js';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  OAuthClient,
+  TokenRequestError,
+  type TokenSet,
+} from './oauth-client.js';
 import { findConfiguredProvider } from './oauth-providers.js';
 import {
   SERVICE_TOKENS_REPOSITORY,
@@ -16,6 +20,7 @@ export class ServiceNotConnectedError extends Error {}
 /** What a node calls to act in a user's name. */
 @Injectable()
 export class OAuthTokenService {
+  private readonly logger = new Logger(OAuthTokenService.name);
   // One refresh at a time for a user and a service: some providers give a new
   // refresh token each time, so a second call with the old one would be refused.
   private readonly refreshing = new Map<string, Promise<string>>();
@@ -45,6 +50,10 @@ export class OAuthTokenService {
     });
   }
 
+  listConnectedServices(userId: string): Promise<string[]> {
+    return this.tokens.listConnectedServices(userId);
+  }
+
   /** A token that works now, refreshed first if needed. */
   async getToken(userId: string, serviceId: string): Promise<string> {
     const key = `${userId} ${serviceId}`;
@@ -64,6 +73,47 @@ export class OAuthTokenService {
       this.refreshing.set(key, refresh);
     }
     return refresh;
+  }
+
+  /**
+   * Ends our access to every service of a user, then forgets the tokens.
+   * Answers the services that did not confirm: our copy of their token is
+   * destroyed all the same, so a provider that is down cannot block the user.
+   */
+  async revokeAllTokens(userId: string): Promise<string[]> {
+    const services = await this.tokens.listConnectedServices(userId);
+    const confirmed = await Promise.all(
+      services.map((serviceId) => this.revokeToken(userId, serviceId)),
+    );
+    await this.tokens.deleteTokensOfUser(userId);
+    return services.filter((_service, index) => !confirmed[index]);
+  }
+
+  private async revokeToken(
+    userId: string,
+    serviceId: string,
+  ): Promise<boolean> {
+    try {
+      const provider = findConfiguredProvider(serviceId);
+      if (!provider) {
+        return false;
+      }
+      // Refreshed if needed: an expired token cannot be used to revoke.
+      await this.client.revoke(
+        provider,
+        await this.getToken(userId, serviceId),
+      );
+      return true;
+    } catch (error) {
+      // Only our own messages: they never hold a token.
+      const isSafeToLog =
+        error instanceof TokenRequestError ||
+        error instanceof ServiceNotConnectedError;
+      this.logger.warn(
+        `A ${serviceId} token was not revoked: ${isSafeToLog ? error.message : 'unexpected error'}`,
+      );
+      return false;
+    }
   }
 
   private async refresh(userId: string, serviceId: string): Promise<string> {
