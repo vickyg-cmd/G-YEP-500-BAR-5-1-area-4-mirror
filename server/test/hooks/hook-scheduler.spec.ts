@@ -15,6 +15,7 @@ const OTHER_MAIL: Occurrence = { id: 'mail-2', values: { subject: 'Hello' } };
 
 let eventsFoundByTheAction: Occurrence[];
 let runsNeverFinish: boolean;
+let serviceIsDown: boolean;
 let startedRuns: string[];
 
 const fakeServices: Service[] = [
@@ -31,6 +32,19 @@ const fakeServices: Service[] = [
         publishes: ['subject'],
         validateParameters: () => [],
         execute: () => Promise.resolve(eventsFoundByTheAction),
+      },
+      {
+        id: 'fake.new_file',
+        kind: 'trigger',
+        description: 'A new file, in a service that lists all of them',
+        skipsOlderEvents: true,
+        parameters: {},
+        publishes: ['subject'],
+        validateParameters: () => [],
+        execute: () =>
+          serviceIsDown
+            ? Promise.reject(new Error('The service is down'))
+            : Promise.resolve(eventsFoundByTheAction),
       },
       {
         id: 'fake.broken_action',
@@ -114,7 +128,56 @@ beforeEach(() => {
   workflows = new InMemoryWorkflowsRepository();
   eventsFoundByTheAction = [NEW_MAIL];
   runsNeverFinish = false;
+  serviceIsDown = false;
   startedRuns = [];
+});
+
+describe('an Action that lists what exists', () => {
+  const fileFrom = (id: string, minutesAfterNow: number): Occurrence => ({
+    id,
+    happenedAt: new Date(Date.now() + minutesAfterNow * 60_000),
+    values: { subject: id },
+  });
+
+  it('starts nothing for what was there before the workflow', async () => {
+    await saveWorkflow('ana', 'fake.new_file');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+    const old = fileFrom('old', -60);
+    eventsFoundByTheAction = [old, fileFrom('just added', 1)];
+
+    await check(scheduler);
+    expect(startedRuns).toEqual(['just added']);
+
+    // Even if it changes later: it is not a new file.
+    eventsFoundByTheAction = [fileFrom('old', 5), fileFrom('moved here', -60)];
+    await check(scheduler);
+    expect(startedRuns).toEqual(['just added', 'moved here']);
+  });
+
+  it('starts for the first file of an empty folder', async () => {
+    await saveWorkflow('ana', 'fake.new_file');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+    eventsFoundByTheAction = [];
+    await check(scheduler);
+
+    eventsFoundByTheAction = [fileFrom('first', -60)];
+    await check(scheduler);
+
+    expect(startedRuns).toEqual(['first']);
+  });
+
+  it('does not count a failed check as the first one', async () => {
+    await saveWorkflow('ana', 'fake.new_file');
+    const scheduler = startServer(new InMemoryHandledEventsRepository());
+    serviceIsDown = true;
+    await check(scheduler);
+
+    serviceIsDown = false;
+    eventsFoundByTheAction = [fileFrom('old', -60)];
+    await check(scheduler);
+
+    expect(startedRuns).toEqual([]);
+  });
 });
 
 describe('the hook scheduler', () => {

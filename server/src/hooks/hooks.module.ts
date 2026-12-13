@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { chooseRepository } from '../database/choose-repository.js';
 import { EngineModule } from '../engine/engine.module.js';
 import { NodesModule } from '../nodes/nodes.module.js';
 import { OAuthModule } from '../oauth/oauth.module.js';
@@ -11,6 +12,7 @@ import {
   readHookSettingsFromEnvironment,
 } from './hook-settings.js';
 import { InMemoryHandledEventsRepository } from './in-memory-handled-events.repository.js';
+import { PostgresHandledEventsRepository } from './postgres-handled-events.repository.js';
 
 @Module({
   imports: [
@@ -23,10 +25,11 @@ import { InMemoryHandledEventsRepository } from './in-memory-handled-events.repo
   providers: [
     HookScheduler,
     { provide: HOOK_SETTINGS, useFactory: readHookSettingsFromEnvironment },
-    {
-      provide: HANDLED_EVENTS_REPOSITORY,
-      useClass: InMemoryHandledEventsRepository,
-    },
+    chooseRepository(
+      HANDLED_EVENTS_REPOSITORY,
+      PostgresHandledEventsRepository,
+      InMemoryHandledEventsRepository,
+    ),
   ],
 })
 export class HooksModule {}
