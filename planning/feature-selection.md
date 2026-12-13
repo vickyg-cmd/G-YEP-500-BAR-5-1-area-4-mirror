@@ -17,6 +17,25 @@ The subject asks for `D ≥ 2 × M`, where D is the total difficulty of the sele
 
 ## Ownership
 
+### Owners from the GitHub issues (05/12, revised 11/12)
+
+The assignee of the GitHub issue is the owner of a feature. This replaces the bundle table below, which is kept to show the first proposal and what each member wrote about their weakness.
+
+| Feature | Points | Issue | Owner |
+|---|---|---|---|
+| SYS-OBS | 3 | #126 | vickyg-cmd |
+| SEC-DEPS | 1 | #136 | vickyg-cmd |
+| SYS-HEALTH | 1 | #127 | kamal999A |
+| ENG-RETRY | 2 | #142 | kamal999A |
+| SYS-SECRETS | 1 | #137 | kamal999A |
+| SEC-GDPR | 2 | #133 | FranciscooGarciaa |
+| SEC-CRYPTO | 2 | #132 | AlecBeausoleil |
+| ENG-EXT | 2 | #135 | AlecBeausoleil |
+
+Points per member: vickyg-cmd 4, kamal999A 4, FranciscooGarciaa 2, AlecBeausoleil 4, 14 in total. FranciscooGarciaa has fewer points but SEC-GDPR is the most complex single task (touches every table, requires token revocation, export and account deletion).
+
+### First proposal (14/11)
+
 4 points per person, so the effort is spread fairly. Every member works on both the clients and the server, so each bundle has a frontend part and a backend part. The subject asks us to choose against our weaknesses, so each owner writes what they are weak at and what the bundle will teach them.
 
 The owners of bundles 1, 2 and 4 are proposed by kamal999A, matching the issues each member already owns: the boards (#18 to #20) for vickyg-cmd, the database ADR (#23) for FranciscooGarciaa, the framework ADR (#22) for AlecBeausoleil. Each of them confirms or swaps.
@@ -49,7 +68,7 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Real need:** when the product breaks, see in one request which part is down (database, login provider, hook runner) without reading logs.
 - **Why for us:** the product runs as several containers with Docker Compose, so a failure can come from many places. The answer must stay under one second even when a part is unreachable.
 - **Depends on:** Docker Compose, the database, the hooks.
-- **Owner and priority:** vickyg-cmd. Must.
+- **Owner and priority:** kamal999A. Must.
 - **Done when:** one HTTP endpoint reports each dependency separately (at least the database, the login providers and what runs the hooks); a required dependency failing turns the answer into a failing status; it answers within one second even when a dependency hangs; it never shows a secret, a connection string or a stack trace.
 - **How we show it:** stop the database container, then call `/health`: it names the database as failing, within one second.
 - **Main risk:** the login providers are outside services, so a slow one could block the answer: every check needs its own timeout. The Stack C spike showed why the feature matters: `/ping` still said `ok` while the database was down.
@@ -71,7 +90,7 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Real need:** a stolen database must not give access to users' accounts on other services.
 - **Why for us:** the common base makes us store delegated OAuth2 credentials so hooks can run unattended. They are the most sensitive data we hold.
 - **Depends on:** OAuth2 subscription to services, the database. The key itself is handled by SYS-SECRETS.
-- **Owner and priority:** FranciscooGarciaa. Must.
+- **Owner and priority:** AlecBeausoleil. Must.
 - **Done when:** we show what a database copy exposed before encryption; third-party tokens are encrypted with an authenticated cipher, and the evaluator reads only ciphertext in the database; the key lives outside the code, the repository and the database, and how it is provided is documented; no token, clear or encrypted, appears in the logs of a full AREA run; key rotation is documented, including data encrypted with the old key; a token with one byte changed is detected and refused.
 - **How we show it:** read the token column in the database (ciphertext only), then change one byte and run the AREA: the token is refused.
 - **Main risk:** key rotation is a design question we have not tried yet: data encrypted with the old key must stay readable while the key changes. It is close to FranciscooGarciaa's architecture question, and it needs a security evidence note.
@@ -117,7 +136,7 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Real need:** API keys and client secrets never appear in the repository, the images or the logs, and a fresh clone starts from an example file.
 - **Why for us:** at least 5 services, half through OAuth2, means many client secrets shared by 4 people.
 - **Depends on:** Docker Compose.
-- **Owner and priority:** AlecBeausoleil. Must.
+- **Owner and priority:** kamal999A. Must.
 - **Done when:** a secret scan over the current files and the whole git history is clean, or each old secret is documented as revoked, with proof; `.env.example` lists every required setting, with a description and a harmless placeholder; a fresh clone set up from that file starts the product, and the evaluator does it; secrets reach the containers through the environment, never through committed files or built images; no secret appears in any log, and the evaluator searches the logs of a full run.
 - **How we show it:** run the secret scanner on the history, start the product from a fresh clone and `.env.example`, then search the logs for a secret.
 - **Main risk:** one secret pushed by mistake stays in the history forever and has to be revoked. Every stack spike already kept `.env` out of git and committed only `.env.example`.
@@ -128,7 +147,7 @@ The customer quotes come from the catalogue. The real need is our own reading of
 - **Real need:** we learn when a library we use has a known vulnerability, and a serious one blocks the contribution.
 - **Why for us:** we have three codebases (server, web, mobile), each with its own dependencies, and the common base already requires CI on every contribution.
 - **Depends on:** CI.
-- **Owner and priority:** AlecBeausoleil. Must.
+- **Owner and priority:** vickyg-cmd. Must.
 - **Done when:** a dependency scan runs on every contribution, for the server and both clients; a stated severity threshold blocks the contribution, shown in the CI history or caused live with a known vulnerable dependency; the latest report can be opened, and we can explain its most serious open finding; accepted findings are written down with the reason and what protects us; we can explain how a newly published vulnerability reaches us.
 - **How we show it:** open a pull request that adds a known vulnerable package: the check turns red and the merge is blocked.
 - **Main risk:** a threshold on everything blocks every build. In the Stack C spike, Trivy found 90 vulnerabilities in the Android build tools and 0 in what the app ships, so the threshold applies to shipped dependencies only. The Stack B scan also failed once because Maven Central blocked too many requests, so the CI keeps a dependency cache. It needs a security evidence note.
