@@ -106,6 +106,8 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
           pkg-types: library
+          format: table
+          output: trivy-server.txt
 
       - name: Scan web
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -116,6 +118,8 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
           pkg-types: library
+          format: table
+          output: trivy-web.txt
 
       - name: Scan mobile
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -126,3 +130,13 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
           pkg-types: library
+          format: table
+          output: trivy-mobile.txt
+
+      # Upload reports even when a scan fails so the latest findings are always accessible.
+      - name: Upload scan reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-reports
+          path: trivy-*.txt
