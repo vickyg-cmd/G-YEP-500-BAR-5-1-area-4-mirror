@@ -1,9 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { InMemorySessionsRepository } from '../../src/auth/in-memory-sessions.repository.js';
 import { PostgresSessionsRepository } from '../../src/auth/postgres-sessions.repository.js';
 import type { SessionsRepository } from '../../src/auth/sessions.repository.js';
 import { CreateUsers20261128000000 } from '../../src/migrations/20261128000000-CreateUsers.js';
 import { CreateSessionsAndWorkflows20261130000000 } from '../../src/migrations/20261130000000-CreateSessionsAndWorkflows.js';
+import { CreateRuns20261205000000 } from '../../src/migrations/20261205000000-CreateRuns.js';
+import { InMemoryRunsRepository } from '../../src/runs/in-memory-runs.repository.js';
+import { PostgresRunsRepository } from '../../src/runs/postgres-runs.repository.js';
+import type { Run, RunsRepository } from '../../src/runs/runs.repository.js';
+import { CreateServiceTokens20261206000000 } from '../../src/migrations/20261206000000-CreateServiceTokens.js';
+import { CreateHandledEvents20261211000000 } from '../../src/migrations/20261211000000-CreateHandledEvents.js';
+import type { HandledEventsRepository } from '../../src/hooks/handled-events.repository.js';
+import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
+import { PostgresHandledEventsRepository } from '../../src/hooks/postgres-handled-events.repository.js';
+import { InMemoryServiceTokensRepository } from '../../src/oauth/in-memory-service-tokens.repository.js';
+import { PostgresServiceTokensRepository } from '../../src/oauth/postgres-service-tokens.repository.js';
+import type { ServiceTokensRepository } from '../../src/oauth/service-tokens.repository.js';
 import { InMemoryUsersRepository } from '../../src/users/in-memory-users.repository.js';
 import { PostgresUsersRepository } from '../../src/users/postgres-users.repository.js';
 import {
@@ -30,6 +43,9 @@ interface Repositories {
   users: UsersRepository;
   sessions: SessionsRepository;
   workflows: WorkflowsRepository;
+  runs: RunsRepository;
+  serviceTokens: ServiceTokensRepository;
+  handledEvents: HandledEventsRepository;
 }
 
 const DEFINITION: WorkflowDefinition = {
@@ -96,6 +112,9 @@ function connect(username?: string, password?: string) {
     migrations: [
       CreateUsers20261128000000,
       CreateSessionsAndWorkflows20261130000000,
+      CreateRuns20261205000000,
+      CreateServiceTokens20261206000000,
+      CreateHandledEvents20261211000000,
     ],
   });
 }
@@ -107,6 +126,9 @@ const versions: [string, () => Repositories, boolean][] = [
       users: new InMemoryUsersRepository(),
       sessions: new InMemorySessionsRepository(),
       workflows: new InMemoryWorkflowsRepository(),
+      runs: new InMemoryRunsRepository(),
+      serviceTokens: new InMemoryServiceTokensRepository(),
+      handledEvents: new InMemoryHandledEventsRepository(),
     }),
     true,
   ],
@@ -116,6 +138,9 @@ const versions: [string, () => Repositories, boolean][] = [
       users: new PostgresUsersRepository(database),
       sessions: new PostgresSessionsRepository(database),
       workflows: new PostgresWorkflowsRepository(database),
+      runs: new PostgresRunsRepository(database),
+      serviceTokens: new PostgresServiceTokensRepository(database),
+      handledEvents: new PostgresHandledEventsRepository(database),
     }),
     isTestDatabaseConfigured,
   ],
@@ -366,6 +391,161 @@ describe.each(versions)('the %s repositories', (version, create, enabled) => {
       const enabled = await repositories.workflows.listEnabledWorkflows();
       expect(enabled.map((workflow) => workflow.id)).toEqual([bobs.id]);
       expect(enabled[0]!.definition).toEqual(DEFINITION);
+    });
+  });
+
+  describe.runIf(enabled)('runs', () => {
+    async function aWorkflow() {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const workflow = await repositories.workflows.createWorkflow({
+        ownerId: ana.id,
+        name: 'Ana',
+        definition: DEFINITION,
+      });
+      return workflow.id;
+    }
+
+    function running(workflowId: string, startedAt: string): Run {
+      return {
+        id: randomUUID(),
+        workflowId,
+        startedAt: new Date(startedAt),
+        finishedAt: undefined,
+        outcome: 'running',
+        nodes: [],
+      };
+    }
+
+    function finished(
+      run: Run,
+      outcome: 'succeeded' | 'failed',
+      seconds: number,
+    ): Run {
+      return {
+        ...run,
+        outcome,
+        finishedAt: new Date(run.startedAt.getTime() + seconds * 1000),
+        nodes: [
+          { nodeId: 'trigger', input: {}, output: { weekday: 'Monday' } },
+          {
+            nodeId: 'reaction_1',
+            input: { content: 'Water', due: 'today' },
+            output: {},
+            ...(outcome === 'failed' ? { error: 'Service is down' } : {}),
+          },
+        ],
+        condition: { result: true },
+      };
+    }
+
+    it('gives back a finished run exactly, most recent first', async () => {
+      const workflowId = await aWorkflow();
+      const older = running(workflowId, '2026-12-01T10:00:00Z');
+      const newer = running(workflowId, '2026-12-02T10:00:00Z');
+      await repositories.runs.saveRun(older);
+      await repositories.runs.saveRun(newer);
+      await repositories.runs.saveRun(finished(older, 'failed', 4));
+
+      await expect(
+        repositories.runs.listRunsOfWorkflow(workflowId),
+      ).resolves.toEqual([newer, finished(older, 'failed', 4)]);
+    });
+
+    it('never overwrites a finished run', async () => {
+      const workflowId = await aWorkflow();
+      const run = running(workflowId, '2026-12-01T10:00:00Z');
+      await repositories.runs.saveRun(finished(run, 'succeeded', 1));
+
+      await expect(
+        repositories.runs.saveRun(finished(run, 'failed', 2)),
+      ).rejects.toThrow('already finished');
+      await expect(
+        repositories.runs.listRunsOfWorkflow(workflowId),
+      ).resolves.toEqual([finished(run, 'succeeded', 1)]);
+    });
+
+    it('counts the runs of each workflow and adds up their time', async () => {
+      const workflowId = await aWorkflow();
+      await expect(repositories.runs.summarizeRuns()).resolves.toEqual([]);
+
+      const at = '2026-12-01T10:00:00Z';
+      await repositories.runs.saveRun(
+        finished(running(workflowId, at), 'succeeded', 2),
+      );
+      await repositories.runs.saveRun(
+        finished(running(workflowId, at), 'failed', 4.5),
+      );
+      await repositories.runs.saveRun(running(workflowId, at));
+
+      await expect(repositories.runs.summarizeRuns()).resolves.toEqual([
+        {
+          workflowId,
+          running: 1,
+          succeeded: 1,
+          failed: 1,
+          durationSeconds: 6.5,
+        },
+      ]);
+    });
+  });
+
+  describe.runIf(enabled)('handled events', () => {
+    it('is new once for each workflow', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const [first, second] = await Promise.all(
+        ['A', 'B'].map((name) =>
+          repositories.workflows.createWorkflow({
+            ownerId: ana.id,
+            name,
+            definition: DEFINITION,
+          }),
+        ),
+      );
+      const record = (workflowId: string, event: string) =>
+        repositories.handledEvents.recordIfNew(workflowId, event);
+
+      await expect(record(first!.id, 'x')).resolves.toBe(true);
+      await expect(record(first!.id, 'x')).resolves.toBe(false);
+      await expect(record(first!.id, 'y')).resolves.toBe(true);
+      await expect(record(second!.id, 'x')).resolves.toBe(true);
+    });
+  });
+
+  describe.runIf(enabled)('service tokens', () => {
+    it('gives back the bytes, one token per user and service', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const bob = await repositories.users.createUser('bob@example.com', HASH);
+      const token = {
+        userId: ana.id,
+        serviceId: 'github',
+        encryptedToken: Buffer.from([0, 1, 2, 255]),
+        expiresAt: undefined,
+      };
+      const newer = {
+        ...token,
+        encryptedToken: Buffer.from('newer'),
+        expiresAt: new Date('2027-01-01T00:00:00Z'),
+      };
+
+      await repositories.serviceTokens.saveToken(token);
+      await expect(
+        repositories.serviceTokens.findToken(ana.id, 'github'),
+      ).resolves.toEqual(token);
+      await repositories.serviceTokens.saveToken(newer);
+      await repositories.serviceTokens.saveToken({
+        ...token,
+        serviceId: 'dropbox',
+      });
+
+      await expect(
+        repositories.serviceTokens.findToken(ana.id, 'github'),
+      ).resolves.toEqual(newer);
+      await expect(
+        repositories.serviceTokens.listConnectedServices(ana.id),
+      ).resolves.toEqual(['dropbox', 'github']);
+      await expect(
+        repositories.serviceTokens.findToken(bob.id, 'github'),
+      ).resolves.toBeUndefined();
     });
   });
 });

@@ -25,10 +25,28 @@ export interface Run {
   condition?: RunCondition;
 }
 
+/** The runs of one workflow, counted: what the metrics are made of. */
+export interface WorkflowRunsSummary {
+  workflowId: string;
+  running: number;
+  succeeded: number;
+  failed: number;
+  /** Total time of the finished runs. */
+  durationSeconds: number;
+}
+
+export class RunAlreadyFinishedError extends Error {
+  constructor(id: string) {
+    super(`Run ${id} is already finished`);
+  }
+}
+
 export interface RunsRepository {
   saveRun(run: Run): Promise<void>;
   /** Most recent first. */
   listRunsOfWorkflow(workflowId: string): Promise<Run[]>;
+  /** One entry per workflow that has runs. */
+  summarizeRuns(): Promise<WorkflowRunsSummary[]>;
 }
 
 export const RUNS_REPOSITORY = Symbol('RunsRepository');
