@@ -1,4 +1,4 @@
-import { LayoutList, Workflow } from 'lucide-react';
+import { LayoutList, Plug, Workflow } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { callServer } from '../api/api-client.ts';
 import { AccountMenu } from './AccountMenu.tsx';
@@ -52,6 +52,12 @@ export function AppLayout() {
                     <NavLink to="/workflows" className="nav__link">
                       <LayoutList size={16} aria-hidden="true" />
                       {texts.navigation.workflows}
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink to="/services" className="nav__link">
+                      <Plug size={16} aria-hidden="true" />
+                      {texts.navigation.services}
                     </NavLink>
                   </li>
                   <li>
