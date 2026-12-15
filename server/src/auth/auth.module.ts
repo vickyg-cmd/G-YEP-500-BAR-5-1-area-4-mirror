@@ -24,5 +24,6 @@ import { SESSIONS_REPOSITORY } from './sessions.repository.js';
     // The guard protects every route of the application, not only these.
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
+  exports: [SESSIONS_REPOSITORY],
 })
 export class AuthModule {}

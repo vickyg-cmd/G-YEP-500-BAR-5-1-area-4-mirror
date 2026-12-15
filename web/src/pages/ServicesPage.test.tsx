@@ -1,5 +1,7 @@
 import { screen } from '@testing-library/react';
 import {
+  answerRoute,
+  fakeFetch,
   installFakeServer,
   renderApp,
   VALID_SESSION,
@@ -10,57 +12,52 @@ installFakeServer();
 
 const page = english.servicesPage;
 
+const SERVICES = [
+  { id: 'github', name: 'GitHub', available: true, connected: true },
+  { id: 'todoist', name: 'Todoist', available: true, connected: false },
+  { id: 'notion', name: 'Notion', available: false, connected: false },
+];
+
 describe('the services page', () => {
-  it('shows the title', () => {
+  it('shows the title', async () => {
+    answerRoute('GET /services', 200, SERVICES);
     renderApp('/services', { session: VALID_SESSION });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       page.title,
     );
   });
 
-  it('lists all five services', () => {
+  it('lists services loaded from the server', async () => {
+    answerRoute('GET /services', 200, SERVICES);
     renderApp('/services', { session: VALID_SESSION });
-    for (const name of ['GitHub', 'Todoist', 'Dropbox', 'Notion', 'Timer']) {
-      expect(screen.getByRole('heading', { name, level: 2 })).toBeInTheDocument();
-    }
+    expect(await screen.findByText('GitHub')).toBeInTheDocument();
+    expect(screen.getByText('Todoist')).toBeInTheDocument();
+    expect(screen.getByText('Notion')).toBeInTheDocument();
   });
 
-  it('shows connected services before disconnected ones', () => {
+  it('shows connected badge for connected services', async () => {
+    answerRoute('GET /services', 200, SERVICES);
     renderApp('/services', { session: VALID_SESSION });
-    const headings = screen
-      .getAllByRole('heading', { level: 2 })
-      .map((h) => h.textContent);
-    const githubIndex = headings.indexOf('GitHub');
-    const dropboxIndex = headings.indexOf('Dropbox');
-    expect(githubIndex).toBeLessThan(dropboxIndex);
+    await screen.findByText('GitHub');
+    expect(screen.getByText(page.connected)).toBeInTheDocument();
   });
 
-  it('shows the connected badge for GitHub and Todoist', () => {
+  it('shows a connect button for available but not connected services', async () => {
+    answerRoute('GET /services', 200, SERVICES);
     renderApp('/services', { session: VALID_SESSION });
-    const badges = screen.getAllByText(page.connected);
-    expect(badges).toHaveLength(2);
+    expect(await screen.findByRole('button', { name: page.connect })).toBeInTheDocument();
   });
 
-  it('marks disconnected service buttons as disabled', () => {
+  it('shows unavailable label for services that cannot be connected', async () => {
+    answerRoute('GET /services', 200, SERVICES);
     renderApp('/services', { session: VALID_SESSION });
-    const connectButtons = screen.getAllByRole('button', { name: page.connect });
-    for (const button of connectButtons) {
-      expect(button).toHaveAttribute('aria-disabled', 'true');
-    }
+    await screen.findByText('GitHub');
+    expect(screen.getByText(page.unavailable)).toBeInTheDocument();
   });
 
-  it('marks disconnect buttons as disabled', () => {
+  it('shows an alert when the list cannot be loaded', async () => {
+    fakeFetch.mockRejectedValue(new TypeError('Failed to fetch'));
     renderApp('/services', { session: VALID_SESSION });
-    const disconnectButtons = screen.getAllByRole('button', {
-      name: page.disconnect,
-    });
-    for (const button of disconnectButtons) {
-      expect(button).toHaveAttribute('aria-disabled', 'true');
-    }
-  });
-
-  it('shows Timer as requiring no account', () => {
-    renderApp('/services', { session: VALID_SESSION });
-    expect(screen.getByText(page.noAccount)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 });

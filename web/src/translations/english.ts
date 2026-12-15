@@ -9,9 +9,9 @@ export const english = {
     login: 'Log in',
     register: 'Create an account',
     workflows: 'Workflows',
+    services: 'Services',
     logout: 'Log out',
     createWorkflow: 'Create workflow',
-    services: 'Services',
     activity: 'Activity',
     failedRuns: 'Failed runs',
     myData: 'My data',
@@ -191,42 +191,6 @@ export const english = {
     historyItem: (when: string, outcome: string) => `${when}: ${outcome}`,
     tookTime: (duration: string) => `took ${duration}`,
   },
-  servicesPage: {
-    title: 'Services',
-    description: 'Connect the accounts your workflows act on. Sample screen: not connected yet.',
-    noAccount: 'No account needed',
-    connected: 'Connected',
-    notConnected: 'Not connected',
-    connect: 'Connect',
-    disconnect: 'Disconnect',
-    services: {
-      timer: {
-        about: 'Start a workflow at a fixed rhythm.',
-        nodes: ['When: every N minutes', 'When: every day at a given time (UTC)'],
-      },
-      github: {
-        about: 'Issues and reviews.',
-        nodes: [
-          'When: an issue is assigned to me',
-          'When: a review is requested',
-          'Do: comment on an issue',
-          'Do: create an issue',
-        ],
-      },
-      todoist: {
-        about: 'Turn events into work to do.',
-        nodes: ['When: a task is completed', 'Do: create a task', 'Do: mark a task as done'],
-      },
-      dropbox: {
-        about: 'Documents.',
-        nodes: ['When: a new file appears', 'Do: upload a text file'],
-      },
-      notion: {
-        about: 'Keep a log in a database.',
-        nodes: ['When: a new row', 'Do: add a row'],
-      },
-    },
-  },
   activityPage: {
     sampleNames: ['Triage a bug assigned to me', 'Daily planning task'],
     title: 'Activity',
@@ -291,19 +255,36 @@ export const english = {
   },
   myDataPage: {
     title: 'My data',
-    description: 'See what AREA holds about you, download it, or delete your account. Sample screen: nothing happens yet.',
-    stored: 'What we store',
-    items: [
-      { what: 'Email and password hash', why: 'To log you in' },
-      { what: 'Access to connected services', why: 'Encrypted, to run your workflows' },
-      { what: 'Run records', why: 'To show history. Retention period to be decided' },
-    ],
-    exportTitle: 'Export my data',
-    exportText: 'A machine-readable file (JSON).',
-    download: 'Download',
+    description: 'Download what AREA holds about you, or delete your account.',
+    exportTitle: 'Download my data',
+    exportText:
+      'A JSON file with your account, your workflows, their runs and the services you connected. It holds no password and no access key.',
+    exportButton: 'Download my data',
+    exportFailed: 'Your data could not be downloaded. Please try again.',
     deleteTitle: 'Delete my account',
-    deleteText: 'Removes your data and revokes access to your services. This cannot be undone.',
-    deleteButton: 'Delete account',
+    deleteText:
+      'Deletes your account, workflows and runs, and ends the access of AREA to your services. It cannot be undone.',
+    deleteButton: 'Delete my account',
+    typeEmail: (email: string) => `Type ${email} to confirm`,
+    confirmDelete: 'Delete for ever',
+    cancel: 'Cancel',
+    deleteFailed: 'Your account could not be deleted. Please try again.',
+  },
+  accountDeletedPage: {
+    title: 'Account deleted',
+    text: 'Your account and its data have been deleted.',
+    notRevoked: (services: string) =>
+      `We deleted our access keys, but these services did not confirm: ${services}. To be sure, remove AREA in their settings.`,
+    linkToRegister: 'Create a new account',
+  },
+  servicesPage: {
+    title: 'Connected services',
+    description: 'Connect the services you use to let your workflows access them.',
+    connect: 'Connect',
+    connected: 'Connected',
+    unavailable: 'Not available',
+    connectSuccess: 'Service connected successfully.',
+    connectError: 'The connection failed. Please try again.',
   },
   notFoundPage: {
     title: 'Page not found',

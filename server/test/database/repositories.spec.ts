@@ -32,9 +32,7 @@ import type { WorkflowsRepository } from '../../src/workflows/workflows.reposito
 // tell them apart. The PostgreSQL ones run only when a test database is
 // configured, so `npm test` needs no database:
 //
-//   DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
-//   DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=… \
-//   DB_USER=area_server DB_PASSWORD=… npx vitest run test/database
+//   node --env-file=../.env node_modules/vitest/vitest.mjs run
 //
 // The tables are created as the migration user, and the repositories use the
 // limited server user, as in production: a missing right shows up here.
@@ -95,7 +93,7 @@ const DEFINITION: WorkflowDefinition = {
 const HASH = 'not-a-real-hash';
 
 const isTestDatabaseConfigured = Boolean(
-  process.env.DB_HOST && process.env.TEST_DB_NAME,
+  process.env.TEST_DB_HOST && process.env.TEST_DB_NAME,
 );
 
 let migrations: DataSource;
@@ -104,7 +102,8 @@ let database: DataSource;
 function connect(username?: string, password?: string) {
   return new DataSource({
     type: 'postgres',
-    host: process.env.DB_HOST,
+    // DB_HOST, moved there by test/setup.ts.
+    host: process.env.TEST_DB_HOST,
     port: Number(process.env.DB_PORT ?? 5432),
     username,
     password,
@@ -489,6 +488,93 @@ describe.each(versions)('the %s repositories', (version, create, enabled) => {
     });
   });
 
+  describe.runIf(enabled)('deleting the data of a user (SEC-GDPR)', () => {
+    async function createAccount(email: string) {
+      const user = await repositories.users.createUser(email, HASH);
+      const workflow = await repositories.workflows.createWorkflow({
+        ownerId: user.id,
+        name: 'W',
+        definition: DEFINITION,
+      });
+      const run = (startedAt: Date) =>
+        repositories.runs.saveRun({
+          id: randomUUID(),
+          workflowId: workflow.id,
+          startedAt,
+          finishedAt: startedAt,
+          outcome: 'succeeded',
+          nodes: [],
+        });
+      await run(new Date('2026-01-01T00:00:00Z'));
+      await run(new Date('2026-06-01T00:00:00Z'));
+      await repositories.sessions.saveSession({
+        tokenHash: email,
+        userId: user.id,
+        expiresAt: new Date('2030-01-01T00:00:00Z'),
+      });
+      await repositories.serviceTokens.saveToken({
+        userId: user.id,
+        serviceId: 'github',
+        encryptedToken: Buffer.from('x'),
+        expiresAt: undefined,
+      });
+      const count = async () => [
+        (await repositories.users.findUserById(user.id)) ? 1 : 0,
+        (await repositories.sessions.findSessionByTokenHash(email)) ? 1 : 0,
+        (await repositories.workflows.listWorkflowsOfOwner(user.id)).length,
+        (await repositories.runs.listRunsOfWorkflow(workflow.id)).length,
+        (await repositories.serviceTokens.listConnectedServices(user.id))
+          .length,
+      ];
+      return { user, workflow, count };
+    }
+
+    it('deletes what it is asked to, of this user only', async () => {
+      const ana = await createAccount('ana@example.com');
+      const bob = await createAccount('bob@example.com');
+
+      await repositories.runs.deleteRunsOfWorkflow(ana.workflow.id);
+      await repositories.serviceTokens.deleteTokensOfUser(ana.user.id);
+      await repositories.sessions.deleteSessionsOfUser(ana.user.id);
+      await repositories.workflows.deleteWorkflowsOfOwner(ana.user.id);
+      await expect(ana.count()).resolves.toEqual([1, 0, 0, 0, 0]);
+      await repositories.users.deleteUser(ana.user.id);
+
+      await expect(ana.count()).resolves.toEqual([0, 0, 0, 0, 0]);
+      await expect(bob.count()).resolves.toEqual([1, 1, 1, 2, 1]);
+    });
+
+    it('deletes the runs started before a date, and counts them', async () => {
+      const ana = await createAccount('ana@example.com');
+
+      await expect(
+        repositories.runs.deleteRunsStartedBefore(
+          new Date('2026-03-01T00:00:00Z'),
+        ),
+      ).resolves.toBe(1);
+
+      await expect(ana.count()).resolves.toEqual([1, 1, 1, 1, 1]);
+    });
+
+    // In memory, AccountService deletes each part.
+    it.runIf(version === 'PostgreSQL')(
+      'takes everything with the user, even without asking',
+      async () => {
+        const ana = await createAccount('ana@example.com');
+        await repositories.handledEvents.recordIfNew(ana.workflow.id, 'x');
+
+        await repositories.users.deleteUser(ana.user.id);
+
+        await expect(ana.count()).resolves.toEqual([0, 0, 0, 0, 0]);
+        await expect(
+          database.query('SELECT 1 FROM handled_events WHERE workflow_id = $1', [
+            ana.workflow.id,
+          ]),
+        ).resolves.toEqual([]);
+      },
+    );
+  });
+
   describe.runIf(enabled)('handled events', () => {
     it('is new once for each workflow', async () => {
       const ana = await repositories.users.createUser('ana@example.com', HASH);
@@ -512,6 +598,29 @@ describe.each(versions)('the %s repositories', (version, create, enabled) => {
   });
 
   describe.runIf(enabled)('service tokens', () => {
+    it('replaces the bytes of a token, unless it changed meanwhile', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const token = {
+        userId: ana.id,
+        serviceId: 'github',
+        encryptedToken: Buffer.from('old key'),
+        expiresAt: new Date('2027-01-01T00:00:00Z'),
+      };
+      const moved = { ...token, encryptedToken: Buffer.from('new key') };
+      await repositories.serviceTokens.saveToken(token);
+
+      for (const bytes of ['new key', 'too late']) {
+        await repositories.serviceTokens.replaceEncryptedToken(
+          token,
+          Buffer.from(bytes),
+        );
+      }
+
+      await expect(repositories.serviceTokens.listAllTokens()).resolves.toEqual(
+        [moved],
+      );
+    });
+
     it('gives back the bytes, one token per user and service', async () => {
       const ana = await repositories.users.createUser('ana@example.com', HASH);
       const bob = await repositories.users.createUser('bob@example.com', HASH);

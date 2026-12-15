@@ -10,9 +10,9 @@ export const spanish: Texts = {
     login: 'Iniciar sesión',
     register: 'Crear una cuenta',
     workflows: 'Flujos de trabajo',
+    services: 'Servicios',
     logout: 'Cerrar sesión',
     createWorkflow: 'Crear flujo',
-    services: 'Servicios',
     activity: 'Actividad',
     failedRuns: 'Fallidas',
     myData: 'Mis datos',
@@ -192,42 +192,6 @@ export const spanish: Texts = {
     historyItem: (when: string, outcome: string) => `${when}: ${outcome}`,
     tookTime: (duration: string) => `duró ${duration}`,
   },
-  servicesPage: {
-    title: 'Servicios',
-    description: 'Conecta las cuentas sobre las que actúan tus flujos. Pantalla de muestra: aún sin conexión.',
-    noAccount: 'No necesita cuenta',
-    connected: 'Conectado',
-    notConnected: 'Sin conectar',
-    connect: 'Conectar',
-    disconnect: 'Desconectar',
-    services: {
-      timer: {
-        about: 'Inicia un flujo con un ritmo fijo.',
-        nodes: ['Cuando: cada N minutos', 'Cuando: cada día a una hora dada (UTC)'],
-      },
-      github: {
-        about: 'Incidencias y revisiones.',
-        nodes: [
-          'Cuando: me asignan una incidencia',
-          'Cuando: me piden una revisión',
-          'Hacer: comentar una incidencia',
-          'Hacer: crear una incidencia',
-        ],
-      },
-      todoist: {
-        about: 'Convierte eventos en tareas pendientes.',
-        nodes: ['Cuando: se completa una tarea', 'Hacer: crear una tarea', 'Hacer: marcar una tarea como hecha'],
-      },
-      dropbox: {
-        about: 'Documentos.',
-        nodes: ['Cuando: aparece un archivo nuevo', 'Hacer: subir un archivo de texto'],
-      },
-      notion: {
-        about: 'Guarda un registro en una base de datos.',
-        nodes: ['Cuando: hay una fila nueva', 'Hacer: añadir una fila'],
-      },
-    },
-  },
   activityPage: {
     sampleNames: ['Clasificar un error que me asignan', 'Tarea de planificación diaria'],
     title: 'Actividad',
@@ -292,19 +256,36 @@ export const spanish: Texts = {
   },
   myDataPage: {
     title: 'Mis datos',
-    description: 'Mira qué guarda AREA sobre ti, descárgalo o borra tu cuenta. Pantalla de muestra: aún no hace nada.',
-    stored: 'Qué guardamos',
-    items: [
-      { what: 'Correo y hash de la contraseña', why: 'Para iniciar tu sesión' },
-      { what: 'Acceso a los servicios conectados', why: 'Cifrado, para ejecutar tus flujos' },
-      { what: 'Registro de ejecuciones', why: 'Para mostrar el historial. Plazo de conservación por decidir' },
-    ],
-    exportTitle: 'Exportar mis datos',
-    exportText: 'Un archivo legible por máquina (JSON).',
-    download: 'Descargar',
-    deleteTitle: 'Borrar mi cuenta',
-    deleteText: 'Borra tus datos y revoca el acceso a tus servicios. No se puede deshacer.',
-    deleteButton: 'Borrar la cuenta',
+    description: 'Descarga lo que AREA guarda sobre ti o elimina tu cuenta.',
+    exportTitle: 'Descargar mis datos',
+    exportText:
+      'Un archivo JSON con tu cuenta, tus flujos de trabajo, sus ejecuciones y los servicios que conectaste. No contiene contraseñas ni claves de acceso.',
+    exportButton: 'Descargar mis datos',
+    exportFailed: 'No se pudieron descargar tus datos. Por favor, inténtalo de nuevo.',
+    deleteTitle: 'Eliminar mi cuenta',
+    deleteText:
+      'Elimina tu cuenta, tus flujos de trabajo y sus ejecuciones, y retira el acceso de AREA a tus servicios. No se puede deshacer.',
+    deleteButton: 'Eliminar mi cuenta',
+    typeEmail: (email: string) => `Escribe ${email} para confirmar`,
+    confirmDelete: 'Eliminar para siempre',
+    cancel: 'Cancelar',
+    deleteFailed: 'No se pudo eliminar tu cuenta. Por favor, inténtalo de nuevo.',
+  },
+  accountDeletedPage: {
+    title: 'Cuenta eliminada',
+    text: 'Tu cuenta y sus datos se han eliminado.',
+    notRevoked: (services: string) =>
+      `Hemos borrado nuestras claves de acceso, pero estos servicios no lo confirmaron: ${services}. Para mayor seguridad, retira AREA en sus ajustes.`,
+    linkToRegister: 'Crear una cuenta nueva',
+  },
+  servicesPage: {
+    title: 'Servicios conectados',
+    description: 'Conecta los servicios que usas para que tus flujos de trabajo puedan acceder a ellos.',
+    connect: 'Conectar',
+    connected: 'Conectado',
+    unavailable: 'No disponible',
+    connectSuccess: 'Servicio conectado con éxito.',
+    connectError: 'La conexión falló. Por favor, inténtalo de nuevo.',
   },
   notFoundPage: {
     title: 'Página no encontrada',

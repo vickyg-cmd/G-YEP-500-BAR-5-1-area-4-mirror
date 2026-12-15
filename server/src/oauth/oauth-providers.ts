@@ -14,6 +14,19 @@ export interface OAuthProvider {
   clientAuthentication: 'body' | 'basic';
   tokenBody: 'form' | 'json';
   tokenHeaders?: Record<string, string>;
+  /** How to end the access the user gave us, when they delete their account. */
+  revocation: Revocation;
+}
+
+export interface Revocation {
+  method: 'POST' | 'DELETE';
+  /** "{client_id}" is replaced. */
+  url: string;
+  /** "basic": our client id and secret. "bearer": the token itself. */
+  authentication: 'basic' | 'bearer';
+  /** How the token is sent, unless it is already in the Authorization header. */
+  body?: { format: 'json' | 'form'; field: string };
+  headers?: Record<string, string>;
 }
 
 export const OAUTH_PROVIDERS: readonly OAuthProvider[] = [
@@ -25,6 +38,14 @@ export const OAUTH_PROVIDERS: readonly OAuthProvider[] = [
     scope: 'repo',
     clientAuthentication: 'body',
     tokenBody: 'form',
+    // The whole grant: every token GitHub gave us for this user.
+    revocation: {
+      method: 'DELETE',
+      url: 'https://api.github.com/applications/{client_id}/grant',
+      authentication: 'basic',
+      body: { format: 'json', field: 'access_token' },
+      headers: { Accept: 'application/vnd.github+json' },
+    },
   },
   {
     id: 'dropbox',
@@ -36,6 +57,11 @@ export const OAUTH_PROVIDERS: readonly OAuthProvider[] = [
     extraAuthorizeParameters: { token_access_type: 'offline' },
     clientAuthentication: 'body',
     tokenBody: 'form',
+    revocation: {
+      method: 'POST',
+      url: 'https://api.dropboxapi.com/2/auth/token/revoke',
+      authentication: 'bearer',
+    },
   },
   {
     id: 'notion',
@@ -47,6 +73,13 @@ export const OAUTH_PROVIDERS: readonly OAuthProvider[] = [
     clientAuthentication: 'basic',
     tokenBody: 'json',
     tokenHeaders: { 'Notion-Version': '2022-06-28' },
+    revocation: {
+      method: 'POST',
+      url: 'https://api.notion.com/v1/oauth/revoke',
+      authentication: 'basic',
+      body: { format: 'json', field: 'token' },
+      headers: { 'Notion-Version': '2026-03-11' },
+    },
   },
   {
     id: 'todoist',
@@ -56,6 +89,12 @@ export const OAUTH_PROVIDERS: readonly OAuthProvider[] = [
     scope: 'data:read_write',
     clientAuthentication: 'body',
     tokenBody: 'form',
+    revocation: {
+      method: 'POST',
+      url: 'https://api.todoist.com/api/v1/revoke',
+      authentication: 'basic',
+      body: { format: 'form', field: 'token' },
+    },
   },
 ];
 

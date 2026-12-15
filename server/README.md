@@ -46,9 +46,10 @@ curl localhost:8080/ping    # {"status":"ok"}
    psql -U postgres -c "CREATE DATABASE area;"
    psql -U postgres -c "CREATE DATABASE area_test;"
    ```
-3. Create the limited server user (requires the `area` database to exist):
+3. Create the limited server user, with its rights on both databases:
    ```sh
    psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
+   psql -U postgres -v DB_PASSWORD=change_me -d area_test -f database/init-db-user.sql
    ```
 
 ### Migrations
@@ -75,7 +76,7 @@ npm run migration:run
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
 | `runs` | one row per run: its workflow, start and end, outcome, and what each node received and produced | `PostgresRunsRepository` |
 | `handled_events` | the events each workflow already handled, so a restart does not run them again | `PostgresHandledEventsRepository` |
-| `service_tokens` | the OAuth2 tokens of each user for each connected service, as bytes (**not encrypted yet**, #132) | `PostgresServiceTokensRepository` |
+| `service_tokens` | the OAuth2 tokens of each user for each connected service, encrypted ([how](../docs/token-encryption.md)) | `PostgresServiceTokensRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
@@ -84,12 +85,18 @@ Without `DB_HOST`, the server keeps everything in memory instead (`src/database/
 The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
 
 ```sh
-DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
-DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=<password> \
-DB_USER=area_server DB_PASSWORD=<password> npx vitest run test/database
+docker compose up -d db
+node --env-file=../.env node_modules/vitest/vitest.mjs run
 ```
 
-They create the tables as the migration user and use the limited `area_server` user, as in production, so `area_server` needs its rights on `area_test` (#110).
+They create the tables as the migration user and use the limited `area_server` user, as in production. No test can reach the real database, even with `DB_HOST` set: `test/setup.ts` hides it, and refuses a `TEST_DB_NAME` equal to `DB_NAME`.
+
+Docker Compose creates `area_test` in a new volume. In a volume made before, create it once:
+
+```sh
+docker compose up -d db
+docker compose exec db bash /docker-entrypoint-initdb.d/01-init-db-user.sh
+```
 
 ### Convention: foreign keys
 
@@ -108,6 +115,8 @@ This is required by the SEC-GDPR feature. If a table must survive its user being
 | `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 15 or longer than 128 characters, unknown field) |
 | `POST /auth/login` `{ "email", "password" }` | no | `200 { token, expiresAt }`, or `401 Invalid email or password` |
 | `GET /auth/me` | yes | `200 { id, email }` |
+| `GET /auth/me/export` | yes | `200`: all the data of the user as a JSON file, without any secret |
+| `DELETE /auth/me` | yes | `200 { notRevoked }`: the account and all its data are deleted, and its access to each service revoked. `notRevoked` lists the services that did not confirm |
 | `POST /auth/logout` | yes | `204`: this token stops working, the other devices stay logged in |
 
 A session is sent as `Authorization: Bearer <token>` and lasts 7 days. Every route needs one unless it is marked `@PublicRoute()`, so a new route is protected by default. Passwords are hashed with argon2id ([research 01](../docs/research/01-password-hashing.md)), and only the SHA-256 of each token is stored ([research 02](../docs/research/02-session-token.md)).
@@ -123,9 +132,11 @@ curl -i localhost:8080/auth/me                                   # 401
 curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 ```
 
+Run records are deleted after `RUN_RETENTION_IN_DAYS` days (90 by default). What is stored about a user, why and for how long: [data inventory](../docs/data-inventory.md).
+
 ## Connecting a service (OAuth2)
 
-> **Tokens are not encrypted yet (#132).** Connect test accounts only.
+With a database, the server needs `TOKEN_ENCRYPTION_KEY` in `.env` to encrypt the tokens (`openssl rand -base64 32`), and does not start without it. How, and how to change the key: [token encryption](../docs/token-encryption.md).
 
 A service can be connected when the server has `<SERVICE>_CLIENT_ID` and `<SERVICE>_CLIENT_SECRET` (`GITHUB`, `DROPBOX`, `NOTION`, `TODOIST`). Register each app with the callback address `<OAUTH_CALLBACK_BASE_ADDRESS>/oauth/<service>/callback`, by default `http://localhost:<PORT>/oauth/<service>/callback`.
 

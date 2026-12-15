@@ -1,4 +1,6 @@
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { hideQueryValues } from './hide-query-values.js';
 
 export const DatabaseModule = TypeOrmModule.forRootAsync({
   useFactory: () => ({
@@ -11,4 +13,6 @@ export const DatabaseModule = TypeOrmModule.forRootAsync({
     synchronize: false,
     entities: [],
   }),
+  dataSourceFactory: (options) =>
+    hideQueryValues(new DataSource(options!)).initialize(),
 });
