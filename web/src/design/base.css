@@ -34,8 +34,11 @@ h3 {
 h1 {
   width: fit-content;
   max-width: 100%;
-  padding: 0 var(--space-1);
-  background: linear-gradient(transparent 66%, var(--color-title-mark) 66%);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-title-mark);
+  text-decoration-thickness: 0.36em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.22em;
   font-size: var(--text-2xl);
   font-weight: var(--weight-bold);
   letter-spacing: -0.02em;

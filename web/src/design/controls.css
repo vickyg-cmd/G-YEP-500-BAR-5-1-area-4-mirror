@@ -134,7 +134,7 @@ select {
   padding: 0 var(--space-4);
   background: var(--color-surface);
   border: 2px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: var(--text-base);
   transition:
     border-color var(--duration-fast) var(--ease-out),

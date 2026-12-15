@@ -2,7 +2,8 @@ import { Workflow as WorkflowIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { ServiceIcon } from '../components/ServiceIcon.tsx';
 import { useTexts } from '../translations/use-texts.ts';
-import { formatDate } from './format-date.ts';
+import { useState } from 'react';
+import { formatDate, formatRelative } from './format-date.ts';
 import { serviceOf } from './node-names.ts';
 import { useServerData } from './use-server-data.ts';
 import type { Run, Workflow, WorkflowSummary } from './workflow-types.ts';
@@ -22,6 +23,7 @@ export function WorkflowRow({
   onChange: (workflow: WorkflowSummary) => void;
 }) {
   const texts = useTexts();
+  const [now] = useState(() => Date.now());
   const path = `/workflows/${workflow.id}`;
   const [details] = useServerData<Workflow>(path);
   const [runs] = useServerData<Run[]>(`${path}/runs`);
@@ -63,10 +65,17 @@ export function WorkflowRow({
       <div className="workflow-row__side">
         {runs.status === 'loaded' && (
           <span className="workflow-row__last">
-            {texts.workflowsPage.lastRun}
-            <span className={`badge badge--${lastRun ? TONES[lastRun.outcome] : 'neutral'}`}>
-              {lastRun ? texts.workflowPage.outcome[lastRun.outcome] : texts.workflowsPage.notYet}
-            </span>
+            <span className="workflow-row__last-label">{texts.workflowsPage.lastRun}</span>
+            {lastRun ? (
+              <span className={`workflow-row__outcome workflow-row__outcome--${TONES[lastRun.outcome]}`}>
+                {texts.workflowPage.outcome[lastRun.outcome]}
+                <time dateTime={lastRun.startedAt}>
+                  {formatRelative(lastRun.startedAt, now, texts.application.locale)}
+                </time>
+              </span>
+            ) : (
+              <span className="workflow-row__outcome">{texts.workflowsPage.notYet}</span>
+            )}
           </span>
         )}
         <WorkflowToggle workflow={workflow} nameId={nameId} onChange={onChange} asSwitch />

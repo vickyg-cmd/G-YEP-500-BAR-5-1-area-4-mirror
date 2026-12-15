@@ -12,26 +12,32 @@ const SERVICES = [
   { id: 'notion', name: 'Notion', state: 'disconnected' },
 ] as const;
 
+const STATE_ORDER = { connected: 0, free: 1, disconnected: 2 };
+
+const SERVICES_IN_ORDER = [...SERVICES].sort(
+  (first, second) => STATE_ORDER[first.state] - STATE_ORDER[second.state],
+);
+
 export function ServicesPage() {
   const texts = useTexts();
   const page = texts.servicesPage;
   return (
     <>
       <PageHeader title={page.title} description={page.description} />
-      <ul className="service-grid">
-        {SERVICES.map((service) => (
-          <li key={service.id} className="card service-card">
-            <div className="service-card__title">
-              <ServiceIcon service={service.id} />
+      <ul className="service-board">
+        {SERVICES_IN_ORDER.map((service) => (
+          <li key={service.id} className={`card service-row service-row--${service.state}`}>
+            <ServiceIcon service={service.id} />
+            <div className="service-row__name">
               <h2>{service.name}</h2>
+              <p className="service-row__about">{page.services[service.id].about}</p>
             </div>
-            <p className="service-card__about">{page.services[service.id].about}</p>
-            <ul className="service-card__nodes">
+            <ul className="service-row__nodes">
               {page.services[service.id].nodes.map((node) => (
                 <li key={node}>{node}</li>
               ))}
             </ul>
-            <div className="service-card__foot">
+            <div className="service-row__foot">
               {service.state === 'free' && <span className="badge badge--neutral">{page.noAccount}</span>}
               {service.state === 'connected' && (
                 <>

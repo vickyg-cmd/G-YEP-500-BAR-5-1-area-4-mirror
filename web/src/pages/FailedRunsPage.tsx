@@ -10,7 +10,7 @@ export function FailedRunsPage() {
       <PageHeader title={page.title} description={page.description} />
       <ul className="workflow-list">
         {page.samples.map((sample) => (
-          <li key={sample.workflow} className="card sample-row">
+          <li key={sample.workflow} className="card sample-row sample-row--danger">
             <div>
               <h2>{sample.workflow}</h2>
               <p>{sample.reason}</p>

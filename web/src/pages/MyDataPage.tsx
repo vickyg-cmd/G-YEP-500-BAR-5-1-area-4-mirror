@@ -27,7 +27,7 @@ export function MyDataPage() {
           {page.download}
         </button>
       </section>
-      <section className="card panel sample-row">
+      <section className="card panel sample-row sample-row--danger">
         <div>
           <h2>{page.deleteTitle}</h2>
           <p>{page.deleteText}</p>
