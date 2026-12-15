@@ -58,6 +58,13 @@ describe('the routes of the web client', () => {
     expect(document.documentElement.lang).toBe('es');
   });
 
+  it('starts in Spanish when the browser is set to Spanish', () => {
+    vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('es-ES');
+    renderApp('/login');
+    expect(document.documentElement.lang).toBe('es');
+    vi.restoreAllMocks();
+  });
+
   it('shows the menu on every page', () => {
     renderApp('/login');
     const menu = screen.getByRole('navigation', {
