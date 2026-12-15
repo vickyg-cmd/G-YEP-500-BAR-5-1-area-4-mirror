@@ -18,7 +18,7 @@ import { SidebarAccount } from './SidebarAccount.tsx';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { useSession } from '../session/session-context.ts';
 import { useTexts } from '../translations/use-texts.ts';
-import { useLanguage } from '../translations/LanguageProvider.tsx';
+import { useLanguage } from '../translations/use-language.ts';
 
 export function AppLayout() {
   const texts = useTexts();
