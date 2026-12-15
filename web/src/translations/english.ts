@@ -9,6 +9,7 @@ export const english = {
     login: 'Log in',
     register: 'Create an account',
     workflows: 'Workflows',
+    services: 'Services',
     logout: 'Log out',
     account: 'Your account',
     signedInAs: 'Signed in as',
@@ -166,6 +167,15 @@ export const english = {
     notRevoked: (services: string) =>
       `We deleted our access keys, but these services did not confirm: ${services}. To be sure, remove AREA in their settings.`,
     linkToRegister: 'Create a new account',
+  },
+  servicesPage: {
+    title: 'Connected services',
+    description: 'Connect the services you use to let your workflows access them.',
+    connect: 'Connect',
+    connected: 'Connected',
+    unavailable: 'Not available',
+    connectSuccess: 'Service connected successfully.',
+    connectError: 'The connection failed. Please try again.',
   },
   notFoundPage: {
     title: 'Page not found',

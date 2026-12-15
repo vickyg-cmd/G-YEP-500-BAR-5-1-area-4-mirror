@@ -10,6 +10,7 @@ export const spanish: Texts = {
     login: 'Iniciar sesión',
     register: 'Crear una cuenta',
     workflows: 'Flujos de trabajo',
+    services: 'Servicios',
     logout: 'Cerrar sesión',
     account: 'Tu cuenta',
     signedInAs: 'Conectado como',
@@ -167,6 +168,15 @@ export const spanish: Texts = {
     notRevoked: (services: string) =>
       `Hemos borrado nuestras claves de acceso, pero estos servicios no lo confirmaron: ${services}. Para mayor seguridad, retira AREA en sus ajustes.`,
     linkToRegister: 'Crear una cuenta nueva',
+  },
+  servicesPage: {
+    title: 'Servicios conectados',
+    description: 'Conecta los servicios que usas para que tus flujos de trabajo puedan acceder a ellos.',
+    connect: 'Conectar',
+    connected: 'Conectado',
+    unavailable: 'No disponible',
+    connectSuccess: 'Servicio conectado con éxito.',
+    connectError: 'La conexión falló. Por favor, inténtalo de nuevo.',
   },
   notFoundPage: {
     title: 'Página no encontrada',

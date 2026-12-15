@@ -13,7 +13,7 @@ Issue #133 (SEC-GDPR). The personal data AREA holds, why, where and for how long
 | Workflows: name, nodes and their parameters, which can hold any text the user wrote | to run them | `workflows`, `workflow_nodes` | the account is deleted |
 | Run records: what each node received and produced, such as the title of an issue or a file name | to show the history and why a run failed | `runs` | **90 days**, or the account is deleted |
 | Service tokens (**not encrypted yet**, #132) | to act on the services the user connected | `service_tokens` | the account is deleted |
-| Events already handled: ids from the services, such as a repository and an issue number | not to run twice for one event | memory of the server | the server restarts |
+| Events already handled: ids from the services, such as a repository and an issue number | not to run twice for one event | `handled_events` | the workflow or the account is deleted |
 | Connection being made: user id and service | to finish connecting a service | memory of the server | 10 minutes after it started, then removed at the next connection or restart |
 
 Outside the database:
@@ -26,7 +26,7 @@ Outside the database:
 
 ## Export
 
-`GET /auth/me/export`, or "Download my data" in the web client, gives the account, the workflows, the run records and the connected services as JSON. It leaves out the password hash, the sessions and the service tokens: whoever got the file could use them.
+`GET /auth/me/export`, or "Download my data" in the web client, gives the account, the workflows, the run records and the connected services as JSON. It leaves out the password hash, the sessions and the service tokens: whoever got the file could use them. It also leaves out the ids of the events already handled, which only serve to not run twice.
 
 ## Deletion
 

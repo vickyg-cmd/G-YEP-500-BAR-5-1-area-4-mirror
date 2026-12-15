@@ -10,6 +10,10 @@ import { InMemoryRunsRepository } from '../../src/runs/in-memory-runs.repository
 import { PostgresRunsRepository } from '../../src/runs/postgres-runs.repository.js';
 import type { Run, RunsRepository } from '../../src/runs/runs.repository.js';
 import { CreateServiceTokens20261206000000 } from '../../src/migrations/20261206000000-CreateServiceTokens.js';
+import { CreateHandledEvents20261211000000 } from '../../src/migrations/20261211000000-CreateHandledEvents.js';
+import type { HandledEventsRepository } from '../../src/hooks/handled-events.repository.js';
+import { InMemoryHandledEventsRepository } from '../../src/hooks/in-memory-handled-events.repository.js';
+import { PostgresHandledEventsRepository } from '../../src/hooks/postgres-handled-events.repository.js';
 import { InMemoryServiceTokensRepository } from '../../src/oauth/in-memory-service-tokens.repository.js';
 import { PostgresServiceTokensRepository } from '../../src/oauth/postgres-service-tokens.repository.js';
 import type { ServiceTokensRepository } from '../../src/oauth/service-tokens.repository.js';
@@ -41,6 +45,7 @@ interface Repositories {
   workflows: WorkflowsRepository;
   runs: RunsRepository;
   serviceTokens: ServiceTokensRepository;
+  handledEvents: HandledEventsRepository;
 }
 
 const DEFINITION: WorkflowDefinition = {
@@ -109,6 +114,7 @@ function connect(username?: string, password?: string) {
       CreateSessionsAndWorkflows20261130000000,
       CreateRuns20261205000000,
       CreateServiceTokens20261206000000,
+      CreateHandledEvents20261211000000,
     ],
   });
 }
@@ -122,6 +128,7 @@ const versions: [string, () => Repositories, boolean][] = [
       workflows: new InMemoryWorkflowsRepository(),
       runs: new InMemoryRunsRepository(),
       serviceTokens: new InMemoryServiceTokensRepository(),
+      handledEvents: new InMemoryHandledEventsRepository(),
     }),
     true,
   ],
@@ -133,6 +140,7 @@ const versions: [string, () => Repositories, boolean][] = [
       workflows: new PostgresWorkflowsRepository(database),
       runs: new PostgresRunsRepository(database),
       serviceTokens: new PostgresServiceTokensRepository(database),
+      handledEvents: new PostgresHandledEventsRepository(database),
     }),
     isTestDatabaseConfigured,
   ],
@@ -554,12 +562,40 @@ describe.each(versions)('the %s repositories', (version, create, enabled) => {
       'takes everything with the user, even without asking',
       async () => {
         const ana = await createAccount('ana@example.com');
+        await repositories.handledEvents.recordIfNew(ana.workflow.id, 'x');
 
         await repositories.users.deleteUser(ana.user.id);
 
         await expect(ana.count()).resolves.toEqual([0, 0, 0, 0, 0]);
+        await expect(
+          database.query('SELECT 1 FROM handled_events WHERE workflow_id = $1', [
+            ana.workflow.id,
+          ]),
+        ).resolves.toEqual([]);
       },
     );
+  });
+
+  describe.runIf(enabled)('handled events', () => {
+    it('is new once for each workflow', async () => {
+      const ana = await repositories.users.createUser('ana@example.com', HASH);
+      const [first, second] = await Promise.all(
+        ['A', 'B'].map((name) =>
+          repositories.workflows.createWorkflow({
+            ownerId: ana.id,
+            name,
+            definition: DEFINITION,
+          }),
+        ),
+      );
+      const record = (workflowId: string, event: string) =>
+        repositories.handledEvents.recordIfNew(workflowId, event);
+
+      await expect(record(first!.id, 'x')).resolves.toBe(true);
+      await expect(record(first!.id, 'x')).resolves.toBe(false);
+      await expect(record(first!.id, 'y')).resolves.toBe(true);
+      await expect(record(second!.id, 'x')).resolves.toBe(true);
+    });
   });
 
   describe.runIf(enabled)('service tokens', () => {

@@ -36,6 +36,8 @@ export interface Occurrence {
    * so the hook scheduler (#62) can skip an event it has already handled.
    */
   id: string;
+  /** When it happened, if the service says so. */
+  happenedAt?: Date | undefined;
   values: PublishedValues;
 }
 
@@ -60,6 +62,11 @@ interface CommonNodeType {
 /** An Action: the trigger of a workflow. */
 export interface TriggerType extends CommonNodeType {
   kind: 'trigger';
+  /**
+   * For an Action that lists what exists (the files of a folder) instead of
+   * what happened: what was there before the workflow starts no run.
+   */
+  skipsOlderEvents?: boolean;
   /** Looks for events. Answers an empty list when nothing happened. */
   execute(
     parameters: Readonly<Record<string, string>>,

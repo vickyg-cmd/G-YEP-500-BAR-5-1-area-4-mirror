@@ -9,6 +9,7 @@ Milestones: Plan **16/11**, MVP **01/12**, Final **03/01** (the first version of
 - **Duration:** working days (Monday to Friday). These are our estimates, not measurements. At the MVP we compare them with what really happened, as the subject asks for an updated plan.
 - **Predecessors:** tasks that must be finished before this one can start.
 - **Owner:** from 17/11, each member owns the tasks of their feature bundle in [feature-selection.md](feature-selection.md): bundle 1 vickyg-cmd, bundle 2 FranciscooGarciaa, bundle 3 kamal999A, bundle 4 AlecBeausoleil. This split is proposed by kamal999A: each owner confirms it or swaps in task P10.
+  From 05/12, for the Final, the assignee of the GitHub issue is the owner, whatever the bundle says (see [Phase 3](#phase-3--final-0212-to-0301)).
 - **Dates:** each task starts as soon as its predecessors are finished and its owner is free.
 - Until the MVP, tasks are small and precise. After the MVP they are larger, because we re-plan them at the MVP with real numbers.
 
@@ -118,51 +119,60 @@ State on 30/11 in the evening, with the issues closed on 01/12 added. "Merged" i
 
 Re-planned on 30/11. Every task lasts between half a day and two days. ENG-ADMIN is no longer selected. The "Task" ids are the ones of the GitHub issues, and "Before" ids of the first version are kept where a task comes from one (a letter marks a part of a split task). These dates are estimates.
 
-| Task | Was | Description | Duration | Predecessors | Owner | Due |
-|---|---|---|---|---|---|---|
-| FIN-01 | M06 | Register the OAuth2 apps and the OIDC provider | 1 d | PM-01 | FranciscooGarciaa | 02/12 |
-| FIN-31 | new | Store run records and handled events in PostgreSQL | 1 d | MVP-13, MVP-08 | kamal999A | 02/12 |
-| FIN-14a | F02a | Service 3: Actions | 1.5 d | PM-01, MVP-07 | vickyg-cmd | 03/12 |
-| FIN-16a | F04a | Service 1 complete | 1.5 d | MVP-12 | AlecBeausoleil | 03/12 |
-| FIN-06 | F14 | SYS-SECRETS complete: history scan and logs | 1 d | MVP-16 | AlecBeausoleil | 04/12 |
-| FIN-11 | M13 | OAuth2 subscription with encrypted tokens | 2 d | FIN-01, MVP-06 | FranciscooGarciaa | 04/12 |
-| FIN-13a | F01a | Service 2: Actions | 1.5 d | PM-01, MVP-07 | kamal999A | 04/12 |
-| FIN-14b | F02b | Service 3: REActions and a real run | 1.5 d | FIN-14a | vickyg-cmd | 04/12 |
-| FIN-07 | F14 | SEC-DEPS complete: report, accepted findings and evidence note | 1 d | MVP-17 | AlecBeausoleil | 07/12 |
-| FIN-13b | F01b | Service 2: REActions and a real run | 1.5 d | FIN-13a | kamal999A | 07/12 |
-| FIN-05 | F09 | SYS-HEALTH complete: login providers and hook runner | 1 d | MVP-14 | AlecBeausoleil | 08/12 |
-| FIN-08a | F08a | SYS-OBS: metrics endpoint | 1.5 d | MVP-13, FIN-31 | vickyg-cmd | 08/12 |
-| FIN-15a | F03a | Service 4: Actions | 1.5 d | PM-01, MVP-07 | FranciscooGarciaa | 08/12 |
-| FIN-08b | F08b | SYS-OBS: dashboard that comes up with the stack | 1.5 d | FIN-08a | vickyg-cmd | 09/12 |
-| FIN-12 | M23 | Web: subscribe to services | 1 d | FIN-11, MVP-07 | AlecBeausoleil | 09/12 |
-| FIN-15b | F03b | Service 4: REActions and a real run | 1.5 d | FIN-15a | FranciscooGarciaa | 09/12 |
-| FIN-17 | M08 | Account confirmation and the rest of local authentication | 2 d | MVP-06 | kamal999A | 09/12 |
-| FIN-02a | F07a | ENG-RETRY: protect a REAction against duplicates while retrying | 1.5 d | MVP-15, FIN-31 | kamal999A | 11/12 |
-| FIN-03 | F13 | ENG-EXT complete: HOWTOCONTRIBUTE and a node added live | 2 d | MVP-07 | AlecBeausoleil | 11/12 |
-| FIN-08c | F08c | SYS-OBS: web views of runs and failures | 2 d | FIN-08a | vickyg-cmd | 11/12 |
-| FIN-18 | F05 | OIDC login on web and mobile | 2 d | FIN-01, MVP-06 | FranciscooGarciaa | 11/12 |
-| FIN-02b | F07b | ENG-RETRY: dead letter store and replay from the web client | 1.5 d | FIN-02a | kamal999A | 14/12 |
-| FIN-16b | F04b | Timer complete and the count of services and components | 1.5 d | FIN-16a, FIN-13b, FIN-14b, FIN-15b | AlecBeausoleil | 14/12 |
-| FIN-09a | F11a | SEC-CRYPTO: encrypt third-party tokens at rest | 1.5 d | FIN-11 | FranciscooGarciaa | 15/12 |
-| FIN-19 | F26, F10 | Mobile: enable and disable workflows, and run history | 2 d | MVP-21 | vickyg-cmd | 15/12 |
-| FIN-09b | F11b | SEC-CRYPTO: key rotation, tamper detection and evidence note | 1.5 d | FIN-09a | FranciscooGarciaa | 16/12 |
-| FIN-21 | — | Both clients usable in two languages | 2 d | MVP-03, MVP-21 | kamal999A | 16/12 |
-| FIN-22 | F16 | Meaningful workflow with four reactions | 2 d | FIN-16b | AlecBeausoleil | 16/12 |
-| FIN-23 | F17 | Full OpenAPI contract tests | 2 d | MVP-22 | vickyg-cmd | 17/12 |
-| FIN-27a | F21a | README: set-up, operation and public API | 1 d | MVP-23 | AlecBeausoleil | 17/12 |
-| FIN-10a | F12a | SEC-GDPR: data inventory and retention | 1.5 d | FIN-09b | FranciscooGarciaa | 18/12 |
-| FIN-20 | F15 | Web builder: data mapping between nodes | 1 d | MVP-19 | kamal999A | 18/12 |
-| FIN-27b | F21b | HOWTOCONTRIBUTE: add a service, an Action, a REAction and a node | 1 d | FIN-03 | AlecBeausoleil | 18/12 |
-| FIN-10b | F12b | SEC-GDPR: export my data from the web client | 1.5 d | FIN-10a | FranciscooGarciaa | 21/12 |
-| FIN-24 | F18 | CI deploys without manual steps and Compose builds the Android app | 2 d | MVP-04, MVP-05 | vickyg-cmd | 21/12 |
-| FIN-27c | F21c | Technical documentation of the model, failures and persistence | 1 d | MVP-23 | AlecBeausoleil | 21/12 |
-| FIN-25 | F19 | WCAG AA audit and fixes: web client | 2 d | FIN-20 | kamal999A | 22/12 |
-| FIN-10c | F12c | SEC-GDPR: account deletion and evidence note | 2 d | FIN-10a | FranciscooGarciaa | 23/12 |
-| FIN-26 | F20 | WCAG AA audit and fixes: mobile client | 2 d | FIN-19 | vickyg-cmd | 23/12 |
-| FIN-28 | F22 | Features document: where each acceptance criterion can be observed | 1 d | FIN-27a, FIN-27b, FIN-27c | kamal999A | 23/12 |
-| FIN-29 | F23 | Final plan, post-mortem, presentation and fallback recording | 2 d | FIN-28 | AlecBeausoleil | 29/12 |
-| FIN-30 | F24 | Final check and demo run-through | 1 d | FIN-29 | AlecBeausoleil | 30/12 |
-| — | F25 | **Final delivery** | — | all of the above | All | 03/01 |
+**Owners updated on 05/12.** The GitHub issues and their assignees decide who owns a task. The "Issue" column names the issue. A task marked "—" has no issue yet: its owner is TODO until someone creates the issue and takes it. Durations, predecessors and due dates are those of 30/11: we did not compute them again for the new owners.
+
+| Task | Was | Description | Duration | Predecessors | Owner | Issue | Due |
+|---|---|---|---|---|---|---|---|
+| FIN-01 | M06 | Register the OAuth2 apps and the OIDC provider | 1 d | PM-01 | TODO | — | 02/12 |
+| FIN-31 | new | Store run records and handled events in PostgreSQL | 1 d | MVP-13, MVP-08 | TODO | — | 02/12 |
+| FIN-14a | F02a | Service 3: Actions | 1.5 d | PM-01, MVP-07 | FranciscooGarciaa | #131 | 03/12 |
+| FIN-16a | F04a | Service 1 complete | 1.5 d | MVP-12 | TODO | — | 03/12 |
+| FIN-06 | F14 | SYS-SECRETS complete: history scan and logs | 1 d | MVP-16 | kamal999A | #137 | 04/12 |
+| FIN-11 | M13 | OAuth2 subscription, with tokens ready to be encrypted (FIN-09a) | 2 d | FIN-01, MVP-06 | vickyg-cmd | #123 | 04/12 |
+| FIN-13a | F01a | Service 2: Actions | 1.5 d | PM-01, MVP-07 | vickyg-cmd | #124 | 04/12 |
+| FIN-14b | F02b | Service 3: REActions and a real run | 1.5 d | FIN-14a | FranciscooGarciaa | #131 | 04/12 |
+| FIN-07 | F14 | SEC-DEPS complete: report, accepted findings and evidence note | 1 d | MVP-17 | vickyg-cmd | #136 | 07/12 |
+| FIN-13b | F01b | Service 2: REActions and a real run | 1.5 d | FIN-13a | vickyg-cmd | #125 | 07/12 |
+| FIN-05 | F09 | SYS-HEALTH complete: login providers and hook runner | 1 d | MVP-14 | kamal999A | #127 | 08/12 |
+| FIN-08a | F08a | SYS-OBS: metrics endpoint | 1.5 d | MVP-13, FIN-31 | vickyg-cmd | #126 | 08/12 |
+| FIN-15a | F03a | Service 4: Actions | 1.5 d | PM-01, MVP-07 | AlecBeausoleil | #134 | 08/12 |
+| FIN-08b | F08b | SYS-OBS: dashboard that comes up with the stack | 1.5 d | FIN-08a | vickyg-cmd | #126 | 09/12 |
+| FIN-12 | M23 | Web: subscribe to services | 1 d | FIN-11, MVP-07 | vickyg-cmd | #123 | 09/12 |
+| FIN-15b | F03b | Service 4: REActions and a real run | 1.5 d | FIN-15a | AlecBeausoleil | #134 | 09/12 |
+| FIN-17 | M08 | Account confirmation and the rest of local authentication | 2 d | MVP-06 | TODO | — | 09/12 |
+| FIN-02a | F07a | ENG-RETRY: protect a REAction against duplicates while retrying | 1.5 d | MVP-15, FIN-31 | kamal999A | #142 | 11/12 |
+| FIN-03 | F13 | ENG-EXT complete: HOWTOCONTRIBUTE and a node added live | 2 d | MVP-07 | AlecBeausoleil | #135 | 11/12 |
+| FIN-08c | F08c | SYS-OBS: web views of runs and failures | 2 d | FIN-08a | TODO | — | 11/12 |
+| FIN-18 | F05 | OIDC login on web and mobile | 2 d | FIN-01, MVP-06 | TODO | — | 11/12 |
+| FIN-02b | F07b | ENG-RETRY: dead letter store and replay from the web client | 1.5 d | FIN-02a | kamal999A | #142 | 14/12 |
+| FIN-16b | F04b | Timer complete and the count of services and components | 1.5 d | FIN-16a, FIN-13b, FIN-14b, FIN-15b | TODO | — | 14/12 |
+| FIN-09a | F11a | SEC-CRYPTO: encrypt third-party tokens at rest | 1.5 d | FIN-11 | AlecBeausoleil | #132 | 15/12 |
+| FIN-19 | F26, F10 | Mobile: enable and disable workflows, and run history | 2 d | MVP-21 | AlecBeausoleil | #138 | 15/12 |
+| FIN-09b | F11b | SEC-CRYPTO: key rotation, tamper detection and evidence note | 1.5 d | FIN-09a | AlecBeausoleil | #132 | 16/12 |
+| FIN-21 | — | Both clients usable in two languages | 2 d | MVP-03, MVP-21 | AlecBeausoleil (web), vickyg-cmd (mobile) | #128, #143 | 16/12 |
+| FIN-22 | F16 | Meaningful workflow with four reactions | 2 d | FIN-16b | TODO | — | 16/12 |
+| FIN-23 | F17 | Full OpenAPI contract tests | 2 d | MVP-22 | TODO | — | 17/12 |
+| FIN-27a | F21a | README: set-up, operation and public API | 1 d | MVP-23 | TODO | — | 17/12 |
+| FIN-10a | F12a | SEC-GDPR: data inventory and retention | 1.5 d | FIN-09b | FranciscooGarciaa | #133 | 18/12 |
+| FIN-20 | F15 | Web builder: data mapping between nodes | 1 d | MVP-19 | TODO | — | 18/12 |
+| FIN-27b | F21b | HOWTOCONTRIBUTE: add a service, an Action, a REAction and a node | 1 d | FIN-03 | AlecBeausoleil | #135 | 18/12 |
+| FIN-10b | F12b | SEC-GDPR: export my data from the web client | 1.5 d | FIN-10a | FranciscooGarciaa | #133 | 21/12 |
+| FIN-24 | F18 | CI deploys without manual steps and Compose builds the Android app | 2 d | MVP-04, MVP-05 | TODO | — | 21/12 |
+| FIN-27c | F21c | Technical documentation of the model, failures and persistence | 1 d | MVP-23 | TODO | — | 21/12 |
+| FIN-25 | F19 | WCAG AA audit and fixes: web client | 2 d | FIN-20 | AlecBeausoleil | #139 | 22/12 |
+| FIN-10c | F12c | SEC-GDPR: account deletion and evidence note | 2 d | FIN-10a | FranciscooGarciaa | #133 | 23/12 |
+| FIN-26 | F20 | WCAG AA audit and fixes: mobile client | 2 d | FIN-19 | AlecBeausoleil | #139 | 23/12 |
+| FIN-28 | F22 | Features document: where each acceptance criterion can be observed | 1 d | FIN-27a, FIN-27b, FIN-27c | TODO | — | 23/12 |
+| FIN-29 | F23 | Final plan, post-mortem, presentation and fallback recording | 2 d | FIN-28 | TODO | — | 29/12 |
+| FIN-30 | F24 | Final check and demo run-through | 1 d | FIN-29 | TODO | — | 30/12 |
+| — | F25 | **Final delivery** | — | all of the above | All | — | 03/01 |
+
+Issues with no task in the re-plan of 30/11, not estimated:
+
+| Issue | Description | Owner |
+|---|---|---|
+| #129 | Web: visual polish and consistency pass | FranciscooGarciaa |
+| #130 | Mobile: visual polish and consistency pass | vickyg-cmd |
 
 ## Load per person
 
@@ -183,6 +193,16 @@ Days available for own tasks: 17/11 to 27/11 plus half of 01/12 for the MVP, 02/
 | vickyg-cmd | 16 d | 23 | 70 % | 3 d |
 | FranciscooGarciaa | 16 d | 23 | 70 % | 3 d |
 | AlecBeausoleil | 17 d | 23 | 74 % | 2.5 d |
+
+**Final load with the owners of the issues (05/12, revised 11/12).** This replaces the table above for who does what. It counts the whole duration of each Phase 3 task that has an issue, finished or not. #129 and #130 have no estimate and are not counted. On 11/12, FIN-06 (SYS-SECRETS, #137) moved from AlecBeausoleil to kamal999A and FIN-07 (SEC-DEPS, #136) moved from AlecBeausoleil to vickyg-cmd, to balance feature points at 4-4-4-2.
+
+| Owner | Final tasks with an issue | Booked (of 23 working days) | Feature points |
+|---|---|---|---|
+| kamal999A | 5 d | 22 % | 4 (ENG-RETRY + SYS-HEALTH + SYS-SECRETS) |
+| vickyg-cmd | 11 d | 48 % | 4 (SYS-OBS + SEC-DEPS) |
+| FranciscooGarciaa | 8 d | 35 % | 2 (SEC-GDPR) |
+| AlecBeausoleil | 16 d | 70 % | 4 (SEC-CRYPTO + ENG-EXT) |
+| TODO (no issue yet) | 24 d | — | — |
 
 ## Critical path
 
