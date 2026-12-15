@@ -1,10 +1,12 @@
 import { ArrowLeft, SearchX } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Loading } from '../components/Loading.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { useTexts } from '../translations/use-texts.ts';
 import { LoadFailed } from '../workflows/LoadFailed.tsx';
 import { RunList } from '../workflows/RunList.tsx';
+import { RunStats } from '../workflows/RunStats.tsx';
 import { useServerData } from '../workflows/use-server-data.ts';
 import type { Run, Workflow } from '../workflows/workflow-types.ts';
 import { WorkflowToggle } from '../workflows/WorkflowToggle.tsx';
@@ -17,6 +19,7 @@ export function WorkflowPage() {
   const path = `/workflows/${encodeURIComponent(workflowId)}`;
   const [loadedWorkflow, setWorkflow] = useServerData<Workflow>(path);
   const [loadedRuns] = useServerData<Run[]>(`${path}/runs`);
+  const [now] = useState(() => Date.now());
 
   const backLink = (
     <Link to="/workflows" className="back-link">
@@ -46,17 +49,23 @@ export function WorkflowPage() {
       {backLink}
       <PageHeader
         title={loadedWorkflow.status === 'loaded' ? loadedWorkflow.data.name : texts.workflowPage.title}
+        actions={
+          loadedWorkflow.status === 'loaded' && (
+            <>
+              {/* The page's <h1> already names the workflow. */}
+              <WorkflowToggle
+                workflow={loadedWorkflow.data}
+                onChange={(saved) => setWorkflow((current) => ({ ...current, ...saved }))}
+              />
+            </>
+          )
+        }
       />
       {loadedWorkflow.status === 'loading' && <Loading text={texts.workflows.loading} />}
       {loadedWorkflow.status === 'failed' && <LoadFailed error={loadedWorkflow.error} />}
-      {loadedWorkflow.status === 'loaded' && (
-        <div className="card workflow-state">
-          {/* The page's <h1> already names the workflow. */}
-          <WorkflowToggle
-            workflow={loadedWorkflow.data}
-            onChange={(saved) => setWorkflow((current) => ({ ...current, ...saved }))}
-          />
-        </div>
+
+      {loadedRuns.status === 'loaded' && loadedRuns.data.length > 0 && (
+        <RunStats runs={loadedRuns.data} now={now} />
       )}
 
       <div className="section-title page-header__text">
@@ -68,6 +77,7 @@ export function WorkflowPage() {
       {loadedRuns.status === 'loaded' && <RunList
           runs={loadedRuns.data}
           definition={loadedWorkflow.status === 'loaded' ? loadedWorkflow.data.definition : undefined}
+          now={now}
         />}
     </>
   );

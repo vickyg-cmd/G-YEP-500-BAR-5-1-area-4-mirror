@@ -1,5 +1,5 @@
 import { Split } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ServiceIcon } from '../components/ServiceIcon.tsx';
 
 export interface FlowNode {
@@ -9,6 +9,7 @@ export interface FlowNode {
   kind: string;
   label: string;
   status?: { tone: 'success' | 'danger' | 'neutral'; text: string };
+  reached?: boolean;
 }
 
 export interface Flow {
@@ -29,11 +30,11 @@ interface FlowGraphProps {
 
 /** A workflow drawn from top to bottom. The two branches never join again. */
 export function FlowGraph({ flow, selectedId, onSelect, thenLabel, elseLabel, after }: FlowGraphProps) {
-  function column(nodes: FlowNode[], withAfter: boolean) {
+  function column(nodes: FlowNode[], withAfter: boolean, firstOrder: number) {
     return (
       <ol className="flow-graph__column">
-        {nodes.map((node) => (
-          <li key={node.id}>
+        {nodes.map((node, index) => (
+          <li key={node.id} className={wireClass(node.reached)} style={orderStyle(firstOrder + index)}>
             <button
               type="button"
               className="flow-node"
@@ -64,21 +65,43 @@ export function FlowGraph({ flow, selectedId, onSelect, thenLabel, elseLabel, af
 
   const { condition } = flow;
   const main = [flow.trigger, ...flow.steps, ...(condition ? [condition.node] : [])];
+  const branchOrder = main.length;
   return (
     <div className="flow-graph">
-      {column(main, !condition)}
+      {column(main, !condition, 0)}
       {condition && (
         <div className="flow-graph__branches">
-          <div>
+          <div className={wireClass(branchReached(condition.then))} style={orderStyle(branchOrder)}>
             <span className="badge badge--success">{thenLabel}</span>
-            {column(condition.then, true)}
+            {column(condition.then, true, branchOrder)}
           </div>
-          <div>
+          <div
+            className={wireClass(branchReached(condition.otherwise))}
+            style={orderStyle(branchOrder)}
+          >
             <span className="badge badge--danger">{elseLabel}</span>
-            {column(condition.otherwise, true)}
+            {column(condition.otherwise, true, branchOrder)}
           </div>
         </div>
       )}
     </div>
   );
+}
+
+function branchReached(nodes: FlowNode[]): boolean | undefined {
+  if (nodes.every((node) => node.reached === undefined)) {
+    return undefined;
+  }
+  return nodes.some((node) => node.reached);
+}
+
+function wireClass(reached: boolean | undefined): string | undefined {
+  if (reached === undefined) {
+    return undefined;
+  }
+  return reached ? 'wire--reached' : 'wire--skipped';
+}
+
+function orderStyle(order: number): CSSProperties {
+  return { '--order': order } as CSSProperties;
 }

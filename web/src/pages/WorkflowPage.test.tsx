@@ -102,8 +102,8 @@ describe('the page of one workflow', () => {
     const produced = within(createTask).getByRole('table', {
       name: english.workflowPage.produced,
     });
-    expect(within(received).getByRole('row', { name: 'content Check the logs on Sunday' })).toBeInTheDocument();
-    expect(within(produced).getByRole('row', { name: 'task_id 8123' })).toBeInTheDocument();
+    expect(within(received).getByRole('row', { name: 'Content Check the logs on Sunday' })).toBeInTheDocument();
+    expect(within(produced).getByRole('row', { name: 'Task ID 8123' })).toBeInTheDocument();
     expect(run).toHaveTextContent(english.workflowPage.conditionTrue);
   });
 
@@ -116,6 +116,51 @@ describe('the page of one workflow', () => {
     expect(
       within(run).getByRole('table', { name: english.workflowPage.produced }),
     ).toHaveTextContent(english.workflowPage.nothing);
+  });
+
+  it('sums up the runs above the list', async () => {
+    openWorkflow([SUCCEEDED, FAILED]);
+
+    const stats = await screen.findByRole('region', { name: english.workflowPage.statsTitle });
+    expect(stats).toHaveTextContent(`${english.workflowPage.totalRuns}2`);
+    expect(stats).toHaveTextContent(english.workflowPage.failedRuns(1));
+    expect(stats).toHaveTextContent(`${english.workflowPage.successRate}50 %`);
+    expect(stats).toHaveTextContent(`${english.workflowPage.averageDuration}1s`);
+  });
+
+  it('shows no summary when there is no run', async () => {
+    openWorkflow([]);
+
+    await screen.findByText(english.workflowPage.noRuns);
+    expect(
+      screen.queryByRole('region', { name: english.workflowPage.statsTitle }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('turns web addresses and dates in a step into links and dates', async () => {
+    openWorkflow([
+      {
+        ...SUCCEEDED,
+        nodes: [
+          {
+            nodeId: 'create_task',
+            input: { created_at: '2026-11-29T10:05:00.000Z' },
+            output: { url: 'https://todoist.com/app/task/8123' },
+          },
+        ],
+      },
+    ]);
+
+    const run = await openRun(english.workflowPage.outcome.succeeded);
+
+    expect(within(run).getByRole('link', { name: 'todoist.com/app/task/8123' })).toHaveAttribute(
+      'href',
+      'https://todoist.com/app/task/8123',
+    );
+    expect(within(run).getByRole('row', { name: /^Created at/ }).querySelector('time')).toHaveAttribute(
+      'datetime',
+      '2026-11-29T10:05:00.000Z',
+    );
   });
 
   it('can be disabled from its page', async () => {

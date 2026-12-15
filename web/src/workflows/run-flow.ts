@@ -37,6 +37,7 @@ export function runFlow(definition: WorkflowDefinition | undefined, run: Run, te
       kind: texts.workflowPage.step,
       label: node.nodeId,
       status: status(node.nodeId),
+      reached: true,
     }));
     return first && { trigger: first, steps: rest };
   }
@@ -47,6 +48,7 @@ export function runFlow(definition: WorkflowDefinition | undefined, run: Run, te
     kind: serviceName(node.type),
     label: nodeName(node.type),
     status: status(node.id),
+    reached: run.nodes.some((ran) => ran.nodeId === node.id),
   });
   const { condition } = definition;
   return {
@@ -54,6 +56,7 @@ export function runFlow(definition: WorkflowDefinition | undefined, run: Run, te
     trigger: {
       ...draw(definition.trigger),
       status: { tone: 'success', text: texts.workflowPage.outcome.succeeded },
+      reached: true,
     },
     steps: definition.steps.map(draw),
     condition: condition && {
@@ -61,6 +64,7 @@ export function runFlow(definition: WorkflowDefinition | undefined, run: Run, te
         id: CONDITION_ID,
         kind: texts.workflowPage.condition,
         label: `${condition.left} ${condition.operator} "${condition.right}"`,
+        reached: run.condition !== undefined,
       },
       then: condition.then.map(draw),
       otherwise: condition.else.map(draw),

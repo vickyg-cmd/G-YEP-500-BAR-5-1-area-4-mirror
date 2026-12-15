@@ -15,7 +15,7 @@ export function describeKeyPath(
   return { name: toReadableName(key), source };
 }
 
-function toReadableName(key: string): string {
+export function toReadableName(key: string): string {
   const words = key
     .split('_')
     .map((word) => (WORDS_IN_CAPITALS.has(word) ? word.toUpperCase() : word));
