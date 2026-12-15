@@ -47,6 +47,9 @@ export interface RunsRepository {
   listRunsOfWorkflow(workflowId: string): Promise<Run[]>;
   /** One entry per workflow that has runs. */
   summarizeRuns(): Promise<WorkflowRunsSummary[]>;
+  deleteRunsOfWorkflow(workflowId: string): Promise<void>;
+  /** Answers how many were deleted. */
+  deleteRunsStartedBefore(date: Date): Promise<number>;
 }
 
 export const RUNS_REPOSITORY = Symbol('RunsRepository');

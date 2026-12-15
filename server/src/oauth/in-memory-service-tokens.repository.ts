@@ -46,4 +46,13 @@ export class InMemoryServiceTokensRepository implements ServiceTokensRepository 
         .sort((a, b) => a.localeCompare(b)),
     );
   }
+
+  deleteTokensOfUser(userId: string): Promise<void> {
+    for (const [key, token] of this.tokens) {
+      if (token.userId === userId) {
+        this.tokens.delete(key);
+      }
+    }
+    return Promise.resolve();
+  }
 }

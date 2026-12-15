@@ -53,6 +53,11 @@ export class PostgresUsersRepository implements UsersRepository {
     );
     return rows[0] && toUser(rows[0]);
   }
+
+  // Every table of a user's data follows (ON DELETE CASCADE).
+  async deleteUser(id: string): Promise<void> {
+    await this.database.query('DELETE FROM users WHERE id = $1', [id]);
+  }
 }
 
 function toUser(row: UserRow): User {

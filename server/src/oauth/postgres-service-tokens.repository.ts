@@ -70,6 +70,12 @@ export class PostgresServiceTokensRepository implements ServiceTokensRepository 
     );
     return rows.map((row) => row.service_id);
   }
+
+  async deleteTokensOfUser(userId: string): Promise<void> {
+    await this.database.query('DELETE FROM service_tokens WHERE user_id = $1', [
+      userId,
+    ]);
+  }
 }
 
 function toToken(row: TokenRow): StoredServiceToken {

@@ -44,6 +44,12 @@ export class PostgresSessionsRepository implements SessionsRepository {
     ]);
   }
 
+  async deleteSessionsOfUser(userId: string): Promise<void> {
+    await this.database.query(`DELETE FROM sessions WHERE user_id = $1`, [
+      userId,
+    ]);
+  }
+
   async deleteExpiredSessions(now: Date): Promise<void> {
     await this.database.query(`DELETE FROM sessions WHERE expires_at <= $1`, [
       now,

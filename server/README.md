@@ -108,6 +108,8 @@ This is required by the SEC-GDPR feature. If a table must survive its user being
 | `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 15 or longer than 128 characters, unknown field) |
 | `POST /auth/login` `{ "email", "password" }` | no | `200 { token, expiresAt }`, or `401 Invalid email or password` |
 | `GET /auth/me` | yes | `200 { id, email }` |
+| `GET /auth/me/export` | yes | `200`: all the data of the user as a JSON file, without any secret |
+| `DELETE /auth/me` | yes | `200 { notRevoked }`: the account and all its data are deleted, and its access to each service revoked. `notRevoked` lists the services that did not confirm |
 | `POST /auth/logout` | yes | `204`: this token stops working, the other devices stay logged in |
 
 A session is sent as `Authorization: Bearer <token>` and lasts 7 days. Every route needs one unless it is marked `@PublicRoute()`, so a new route is protected by default. Passwords are hashed with argon2id ([research 01](../docs/research/01-password-hashing.md)), and only the SHA-256 of each token is stored ([research 02](../docs/research/02-session-token.md)).
@@ -122,6 +124,8 @@ TOKEN=$(curl -s -X POST localhost:8080/auth/login -H 'Content-Type: application/
 curl -i localhost:8080/auth/me                                   # 401
 curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 ```
+
+Run records are deleted after `RUN_RETENTION_IN_DAYS` days (90 by default). What is stored about a user, why and for how long: [data inventory](../docs/data-inventory.md).
 
 ## Connecting a service (OAuth2)
 

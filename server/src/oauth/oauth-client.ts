@@ -41,6 +41,45 @@ export class OAuthClient {
     });
   }
 
+  /** Tells the provider that this token must stop working. */
+  async revoke(provider: ConfiguredProvider, token: string): Promise<void> {
+    const { method, url, authentication, body, headers } = provider.revocation;
+    const credentials =
+      authentication === 'bearer'
+        ? `Bearer ${token}`
+        : `Basic ${Buffer.from(`${provider.clientId}:${provider.clientSecret}`).toString('base64')}`;
+    let response: Response;
+    try {
+      response = await fetch(url.replace('{client_id}', provider.clientId), {
+        method,
+        headers: {
+          ...headers,
+          Authorization: credentials,
+          ...(body && {
+            'Content-Type':
+              body.format === 'json'
+                ? 'application/json'
+                : 'application/x-www-form-urlencoded',
+          }),
+        },
+        body:
+          body &&
+          (body.format === 'json'
+            ? JSON.stringify({ [body.field]: token })
+            : new URLSearchParams({ [body.field]: token }).toString()),
+        signal: AbortSignal.timeout(TIMEOUT_IN_MILLISECONDS),
+        redirect: 'error',
+      });
+    } catch {
+      throw new TokenRequestError(`${provider.name} did not answer correctly`);
+    }
+    if (!response.ok) {
+      throw new TokenRequestError(
+        `${provider.name} refused to revoke the token (${response.status})`,
+      );
+    }
+  }
+
   private async requestToken(
     provider: ConfiguredProvider,
     grant: Record<string, string>,

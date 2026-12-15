@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AboutModule } from './about/about.module.js';
+import { AccountModule } from './account/account.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EngineModule } from './engine/engine.module.js';
@@ -14,6 +15,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
   imports: [
     ...(process.env.DB_HOST ? [DatabaseModule] : []),
     AboutModule,
+    AccountModule,
     AuthModule,
     EngineModule,
     HealthModule,

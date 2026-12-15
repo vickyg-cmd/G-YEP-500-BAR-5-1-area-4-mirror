@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './layout/AppLayout.tsx';
+import { AccountDeletedPage } from './pages/AccountDeletedPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
+import { MyDataPage } from './pages/MyDataPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { ServicesPage } from './pages/ServicesPage.tsx';
@@ -20,10 +22,12 @@ export function AppRoutes() {
           <Route index element={<Navigate to="/workflows" replace />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+          <Route path="account-deleted" element={<AccountDeletedPage />} />
           {/* Every page that needs a session goes inside this route. */}
           <Route element={<RequireSession />}>
             <Route path="workflows" element={<WorkflowsPage />} />
             <Route path="workflows/new" element={<WorkflowBuilderPage />} />
+            <Route path="my-data" element={<MyDataPage />} />
             <Route path="workflows/:workflowId" element={<WorkflowPage />} />
             <Route path="services" element={<ServicesPage />} />
           </Route>

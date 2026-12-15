@@ -22,6 +22,7 @@ export interface ServiceTokensRepository {
     encryptedToken: Buffer,
   ): Promise<void>;
   listConnectedServices(userId: string): Promise<string[]>;
+  deleteTokensOfUser(userId: string): Promise<void>;
 }
 
 export const SERVICE_TOKENS_REPOSITORY = Symbol('ServiceTokensRepository');

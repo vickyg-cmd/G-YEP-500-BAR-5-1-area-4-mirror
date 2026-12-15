@@ -34,6 +34,11 @@ export class InMemoryUsersRepository implements UsersRepository {
     return Promise.resolve(this.usersById.get(id));
   }
 
+  deleteUser(id: string): Promise<void> {
+    this.usersById.delete(id);
+    return Promise.resolve();
+  }
+
   private findUserWithEmail(email: string): User | undefined {
     return [...this.usersById.values()].find((user) => user.email === email);
   }

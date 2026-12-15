@@ -8,7 +8,7 @@ import {
 
 @Injectable()
 export class InMemoryRunsRepository implements RunsRepository {
-  private readonly runs: Run[] = [];
+  private runs: Run[] = [];
 
   saveRun(run: Run): Promise<void> {
     const existing = this.runs.findIndex((r) => r.id === run.id);
@@ -52,5 +52,16 @@ export class InMemoryRunsRepository implements RunsRepository {
         a.workflowId.localeCompare(b.workflowId),
       ),
     );
+  }
+
+  deleteRunsOfWorkflow(workflowId: string): Promise<void> {
+    this.runs = this.runs.filter((run) => run.workflowId !== workflowId);
+    return Promise.resolve();
+  }
+
+  deleteRunsStartedBefore(date: Date): Promise<number> {
+    const before = this.runs.length;
+    this.runs = this.runs.filter((run) => run.startedAt >= date);
+    return Promise.resolve(before - this.runs.length);
   }
 }
