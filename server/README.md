@@ -75,7 +75,7 @@ npm run migration:run
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
 | `runs` | one row per run: its workflow, start and end, outcome, and what each node received and produced | `PostgresRunsRepository` |
 | `handled_events` | the events each workflow already handled, so a restart does not run them again | `PostgresHandledEventsRepository` |
-| `service_tokens` | the OAuth2 tokens of each user for each connected service, as bytes (**not encrypted yet**, #132) | `PostgresServiceTokensRepository` |
+| `service_tokens` | the OAuth2 tokens of each user for each connected service, encrypted ([how](../docs/token-encryption.md)) | `PostgresServiceTokensRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
@@ -125,7 +125,7 @@ curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 
 ## Connecting a service (OAuth2)
 
-> **Tokens are not encrypted yet (#132).** Connect test accounts only.
+With a database, the server needs `TOKEN_ENCRYPTION_KEY` in `.env` to encrypt the tokens (`openssl rand -base64 32`), and does not start without it. How, and how to change the key: [token encryption](../docs/token-encryption.md).
 
 A service can be connected when the server has `<SERVICE>_CLIENT_ID` and `<SERVICE>_CLIENT_SECRET` (`GITHUB`, `DROPBOX`, `NOTION`, `TODOIST`). Register each app with the callback address `<OAUTH_CALLBACK_BASE_ADDRESS>/oauth/<service>/callback`, by default `http://localhost:<PORT>/oauth/<service>/callback`.
 

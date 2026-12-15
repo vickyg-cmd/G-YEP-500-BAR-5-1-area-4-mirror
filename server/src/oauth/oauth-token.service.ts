@@ -4,8 +4,13 @@ import { findConfiguredProvider } from './oauth-providers.js';
 import {
   SERVICE_TOKENS_REPOSITORY,
   type ServiceTokensRepository,
+  type StoredServiceToken,
 } from './service-tokens.repository.js';
-import { TOKEN_CIPHER, type TokenCipher } from './token-cipher.js';
+import {
+  TOKEN_CIPHER,
+  UnreadableTokenError,
+  type TokenCipher,
+} from './token-cipher.js';
 
 // A token about to expire is renewed before it is handed out.
 const EXPIRY_MARGIN_IN_MILLISECONDS = 60_000;
@@ -40,6 +45,7 @@ export class OAuthTokenService {
           accessToken: token.accessToken,
           refreshToken: token.refreshToken,
         }),
+        { userId, serviceId },
       ),
       expiresAt: token.expiresAt,
     });
@@ -92,7 +98,7 @@ export class OAuthTokenService {
     if (!stored) {
       throw new ServiceNotConnectedError(`${serviceId} is not connected`);
     }
-    const secret = JSON.parse(this.cipher.decrypt(stored.encryptedToken)) as {
+    const secret = JSON.parse(this.decrypt(stored)) as {
       accessToken: string;
       refreshToken?: string;
     };
@@ -101,6 +107,19 @@ export class OAuthTokenService {
       refreshToken: secret.refreshToken,
       expiresAt: stored.expiresAt,
     };
+  }
+
+  private decrypt(stored: StoredServiceToken): string {
+    try {
+      return this.cipher.decrypt(stored.encryptedToken, stored);
+    } catch (error) {
+      if (!(error instanceof UnreadableTokenError)) {
+        throw error;
+      }
+      throw new ServiceNotConnectedError(
+        `The saved connection to ${stored.serviceId} was refused (${error.message}): connect it again`,
+      );
+    }
   }
 }
 
