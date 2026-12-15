@@ -8,6 +8,7 @@ import {
   type Catalogue,
 } from '../catalogue/catalogue.ts';
 import { Alert } from '../components/Alert.tsx';
+import { useToast } from '../components/toast-context.ts';
 import { useServer } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { ConditionFields } from './ConditionFields.tsx';
@@ -35,11 +36,19 @@ const LAST_STEP_INDEX = WIZARD_STEPS.length - 1;
 
 type Direction = 'forward' | 'backward';
 
-export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
+export function WorkflowBuilderForm({
+  catalogue,
+  onDraftChange,
+}: {
+  catalogue: Catalogue;
+  onDraftChange?: (hasChanges: boolean) => void;
+}) {
   const texts = useTexts();
   const navigate = useNavigate();
   const callWithSession = useServer();
-  const [draft, setDraft] = useState<WorkflowDraft>(createEmptyDraft);
+  const showToast = useToast();
+  const [emptyDraft] = useState<WorkflowDraft>(createEmptyDraft);
+  const [draft, setDraft] = useState<WorkflowDraft>(emptyDraft);
   const [saveError, setSaveError] = useState<ApiError>();
   const [hasUnexpectedError, setHasUnexpectedError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -53,6 +62,10 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
   const fieldErrors = saveError?.fieldErrors ?? [];
   const nameMessages = findMessages(fieldErrors, NAME_FIELD_ID);
   const reactionChoices = listReactions(catalogue);
+
+  useEffect(() => {
+    onDraftChange?.(draft !== emptyDraft);
+  }, [draft, emptyDraft, onDraftChange]);
 
   useEffect(() => {
     if (hasMoved) {
@@ -84,6 +97,8 @@ export function WorkflowBuilderForm({ catalogue }: { catalogue: Catalogue }) {
         method: 'POST',
         body: toWorkflowRequest(draft),
       });
+      onDraftChange?.(false);
+      showToast(texts.builderPage.saved(draft.name));
       await navigate('/workflows');
     } catch (error) {
       if (error instanceof ApiError) {

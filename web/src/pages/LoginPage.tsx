@@ -6,6 +6,7 @@ import type { LoginPageState } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { Alert } from '../components/Alert.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { AuthShowcase } from './AuthShowcase.tsx';
 import { CredentialsForm, type Credentials } from './CredentialsForm.tsx';
 
 export function LoginPage() {
@@ -44,6 +45,7 @@ export function LoginPage() {
           <Link to="/register">{texts.loginPage.linkToRegister}</Link>
         </p>
       </div>
+      <AuthShowcase />
     </div>
   );
 }

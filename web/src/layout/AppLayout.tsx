@@ -1,7 +1,21 @@
-import { ChartColumn, LayoutList, Plug, Plus, Split, TriangleAlert, User, Workflow } from 'lucide-react';
+import {
+  ChartColumn,
+  LayoutList,
+  Menu,
+  Plug,
+  Plus,
+  Split,
+  TriangleAlert,
+  User,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { callServer } from '../api/api-client.ts';
+import { Dialog } from '../components/Dialog.tsx';
 import { SidebarAccount } from './SidebarAccount.tsx';
+import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { useSession } from '../session/session-context.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { useLanguage } from '../translations/LanguageProvider.tsx';
@@ -12,6 +26,7 @@ export function AppLayout() {
   const { language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   async function logOut() {
     // The server deletes the session, so the token stops working everywhere.
@@ -20,10 +35,16 @@ export function AppLayout() {
       method: 'POST',
       sessionToken: session?.token,
     }).catch(() => undefined);
+    setIsMenuOpen(false);
     endSession();
     await navigate('/login', { replace: true });
   }
 
+  const skipLink = (
+    <a href="#main" className="skip-link">
+      {texts.navigation.skipToContent}
+    </a>
+  );
   const brand = (
     <Link to="/" className="brand">
       <span className="brand__mark" aria-hidden="true">
@@ -35,9 +56,9 @@ export function AppLayout() {
   const languageButton = (
     <button
       type="button"
-      className="nav__link"
+      className="nav__link nav__link--compact"
       onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
-      aria-label={language === 'en' ? 'Cambiar a español' : 'Switch to English'}
+      aria-label={language === 'en' ? 'Español (ES)' : 'English (EN)'}
       // The label is written in the language it switches to (WCAG 3.1.2).
       lang={language === 'en' ? 'es' : 'en'}
     >
@@ -45,7 +66,7 @@ export function AppLayout() {
     </button>
   );
   const page = (
-    <main key={pathname} className="page">
+    <main key={pathname} id="main" tabIndex={-1} className="page">
       <Outlet />
     </main>
   );
@@ -53,6 +74,7 @@ export function AppLayout() {
   if (!session) {
     return (
       <>
+        {skipLink}
         <header className="app-header">
           {brand}
           <nav aria-label={texts.navigation.label}>
@@ -76,59 +98,73 @@ export function AppLayout() {
     );
   }
 
+  const links: { to: string; Icon: LucideIcon; text: string }[] = [
+    { to: '/workflows', Icon: LayoutList, text: texts.navigation.workflows },
+    { to: '/services', Icon: Plug, text: texts.navigation.services },
+    { to: '/activity', Icon: ChartColumn, text: texts.navigation.activity },
+    { to: '/failed-runs', Icon: TriangleAlert, text: texts.navigation.failedRuns },
+    { to: '/my-data', Icon: User, text: texts.navigation.myData },
+    { to: '/editor', Icon: Split, text: texts.navigation.editor },
+  ];
+  const isCreating = pathname === '/workflows/new';
+  const closeMenu = () => setIsMenuOpen(false);
+  const navigation = (
+    <>
+      <Link
+        to="/workflows/new"
+        className="button button--primary button--wide"
+        onClick={closeMenu}
+      >
+        <Plus size={16} aria-hidden="true" />
+        {texts.navigation.createWorkflow}
+      </Link>
+      <nav aria-label={texts.navigation.label}>
+        <ul className="nav">
+          {links.map(({ to, Icon, text }) => (
+            <li key={to}>
+              <NavLink to={to} end={to === '/workflows' && isCreating} className="nav__link" onClick={closeMenu}>
+                <Icon size={18} aria-hidden="true" />
+                {text}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="sidebar__foot">
+        <div className="sidebar__settings">
+          {languageButton}
+          <ThemeSwitch />
+        </div>
+        <SidebarAccount onLogOut={() => void logOut()} />
+      </div>
+    </>
+  );
+
   return (
     <div className="shell">
+      {skipLink}
       <header className="sidebar">
         {brand}
-        <Link to="/workflows/new" className="button button--primary button--wide">
-          <Plus size={16} aria-hidden="true" />
-          {texts.navigation.createWorkflow}
-        </Link>
-        <nav aria-label={texts.navigation.label}>
-          <ul className="nav">
-            <li>
-              <NavLink to="/workflows" className="nav__link">
-                <LayoutList size={18} aria-hidden="true" />
-                {texts.navigation.workflows}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/services" className="nav__link">
-                <Plug size={18} aria-hidden="true" />
-                {texts.navigation.services}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/activity" className="nav__link">
-                <ChartColumn size={18} aria-hidden="true" />
-                {texts.navigation.activity}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/failed-runs" className="nav__link">
-                <TriangleAlert size={18} aria-hidden="true" />
-                {texts.navigation.failedRuns}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/my-data" className="nav__link">
-                <User size={18} aria-hidden="true" />
-                {texts.navigation.myData}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/editor" className="nav__link">
-                <Split size={18} aria-hidden="true" />
-                {texts.navigation.editor}
-              </NavLink>
-            </li>
-          </ul>
-        </nav>
-        <div className="sidebar__foot">
-          {languageButton}
-          <SidebarAccount onLogOut={() => void logOut()} />
-        </div>
+        <button
+          type="button"
+          className="icon-button sidebar__menu-button"
+          aria-haspopup="dialog"
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen(true)}
+        >
+          <Menu size={22} aria-hidden="true" />
+          <span className="visually-hidden">{texts.navigation.menu}</span>
+        </button>
+        <div className="sidebar__content">{navigation}</div>
       </header>
+      <Dialog
+        isOpen={isMenuOpen}
+        onClose={closeMenu}
+        title={texts.navigation.menu}
+        placement="side"
+      >
+        <div className="drawer-menu">{navigation}</div>
+      </Dialog>
       {page}
     </div>
   );

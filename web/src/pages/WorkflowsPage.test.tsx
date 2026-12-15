@@ -70,6 +70,9 @@ describe('the workflows page', () => {
       await screen.findByRole('button', { name: english.workflows.enable }),
     ).toBeInTheDocument();
     expect(itemOf('Every 5 minutes')).toHaveTextContent(english.workflows.disabled);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      english.workflows.nowDisabled('Every 5 minutes'),
+    );
     expect(sentRequests()).toContainEqual({
       path: `/workflows/${EVERY_5_MINUTES.id}`,
       method: 'PATCH',

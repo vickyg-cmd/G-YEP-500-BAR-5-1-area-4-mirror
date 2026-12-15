@@ -12,6 +12,7 @@ import { ServicesPage } from './pages/ServicesPage.tsx';
 import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage.tsx';
 import { WorkflowPage } from './pages/WorkflowPage.tsx';
 import { WorkflowsPage } from './pages/WorkflowsPage.tsx';
+import { ToastProvider } from './components/ToastProvider.tsx';
 import { RequireSession } from './session/RequireSession.tsx';
 import { SessionProvider } from './session/SessionProvider.tsx';
 import { LanguageProvider } from './translations/LanguageProvider.tsx';
@@ -20,6 +21,7 @@ export function AppRoutes() {
   return (
     <LanguageProvider>
     <SessionProvider>
+    <ToastProvider>
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<Navigate to="/workflows" replace />} />
@@ -40,6 +42,7 @@ export function AppRoutes() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+    </ToastProvider>
     </SessionProvider>
     </LanguageProvider>
   );

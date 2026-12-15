@@ -53,7 +53,7 @@ describe('the routes of the web client', () => {
     renderApp('/login');
     expect(document.documentElement.lang).toBe('en');
 
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Cambiar a español' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Español (ES)' }));
 
     expect(document.documentElement.lang).toBe('es');
   });

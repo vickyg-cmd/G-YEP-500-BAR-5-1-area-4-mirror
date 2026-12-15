@@ -1,5 +1,6 @@
 import { Pause, Play } from 'lucide-react';
 import { useState } from 'react';
+import { useToast } from '../components/toast-context.ts';
 import { useServer } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import type { WorkflowSummary } from './workflow-types.ts';
@@ -25,6 +26,7 @@ interface WorkflowToggleProps {
 export function WorkflowToggle({ workflow, nameId, onChange, asSwitch = false }: WorkflowToggleProps) {
   const texts = useTexts();
   const callWithSession = useServer();
+  const showToast = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -37,6 +39,11 @@ export function WorkflowToggle({ workflow, nameId, onChange, asSwitch = false }:
         { method: 'PATCH', body: { enabled: !workflow.enabled } },
       );
       onChange(saved);
+      showToast(
+        saved.enabled
+          ? texts.workflows.nowEnabled(saved.name)
+          : texts.workflows.nowDisabled(saved.name),
+      );
     } catch {
       setHasFailed(true);
     } finally {

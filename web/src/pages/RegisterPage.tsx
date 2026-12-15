@@ -4,6 +4,7 @@ import { useSession } from '../session/session-context.ts';
 import type { Session } from '../session/stored-session.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { AuthShowcase } from './AuthShowcase.tsx';
 import { CredentialsForm, type Credentials } from './CredentialsForm.tsx';
 
 export function RegisterPage() {
@@ -39,6 +40,7 @@ export function RegisterPage() {
           <Link to="/login">{texts.registerPage.linkToLogin}</Link>
         </p>
       </div>
+      <AuthShowcase />
     </div>
   );
 }
