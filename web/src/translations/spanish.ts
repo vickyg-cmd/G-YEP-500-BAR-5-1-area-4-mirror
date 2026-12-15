@@ -10,6 +10,7 @@ export const spanish: Texts = {
     login: 'Iniciar sesión',
     register: 'Crear una cuenta',
     workflows: 'Flujos de trabajo',
+    services: 'Servicios',
     logout: 'Cerrar sesión',
     account: 'Tu cuenta',
     signedInAs: 'Conectado como',
@@ -142,6 +143,15 @@ export const spanish: Texts = {
     condition: 'Condición',
     conditionTrue: 'verdadero, se ejecutaron los pasos "entonces"',
     conditionFalse: 'falso, se ejecutaron los pasos "de lo contrario"',
+  },
+  servicesPage: {
+    title: 'Servicios conectados',
+    description: 'Conecta los servicios que usas para que tus flujos de trabajo puedan acceder a ellos.',
+    connect: 'Conectar',
+    connected: 'Conectado',
+    unavailable: 'No disponible',
+    connectSuccess: 'Servicio conectado con éxito.',
+    connectError: 'La conexión falló. Por favor, inténtalo de nuevo.',
   },
   notFoundPage: {
     title: 'Página no encontrada',

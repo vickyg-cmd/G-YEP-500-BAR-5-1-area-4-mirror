@@ -31,6 +31,8 @@ import {
 import { withTimeout } from './with-timeout.js';
 
 const MILLISECONDS_PER_SECOND = 1000;
+/** Recorded like an event once an Action was checked: no event has this id. */
+const FIRST_CHECK = 'first-check';
 
 @Injectable()
 export class HookScheduler
@@ -106,29 +108,44 @@ export class HookScheduler
           tokens.getToken(workflow.ownerId, serviceId),
       }),
     };
+    const triggerType = this.registry.findNodeType(
+      workflow.definition.trigger.type,
+    );
     const occurrences = await this.findOccurrences(workflow, context);
+    if (!occurrences) {
+      return;
+    }
+    const isFirstCheck =
+      triggerType?.kind === 'trigger' &&
+      triggerType.skipsOlderEvents === true &&
+      (await this.handledEvents.recordIfNew(workflow.id, FIRST_CHECK));
     for (const occurrence of occurrences) {
       const isNewOccurrence = await this.handledEvents.recordIfNew(
         workflow.id,
         occurrence.id,
       );
-      if (isNewOccurrence) {
+      // Recorded all the same, so a later check does not take it for new.
+      const isOlderThanWorkflow =
+        isFirstCheck &&
+        (!occurrence.happenedAt || occurrence.happenedAt < workflow.createdAt);
+      if (isNewOccurrence && !isOlderThanWorkflow) {
         void this.startRun(workflow, occurrence, context);
       }
     }
   }
 
+  /** Undefined when the Action could not be checked. */
   private async findOccurrences(
     workflow: Workflow,
     context: NodeContext,
-  ): Promise<Occurrence[]> {
+  ): Promise<Occurrence[] | undefined> {
     const trigger = workflow.definition.trigger;
     const triggerType = this.registry.findNodeType(trigger.type);
     if (triggerType?.kind !== 'trigger') {
       this.logger.warn(
         `Workflow ${workflow.id}: "${trigger.type}" is not a registered Action`,
       );
-      return [];
+      return undefined;
     }
     try {
       return await withTimeout(
@@ -140,7 +157,7 @@ export class HookScheduler
       this.logger.warn(
         `Workflow ${workflow.id}: its Action failed: ${describeError(error)}`,
       );
-      return [];
+      return undefined;
     }
   }
 
