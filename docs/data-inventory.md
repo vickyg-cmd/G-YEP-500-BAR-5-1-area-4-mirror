@@ -12,7 +12,7 @@ Issue #133 (SEC-GDPR). The personal data AREA holds, why, where and for how long
 | Session: SHA-256 of the token, its end | to stay logged in | `sessions` | log out, or at most an hour after it ends (7 days) |
 | Workflows: name, nodes and their parameters, which can hold any text the user wrote | to run them | `workflows`, `workflow_nodes` | the account is deleted |
 | Run records: what each node received and produced, such as the title of an issue or a file name | to show the history and why a run failed | `runs` | **90 days**, or the account is deleted |
-| Service tokens (**not encrypted yet**, #132) | to act on the services the user connected | `service_tokens` | the account is deleted |
+| Service tokens, encrypted with AES-256-GCM (#132) | to act on the services the user connected | `service_tokens` | the account is deleted |
 | Events already handled: ids from the services, such as a repository and an issue number | not to run twice for one event | `handled_events` | the workflow or the account is deleted |
 | Connection being made: user id and service | to finish connecting a service | memory of the server | 10 minutes after it started, then removed at the next connection or restart |
 
