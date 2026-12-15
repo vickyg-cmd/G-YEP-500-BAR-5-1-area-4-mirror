@@ -13,7 +13,7 @@ Configuration in `.github/workflows/ci.yml`, job `scan`:
 | `scanners` | `vuln` | Known CVEs only, no misconfigurations or secrets |
 | `pkg-types` | `library` | Shipped dependencies only, not build tools |
 | `severity` | `CRITICAL,HIGH` | Threshold that blocks a contribution |
-| `exit-code` | `1` | The job fails and the PR cannot be merged if any finding meets the threshold |
+| `exit-code` | `1` | The job fails if any finding meets the threshold. It does not block the merge today because `main` has no required status check; the check name to require is `Dependency scan (Trivy)` |
 
 Build-time tools and development dependencies are excluded (`pkg-types: library`) because they are not shipped with the product. This avoids false positives like the 90 findings Trivy reported on Android build tools during the Stack C spike — none of them reached the app.
 
@@ -43,7 +43,7 @@ To trigger a failure live during the defence:
    ```
    cd server && npm install lodash@4.17.4
    ```
-   `lodash@4.17.4` has CVE-2021-23337 (HIGH — prototype pollution).
+   `lodash@4.17.4` has CVE-2021-23337 (HIGH — command injection).
 2. Open a pull request. The `Dependency scan (Trivy)` job fails on the server scan.
 3. Remove the package and push again. The job passes.
 
