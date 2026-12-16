@@ -1,9 +1,10 @@
-import { Plug, PlugZap } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alert } from '../components/Alert.tsx';
 import { Loading } from '../components/Loading.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
+import { ServiceIcon } from '../components/ServiceIcon.tsx';
 import { useServer } from '../session/use-server.ts';
 import { useTexts } from '../translations/use-texts.ts';
 import { LoadFailed } from '../workflows/LoadFailed.tsx';
@@ -22,6 +23,7 @@ export function ServicesPage() {
   const [loaded, setServices] = useServerData<ServiceSummary[]>('/services');
   const [searchParams, setSearchParams] = useSearchParams();
   const [feedback, setFeedback] = useState<'success' | 'error' | undefined>();
+  const [connectingId, setConnectingId] = useState<string>();
   const finishingRef = useRef(false);
 
   const callbackService = searchParams.get('service');
@@ -68,12 +70,20 @@ export function ServicesPage() {
   ]);
 
   async function connect(serviceId: string) {
-    const redirectTo = `${window.location.origin}/services`;
-    const { url } = await callWithSession<{ url: string }>(
-      `/services/${serviceId}/authorization`,
-      { method: 'POST', body: { redirectTo } },
-    );
-    window.location.href = url;
+    setFeedback(undefined);
+    setConnectingId(serviceId);
+    try {
+      const redirectTo = `${window.location.origin}/services`;
+      const { url } = await callWithSession<{ url: string }>(
+        `/services/${serviceId}/authorization`,
+        { method: 'POST', body: { redirectTo } },
+      );
+      // The button stays busy until the browser leaves this page.
+      window.location.href = url;
+    } catch {
+      setConnectingId(undefined);
+      setFeedback('error');
+    }
   }
 
   return (
@@ -97,32 +107,36 @@ export function ServicesPage() {
       {loaded.status === 'loaded' && (
         <ul className="workflow-list">
           {loaded.data.map((svc) => (
-            <li key={svc.id} className="card workflow-row">
-              <div>
-                <span className="workflow-row__icon" aria-hidden="true">
-                  {svc.connected ? (
-                    <PlugZap size={18} />
-                  ) : (
-                    <Plug size={18} />
-                  )}
+            <li
+              key={svc.id}
+              className={`card service-row ${svc.connected ? 'service-row--connected' : ''}`}
+            >
+              <ServiceIcon service={svc.id} />
+              <h2 id={`service-${svc.id}`} className="service-row__name">
+                {svc.name}
+              </h2>
+              {svc.connected ? (
+                <span className="badge badge--dot badge--success">
+                  {texts.servicesPage.connected}
                 </span>
-                <span className="workflow-row__name">{svc.name}</span>
-              </div>
-              <div className="workflow-row__side">
-                {svc.connected ? (
-                  <span>{texts.servicesPage.connected}</span>
-                ) : svc.available ? (
-                  <button
-                    type="button"
-                    className="button button--primary"
-                    onClick={() => void connect(svc.id)}
-                  >
-                    {texts.servicesPage.connect}
-                  </button>
-                ) : (
-                  <span>{texts.servicesPage.unavailable}</span>
-                )}
-              </div>
+              ) : svc.available ? (
+                <button
+                  type="button"
+                  className="button button--primary"
+                  aria-describedby={`service-${svc.id}`}
+                  onClick={() => void connect(svc.id)}
+                  disabled={connectingId !== undefined}
+                >
+                  {connectingId === svc.id && (
+                    <LoaderCircle className="spinner" size={16} aria-hidden="true" />
+                  )}
+                  {texts.servicesPage.connect}
+                </button>
+              ) : (
+                <span className="badge badge--neutral">
+                  {texts.servicesPage.unavailable}
+                </span>
+              )}
             </li>
           ))}
         </ul>

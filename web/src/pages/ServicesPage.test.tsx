@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
   answerRoute,
   fakeFetch,
@@ -46,6 +47,18 @@ describe('the services page', () => {
     answerRoute('GET /services', 200, SERVICES);
     renderApp('/services', { session: VALID_SESSION });
     expect(await screen.findByRole('button', { name: page.connect })).toBeInTheDocument();
+  });
+
+  it('says when a connection cannot start, and lets the user try again', async () => {
+    answerRoute('GET /services', 200, SERVICES);
+    answerRoute('POST /services/todoist/authorization', 500, {});
+    renderApp('/services', { session: VALID_SESSION });
+    const connect = await screen.findByRole('button', { name: page.connect });
+
+    await userEvent.setup().click(connect);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(page.connectError);
+    expect(connect).toBeEnabled();
   });
 
   it('shows unavailable label for services that cannot be connected', async () => {
