@@ -63,6 +63,15 @@ export class InMemoryWorkflowsRepository implements WorkflowsRepository {
     return Promise.resolve(workflow && structuredClone(workflow));
   }
 
+  deleteWorkflowsOfOwner(ownerId: string): Promise<void> {
+    for (const workflow of this.workflowsById.values()) {
+      if (workflow.ownerId === ownerId) {
+        this.workflowsById.delete(workflow.id);
+      }
+    }
+    return Promise.resolve();
+  }
+
   private findStoredWorkflow(ownerId: string, id: string) {
     const workflow = this.workflowsById.get(id);
     return workflow?.ownerId === ownerId ? workflow : undefined;

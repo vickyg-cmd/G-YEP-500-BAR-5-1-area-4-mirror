@@ -7,6 +7,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['test/**/*.spec.ts'],
+    // No test reaches the real database.
+    setupFiles: ['test/setup.ts'],
     // main.ts only starts the server; the tests build the same application
     // through createApplication().
     coverage: {

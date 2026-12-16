@@ -1,17 +1,20 @@
 import { Plus, Workflow } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Loading } from '../components/Loading.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { useTexts } from '../translations/use-texts.ts';
-import { formatDate } from '../workflows/format-date.ts';
 import { LoadFailed } from '../workflows/LoadFailed.tsx';
 import { useServerData } from '../workflows/use-server-data.ts';
 import type { WorkflowSummary } from '../workflows/workflow-types.ts';
-import { WorkflowToggle } from '../workflows/WorkflowToggle.tsx';
+import { WorkflowRow } from '../workflows/WorkflowRow.tsx';
 
 export function WorkflowsPage() {
   const texts = useTexts();
   const [loaded, setWorkflows] = useServerData<WorkflowSummary[]>('/workflows');
+
+  const [search, setSearch] = useState('');
+  const [state, setState] = useState('all');
 
   function replace(saved: WorkflowSummary) {
     setWorkflows((workflows) =>
@@ -19,19 +22,20 @@ export function WorkflowsPage() {
     );
   }
 
-  const createLink = (
-    <Link to="/workflows/new" className="button button--primary">
-      <Plus size={16} aria-hidden="true" />
-      {texts.workflowsPage.createWorkflow}
-    </Link>
-  );
+  const shown =
+    loaded.status === 'loaded'
+      ? loaded.data.filter(
+          (workflow) =>
+            workflow.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+            (state === 'all' || workflow.enabled === (state === 'enabled')),
+        )
+      : [];
 
   return (
     <>
       <PageHeader
         title={texts.workflowsPage.title}
         description={texts.workflowsPage.description}
-        actions={createLink}
       />
       {loaded.status === 'loading' && <Loading text={texts.workflows.loading} />}
       {loaded.status === 'failed' && <LoadFailed error={loaded.error} />}
@@ -42,39 +46,44 @@ export function WorkflowsPage() {
           </span>
           <h2>{texts.workflowsPage.empty}</h2>
           <p className="empty-state__text">{texts.workflowsPage.emptyHint}</p>
+          <Link to="/workflows/new" className="button button--primary">
+            <Plus size={16} aria-hidden="true" />
+            {texts.workflowsPage.createWorkflow}
+          </Link>
         </div>
       )}
       {loaded.status === 'loaded' && loaded.data.length > 0 && (
-        <ul className="workflow-list">
-          {loaded.data.map((workflow) => (
-            <li key={workflow.id} className="card workflow-row">
-              <div>
-                <Link
-                  id={`workflow-${workflow.id}`}
-                  to={`/workflows/${workflow.id}`}
-                  className="workflow-row__name"
-                >
-                  <span className="workflow-row__icon" aria-hidden="true">
-                    <Workflow size={18} />
-                  </span>
-                  {workflow.name}
-                </Link>
-              </div>
-              <div className="workflow-row__side">
-                <span className="workflow-row__date">
-                  {texts.workflows.created(
-                    formatDate(workflow.createdAt, texts.application.locale),
-                  )}
-                </span>
-                <WorkflowToggle
-                  workflow={workflow}
-                  nameId={`workflow-${workflow.id}`}
-                  onChange={replace}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="list-filters">
+            <div>
+              <label htmlFor="workflow-search">{texts.workflowsPage.search}</label>
+              <input
+                id="workflow-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="workflow-status">{texts.workflowsPage.status}</label>
+              <select
+                id="workflow-status"
+                value={state}
+                onChange={(event) => setState(event.target.value)}
+              >
+                <option value="all">{texts.workflowsPage.all}</option>
+                <option value="enabled">{texts.workflows.enabled}</option>
+                <option value="disabled">{texts.workflows.disabled}</option>
+              </select>
+            </div>
+          </div>
+          {shown.length === 0 && <output>{texts.workflowsPage.noMatch}</output>}
+          <ul className="workflow-list">
+            {shown.map((workflow) => (
+              <WorkflowRow key={workflow.id} workflow={workflow} onChange={replace} />
+            ))}
+          </ul>
+        </>
       )}
     </>
   );

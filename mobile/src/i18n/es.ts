@@ -1,0 +1,55 @@
+import type { en } from './en';
+
+export const es: typeof en = {
+  back: 'Atrás',
+  loading: 'Cargando…',
+  tabs: { workflows: 'Flujos', settings: 'Ajustes' },
+  runs: {
+    title: 'Ejecuciones',
+    empty: 'Este flujo aún no se ha ejecutado.',
+    outcome: { running: 'En ejecución', succeeded: 'Completado', failed: 'Fallido' },
+    detail: 'Detalle de la ejecución',
+    received: 'Recibido',
+    produced: 'Producido',
+    nothing: 'Nada',
+    condition: 'Condición',
+    conditionTrue: 'verdadero, se ejecutaron los pasos "entonces"',
+    conditionFalse: 'falso, se ejecutaron los pasos "de lo contrario"',
+  },
+  states: {
+    emptyHint: 'Crea tu primer flujo en la web.',
+    errorTitle: 'No se puede conectar al servidor',
+    openSettings: 'Abrir ajustes',
+    retry: 'Reintentar',
+    saveFailed: 'El cambio no se guardó. Inténtalo otra vez.',
+    sessionEnded: 'Tu sesión ha terminado. Inicia sesión otra vez.',
+  },
+  settings: {
+    language: 'Idioma',
+    title: 'Configuración del servidor',
+    label: 'Dirección del servidor',
+    placeholder: 'http://192.168.1.10:8080',
+    save: 'Guardar',
+    saved: 'Guardado',
+  },
+  login: {
+    provider: 'Continuar con un proveedor de identidad (próximamente)',
+    serverSettings: 'Ajustes del servidor',
+    title: 'Iniciar sesión',
+    email: 'Correo electrónico',
+    password: 'Contraseña',
+    submit: 'Iniciar sesión',
+    error: 'Correo electrónico o contraseña incorrectos',
+  },
+  workflows: {
+    title: 'Flujos de trabajo',
+    empty: 'Aún no hay flujos de trabajo',
+    enabled: 'Activado',
+    disabled: 'Desactivado',
+    settings: 'Configuración',
+    logout: 'Cerrar sesión',
+  },
+  error: {
+    network: 'No se puede conectar al servidor. Comprueba la dirección en Configuración.',
+  },
+};

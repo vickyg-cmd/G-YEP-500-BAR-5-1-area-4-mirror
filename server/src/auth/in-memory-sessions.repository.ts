@@ -21,6 +21,15 @@ export class InMemorySessionsRepository implements SessionsRepository {
     return Promise.resolve();
   }
 
+  deleteSessionsOfUser(userId: string): Promise<void> {
+    for (const [tokenHash, session] of this.sessionsByTokenHash) {
+      if (session.userId === userId) {
+        this.sessionsByTokenHash.delete(tokenHash);
+      }
+    }
+    return Promise.resolve();
+  }
+
   deleteExpiredSessions(now: Date): Promise<void> {
     for (const [tokenHash, session] of this.sessionsByTokenHash) {
       if (session.expiresAt <= now) {

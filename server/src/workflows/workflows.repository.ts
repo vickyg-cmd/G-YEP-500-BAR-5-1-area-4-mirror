@@ -33,6 +33,7 @@ export interface WorkflowsRepository {
     id: string,
     enabled: boolean,
   ): Promise<Workflow | undefined>;
+  deleteWorkflowsOfOwner(ownerId: string): Promise<void>;
 }
 
 export const WORKFLOWS_REPOSITORY = Symbol('WorkflowsRepository');

@@ -1,16 +1,20 @@
--- Creates the limited database user the server connects with.
--- Run once as the PostgreSQL administrator, AFTER creating the database:
+-- Gives the limited user the server connects with (area_server) its rights on
+-- ONE database, the one psql is connected to, and creates the user if needed.
+-- Run it once for each database, as the PostgreSQL administrator:
 --
---   psql -U postgres -c "CREATE DATABASE area;"
 --   psql -U postgres -v DB_PASSWORD=<password> -d area -f server/database/init-db-user.sql
+--   psql -U postgres -v DB_PASSWORD=<password> -d area_test -f server/database/init-db-user.sql
 --
--- The -v flag passes the password as a psql variable so it never appears
--- in the shell history. Never commit a file with a real password.
+-- Running it again changes nothing: an existing user keeps its password.
+-- Docker Compose runs it by itself (init-db-docker.sh).
+--
+-- Never commit a file with a real password.
 
-CREATE USER area_server WITH PASSWORD :'DB_PASSWORD';
+SELECT 'CREATE USER area_server WITH PASSWORD ' || quote_literal(:'DB_PASSWORD')
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'area_server') \gexec
 
 -- Allow the user to connect and read/write data, but not change the schema.
-GRANT CONNECT ON DATABASE area TO area_server;
+GRANT CONNECT ON DATABASE :"DBNAME" TO area_server;
 GRANT USAGE ON SCHEMA public TO area_server;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO area_server;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public

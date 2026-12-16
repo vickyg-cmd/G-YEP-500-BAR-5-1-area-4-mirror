@@ -19,6 +19,11 @@ export interface NodeContext {
   /** The owner of the workflow, to find their credentials for the service. */
   userId: string;
   now: Date;
+  /**
+   * A working OAuth2 token of the owner for a service, refreshed if needed.
+   * Fails if the owner has not connected it.
+   */
+  getToken?(serviceId: string): Promise<string>;
 }
 
 /** The values a node publishes, one for each key of "publishes". */
@@ -31,6 +36,8 @@ export interface Occurrence {
    * so the hook scheduler (#62) can skip an event it has already handled.
    */
   id: string;
+  /** When it happened, if the service says so. */
+  happenedAt?: Date | undefined;
   values: PublishedValues;
 }
 
@@ -55,6 +62,11 @@ interface CommonNodeType {
 /** An Action: the trigger of a workflow. */
 export interface TriggerType extends CommonNodeType {
   kind: 'trigger';
+  /**
+   * For an Action that lists what exists (the files of a folder) instead of
+   * what happened: what was there before the workflow starts no run.
+   */
+  skipsOlderEvents?: boolean;
   /** Looks for events. Answers an empty list when nothing happened. */
   execute(
     parameters: Readonly<Record<string, string>>,

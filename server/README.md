@@ -46,9 +46,10 @@ curl localhost:8080/ping    # {"status":"ok"}
    psql -U postgres -c "CREATE DATABASE area;"
    psql -U postgres -c "CREATE DATABASE area_test;"
    ```
-3. Create the limited server user (requires the `area` database to exist):
+3. Create the limited server user, with its rights on both databases:
    ```sh
    psql -U postgres -v DB_PASSWORD=change_me -d area -f database/init-db-user.sql
+   psql -U postgres -v DB_PASSWORD=change_me -d area_test -f database/init-db-user.sql
    ```
 
 ### Migrations
@@ -73,20 +74,29 @@ npm run migration:run
 | `sessions` | SHA-256 of each session token, its user, when it expires | `PostgresSessionsRepository` |
 | `workflows` | name, owner, enabled | `PostgresWorkflowsRepository` |
 | `workflow_nodes` | one row per node: trigger, reactions, condition, with `branch` (main, then, else) and `position` (research 03) | `PostgresWorkflowsRepository` |
+| `runs` | one row per run: its workflow, start and end, outcome, and what each node received and produced | `PostgresRunsRepository` |
+| `handled_events` | the events each workflow already handled, so a restart does not run them again | `PostgresHandledEventsRepository` |
+| `service_tokens` | the OAuth2 tokens of each user for each connected service, encrypted ([how](../docs/token-encryption.md)) | `PostgresServiceTokensRepository` |
 
 The tables of `workflow_nodes` refuse a broken workflow even if our validation has a bug: a second trigger, a trigger that is not first, a condition inside a branch, two nodes at the same place or with the same id.
 
-Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database. Runs (#67) and handled hook events are still in memory.
+Without `DB_HOST`, the server keeps everything in memory instead (`src/database/choose-repository.ts`): this is how `npm test` runs with no database.
 
 The repository tests in `test/database/` run the same rules on both versions. The PostgreSQL ones run only with a test database:
 
 ```sh
-DB_HOST=localhost DB_PORT=5432 TEST_DB_NAME=area_test \
-DB_MIGRATION_USER=postgres DB_MIGRATION_PASSWORD=<password> \
-DB_USER=area_server DB_PASSWORD=<password> npx vitest run test/database
+docker compose up -d db
+node --env-file=../.env node_modules/vitest/vitest.mjs run
 ```
 
-They create the tables as the migration user and use the limited `area_server` user, as in production, so `area_server` needs its rights on `area_test` (#110).
+They create the tables as the migration user and use the limited `area_server` user, as in production. No test can reach the real database, even with `DB_HOST` set: `test/setup.ts` hides it, and refuses a `TEST_DB_NAME` equal to `DB_NAME`.
+
+Docker Compose creates `area_test` in a new volume. In a volume made before, create it once:
+
+```sh
+docker compose up -d db
+docker compose exec db bash /docker-entrypoint-initdb.d/01-init-db-user.sh
+```
 
 ### Convention: foreign keys
 
@@ -105,6 +115,8 @@ This is required by the SEC-GDPR feature. If a table must survive its user being
 | `POST /auth/register` `{ "email", "password" }` | no | `201 { id, email }`, or `400` (email already used, invalid email, password shorter than 15 or longer than 128 characters, unknown field) |
 | `POST /auth/login` `{ "email", "password" }` | no | `200 { token, expiresAt }`, or `401 Invalid email or password` |
 | `GET /auth/me` | yes | `200 { id, email }` |
+| `GET /auth/me/export` | yes | `200`: all the data of the user as a JSON file, without any secret |
+| `DELETE /auth/me` | yes | `200 { notRevoked }`: the account and all its data are deleted, and its access to each service revoked. `notRevoked` lists the services that did not confirm |
 | `POST /auth/logout` | yes | `204`: this token stops working, the other devices stay logged in |
 
 A session is sent as `Authorization: Bearer <token>` and lasts 7 days. Every route needs one unless it is marked `@PublicRoute()`, so a new route is protected by default. Passwords are hashed with argon2id ([research 01](../docs/research/01-password-hashing.md)), and only the SHA-256 of each token is stored ([research 02](../docs/research/02-session-token.md)).
@@ -119,6 +131,27 @@ TOKEN=$(curl -s -X POST localhost:8080/auth/login -H 'Content-Type: application/
 curl -i localhost:8080/auth/me                                   # 401
 curl -i localhost:8080/auth/me -H "Authorization: Bearer $TOKEN"  # 200
 ```
+
+Run records are deleted after `RUN_RETENTION_IN_DAYS` days (90 by default). What is stored about a user, why and for how long: [data inventory](../docs/data-inventory.md).
+
+## Connecting a service (OAuth2)
+
+With a database, the server needs `TOKEN_ENCRYPTION_KEY` in `.env` to encrypt the tokens (`openssl rand -base64 32`), and does not start without it. How, and how to change the key: [token encryption](../docs/token-encryption.md).
+
+A service can be connected when the server has `<SERVICE>_CLIENT_ID` and `<SERVICE>_CLIENT_SECRET` (`GITHUB`, `DROPBOX`, `NOTION`, `TODOIST`). Register each app with the callback address `<OAUTH_CALLBACK_BASE_ADDRESS>/oauth/<service>/callback`, by default `http://localhost:<PORT>/oauth/<service>/callback`.
+
+| Step | Call | Session |
+|---|---|---|
+| 1 | `GET /services`: which services exist, are available and are connected | yes |
+| 2 | `POST /services/<service>/authorization` `{ "redirectTo" }` answers the `url` to send the browser to | yes |
+| 3 | the provider sends the browser to `GET /oauth/<service>/callback`, which redirects to `redirectTo?service=…&code=…&state=…`, or `&error=not_connected` | no |
+| 4 | the page calls `POST /services/<service>/connection` `{ "code", "state" }`, then removes them from its address | yes |
+
+Step 4 needs the session of the user who did step 2, so a link made by someone else cannot attach your account to theirs. A `state` works once, for ten minutes, and is kept in memory.
+
+**Allow list of redirect targets.** `redirectTo` must be exactly one of the addresses in `OAUTH_ALLOWED_REDIRECTS` (comma-separated), by default only `<WEB_CLIENT_ADDRESS>/services`. Whole strings are compared: another port, a trailing slash or an added query is refused.
+
+**Using a token in a node.** `await context.getToken!('github')` gives a token of the workflow's owner that works now: an expired one is refreshed first. It fails if the owner has not connected the service. Tokens are never logged and no route returns them.
 
 ## Workflow API
 
@@ -186,6 +219,21 @@ Every Action and REAction follows the interface in [`src/nodes/node-type.ts`](sr
 Nothing else changes: saving a workflow and `about.json` read the same registry. A wrong declaration (an id used twice, an id that does not start with its service) stops the server at start-up.
 
 The condition is not a node type. It is the `condition` field of a workflow, run by the engine.
+
+## Metrics
+
+`GET /metrics` gives the run records in the Prometheus text format. The run history of the clients and these values read the same store.
+
+| Metric | What |
+|---|---|
+| `area_runs{outcome}` | runs that succeeded, failed or are running |
+| `area_run_failure_ratio` | failed runs among the finished runs, 0 to 1 |
+| `area_run_duration_seconds_average` | average time of a finished run |
+| `area_workflow_failed_runs{workflow_id}` | failed runs of each workflow that has failed |
+
+The route needs no session, because Prometheus has none. It shows counts and workflow ids, never names, owners or run contents; anyone who can reach the server can read them. If the run records do not answer within 800 ms, the answer is a 503.
+
+With Docker Compose, `prometheus` reads this route every 5 seconds and `grafana` shows the dashboard of `monitoring/grafana/` at http://localhost:3000.
 
 ## How a workflow runs
 

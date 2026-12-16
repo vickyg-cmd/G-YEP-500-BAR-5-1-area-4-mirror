@@ -128,6 +128,12 @@ export class PostgresWorkflowsRepository implements WorkflowsRepository {
       ),
     );
   }
+
+  async deleteWorkflowsOfOwner(ownerId: string): Promise<void> {
+    await this.database.query('DELETE FROM workflows WHERE owner_id = $1', [
+      ownerId,
+    ]);
+  }
 }
 
 function toNodeRows(definition: WorkflowDefinition): NewNodeRow[] {

@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { api } from '../api/client';
-import { t } from '../i18n';
+import { Pressable, Text } from 'react-native';
+import { api, statusOf } from '../api/client';
+import { Button, Field, Screen, textStyles } from '../components/ui';
+import { useT } from '../i18n';
 import { storage } from '../storage';
 
-type Props = { onLoggedIn: () => void };
+type Props = { onLoggedIn: () => void; onSettings: () => void; sessionEnded: boolean };
 
-export function LoginScreen({ onLoggedIn }: Props) {
+export function LoginScreen({ onLoggedIn, onSettings, sessionEnded }: Props) {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,42 +22,41 @@ export function LoginScreen({ onLoggedIn }: Props) {
       await storage.setToken(token);
       onLoggedIn();
     } catch (e: unknown) {
-      const status = (e as { status?: number }).status;
-      setError(status === 401 ? t.login.error : t.error.network);
-    } finally {
+      setError(statusOf(e) === 401 ? t.login.error : t.error.network);
       setLoading(false);
     }
   }
 
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>{t.login.title}</Text>
-      <TextInput
-        style={styles.input}
+    <Screen title={t.login.title}>
+      {sessionEnded && <Text style={textStyles.body}>{t.states.sessionEnded}</Text>}
+      <Field
+        label={t.login.email}
         value={email}
         onChangeText={setEmail}
-        placeholder={t.login.email}
         autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
         keyboardType="email-address"
-        accessibilityLabel={t.login.email}
       />
-      <TextInput
-        style={styles.input}
+      <Field
+        label={t.login.password}
         value={password}
         onChangeText={setPassword}
-        placeholder={t.login.password}
+        autoComplete="current-password"
         secureTextEntry
-        accessibilityLabel={t.login.password}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <Button title={t.login.submit} onPress={login} disabled={loading} />
-    </View>
+      {error ? (
+        <Text style={textStyles.error} accessibilityLiveRegion="assertive">
+          {error}
+        </Text>
+      ) : null}
+      <Button label={t.login.submit} onPress={login} disabled={loading} />
+      {/* No identity provider on the server yet. */}
+      <Button label={t.login.provider} kind="secondary" disabled />
+      <Pressable onPress={onSettings} accessibilityRole="button">
+        <Text style={textStyles.link}>{t.login.serverSettings}</Text>
+      </Pressable>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 24, justifyContent: 'center', gap: 12 },
-  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 6, padding: 10, fontSize: 16 },
-  error: { color: '#c00', fontSize: 14 },
-});

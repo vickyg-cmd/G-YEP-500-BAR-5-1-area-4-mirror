@@ -6,6 +6,8 @@ import {
   type Catalogue,
 } from '../catalogue/catalogue.ts';
 import { useTexts } from '../translations/use-texts.ts';
+import { FlowGraph } from '../workflows/FlowGraph.tsx';
+import { draftFlow } from './draft-flow.ts';
 import { describeKeyPath } from './key-path-label.ts';
 import type { WizardStep } from './wizard-steps.ts';
 import type { DraftNode, WorkflowDraft } from './workflow-draft.ts';
@@ -26,6 +28,15 @@ export function ReviewStep({ draft, catalogue, onEdit }: ReviewStepProps) {
         <span className={draft.name === '' ? 'review__missing' : 'review__value'}>
           {draft.name === '' ? texts.builderPage.notFilled : draft.name}
         </span>
+      </div>
+
+      <div className="canvas review__graph" inert>
+        <FlowGraph
+          flow={draftFlow(draft, texts)}
+          onSelect={() => undefined}
+          thenLabel={texts.workflowPage.ifTrue}
+          elseLabel={texts.workflowPage.otherwise}
+        />
       </div>
 
       <ol className="flow">

@@ -19,7 +19,7 @@ select {
   background-position: left center;
   background-size: 0% 100%;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   line-height: 1;
@@ -47,20 +47,24 @@ select {
   opacity: 0.55;
 }
 
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .button svg {
   flex-shrink: 0;
 }
 
 .button--primary {
-  --button-fill: var(--color-accent-hover);
-  background-color: var(--color-accent);
-  color: var(--color-accent-text);
-  box-shadow: var(--shadow-sm);
+  --button-fill: var(--color-primary-hover);
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  box-shadow: 0 4px 0 var(--color-primary-edge);
 }
 
 .button--primary:hover:not(:disabled) {
-  color: var(--color-accent-text);
-  box-shadow: var(--shadow-md);
+  color: var(--color-primary-text);
 }
 
 .button--secondary {
@@ -127,10 +131,10 @@ select {
   display: block;
   width: 100%;
   min-height: 2.75rem;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   font-size: var(--text-base);
   transition:
     border-color var(--duration-fast) var(--ease-out),
@@ -142,18 +146,26 @@ input[type='password'] {
   letter-spacing: 0.12em;
 }
 
-input:-webkit-autofill,
-input:-webkit-autofill:hover {
-  -webkit-text-fill-color: var(--color-text);
-  box-shadow: 0 0 0 100px var(--color-surface) inset;
-  caret-color: var(--color-text);
+@media (prefers-color-scheme: light) {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:focus-visible {
+    -webkit-text-fill-color: #3b2c22;
+    box-shadow: 0 0 0 100px #ffffff inset;
+    caret-color: #3b2c22;
+  }
 }
 
-input:-webkit-autofill:focus-visible {
-  -webkit-text-fill-color: var(--color-text);
-  box-shadow:
-    0 0 0 100px var(--color-surface) inset,
-    0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
+@media (prefers-color-scheme: dark) {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:focus-visible {
+    -webkit-text-fill-color: #fbf1d4;
+    box-shadow: 0 0 0 100px #2e241b inset;
+    caret-color: #fbf1d4;
+  }
 }
 
 input:not([type='checkbox']):hover,
@@ -182,7 +194,7 @@ select[aria-invalid='true']:focus-visible {
 select {
   padding-right: var(--space-10);
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8c93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6752' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right var(--space-3) center;
   cursor: pointer;
@@ -314,7 +326,7 @@ input[type='checkbox']::before {
 }
 
 input[type='checkbox']:checked {
-  background: var(--color-accent);
+  background: var(--color-switch-on);
 }
 
 input[type='checkbox']:checked::before {

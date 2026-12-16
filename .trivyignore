@@ -1,0 +1,15 @@
+# Trivy ignore file — accepted vulnerability findings
+#
+# Format: one CVE ID per line, followed by an expiry date and a reason.
+# Entries without an expiry date are accepted indefinitely.
+# Example:
+#   CVE-2023-12345 exp:2027-01-01 # reason: only affects feature X we do not use
+#
+# How to add an entry:
+#   1. Run the scan locally: see docs/security/sec-deps-evidence.md
+#   2. Confirm the CVE does not apply to our usage of the library
+#   3. Add the CVE here with an expiry date of at most one year and a reason
+#   4. Open a PR — a second team member must approve before merging
+#
+# Current accepted findings: none.
+# The server, web and mobile scans pass clean at CRITICAL and HIGH severity.

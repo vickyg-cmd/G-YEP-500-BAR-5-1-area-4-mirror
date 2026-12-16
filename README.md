@@ -37,6 +37,8 @@ The tables are created or updated by themselves: a `migrate` service runs before
 | http://localhost:8080/health | state of the server and its database |
 | http://localhost:8080/about.json | the Services, Actions and REActions of this server |
 | http://localhost:8080/docs | the API description (OpenAPI), also as JSON at `/docs/openapi.json` |
+| http://localhost:8080/metrics | run count, failure rate and average duration, in the Prometheus format |
+| http://localhost:3000 | Grafana dashboard of the runs, read-only, only from this computer |
 
 If port 8080 is already used, change `PORT` in `.env`, **and** the port in `VITE_SERVER_ADDRESS`, then run `docker compose up --build` again.
 

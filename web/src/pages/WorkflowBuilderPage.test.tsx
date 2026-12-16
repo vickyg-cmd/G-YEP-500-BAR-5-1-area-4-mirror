@@ -179,6 +179,36 @@ describe('the workflow builder', () => {
     expect(
       await screen.findByRole('heading', { name: english.workflowsPage.title }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(texts.saved('Plan my week'));
+  });
+
+  it('asks before leaving a workflow that is not saved, and stays if asked to', async () => {
+    const user = await openBuilder();
+    await user.type(screen.getByLabelText(texts.name), 'Plan my week');
+
+    await user.click(screen.getByRole('link', { name: english.workflowPage.backToList }));
+    const question = screen.getByRole('dialog', { name: texts.leaveTitle });
+    await user.click(within(question).getByRole('button', { name: texts.keepEditing }));
+
+    expect(question).not.toHaveAttribute('open');
+    expect(screen.getByLabelText(texts.name)).toHaveValue('Plan my week');
+
+    await user.click(screen.getByRole('link', { name: english.workflowPage.backToList }));
+    await user.click(within(question).getByRole('button', { name: texts.leave }));
+
+    expect(
+      await screen.findByRole('heading', { name: english.workflowsPage.title }),
+    ).toBeInTheDocument();
+  });
+
+  it('leaves at once when nothing was entered', async () => {
+    const user = await openBuilder();
+
+    await user.click(screen.getByRole('link', { name: english.workflowPage.backToList }));
+
+    expect(
+      await screen.findByRole('heading', { name: english.workflowsPage.title }),
+    ).toBeInTheDocument();
   });
 
   it('shows the values each REAction can use and what it offers to later steps', async () => {

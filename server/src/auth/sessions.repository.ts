@@ -11,6 +11,7 @@ export interface SessionsRepository {
   saveSession(session: Session): Promise<void>;
   findSessionByTokenHash(tokenHash: string): Promise<Session | undefined>;
   deleteSession(tokenHash: string): Promise<void>;
+  deleteSessionsOfUser(userId: string): Promise<void>;
   deleteExpiredSessions(now: Date): Promise<void>;
 }
 
