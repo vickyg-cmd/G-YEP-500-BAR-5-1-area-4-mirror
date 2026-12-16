@@ -146,18 +146,26 @@ input[type='password'] {
   letter-spacing: 0.12em;
 }
 
-input:-webkit-autofill,
-input:-webkit-autofill:hover {
-  -webkit-text-fill-color: var(--color-text);
-  box-shadow: 0 0 0 100px var(--color-surface) inset;
-  caret-color: var(--color-text);
+@media (prefers-color-scheme: light) {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:focus-visible {
+    -webkit-text-fill-color: #3b2c22;
+    box-shadow: 0 0 0 100px #ffffff inset;
+    caret-color: #3b2c22;
+  }
 }
 
-input:-webkit-autofill:focus-visible {
-  -webkit-text-fill-color: var(--color-text);
-  box-shadow:
-    0 0 0 100px var(--color-surface) inset,
-    0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
+@media (prefers-color-scheme: dark) {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:focus-visible {
+    -webkit-text-fill-color: #fbf1d4;
+    box-shadow: 0 0 0 100px #2e241b inset;
+    caret-color: #fbf1d4;
+  }
 }
 
 input:not([type='checkbox']):hover,
