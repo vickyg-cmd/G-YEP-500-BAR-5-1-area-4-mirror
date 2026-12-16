@@ -117,6 +117,13 @@ describe('notion.new_row', () => {
     expect(sent(0).body).not.toHaveProperty('start_cursor');
     expect(sent(1).body).toMatchObject({ start_cursor: 'c' });
   });
+
+  it('stops when Notion announces more pages but gives no cursor', async () => {
+    answer(200, { results: [row('1', 'a')], has_more: true, next_cursor: null });
+
+    await expect(execute()).resolves.toHaveLength(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('notion.add_row', () => {
