@@ -65,38 +65,6 @@ export function AppLayout() {
       {language === 'en' ? 'ES' : 'EN'}
     </button>
   );
-  const page = (
-    <main key={pathname} id="main" tabIndex={-1} className="page">
-      <Outlet />
-    </main>
-  );
-
-  if (!session) {
-    return (
-      <>
-        {skipLink}
-        <header className="app-header">
-          {brand}
-          <nav aria-label={texts.navigation.label}>
-            <ul className="nav">
-              <li>{languageButton}</li>
-              <li>
-                <NavLink to="/login" className="nav__link">
-                  {texts.navigation.login}
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/register" className="button button--secondary">
-                  {texts.navigation.register}
-                </NavLink>
-              </li>
-            </ul>
-          </nav>
-        </header>
-        {page}
-      </>
-    );
-  }
 
   const links: { to: string; Icon: LucideIcon; text: string }[] = [
     { to: '/workflows', Icon: LayoutList, text: texts.navigation.workflows },
@@ -108,7 +76,7 @@ export function AppLayout() {
   ];
   const isCreating = pathname === '/workflows/new';
   const closeMenu = () => setIsMenuOpen(false);
-  const navigation = (
+  const navigation = session ? (
     <>
       <Link
         to="/workflows/new"
@@ -138,34 +106,64 @@ export function AppLayout() {
         <SidebarAccount onLogOut={() => void logOut()} />
       </div>
     </>
-  );
+  ) : null;
 
+  // Both layouts share the same <div> root so that React reconciles them as
+  // the same element when the session ends. This keeps <main> mounted during
+  // the session→no-session transition (AccountDeletedPage calls endSession in
+  // an effect, so the page would otherwise be remounted in the other tree and
+  // the DOM node found by tests would leave the document).
   return (
-    <div className="shell">
+    <div className={session ? 'shell' : undefined}>
       {skipLink}
-      <header className="sidebar">
-        {brand}
-        <button
-          type="button"
-          className="icon-button sidebar__menu-button"
-          aria-haspopup="dialog"
-          aria-expanded={isMenuOpen}
-          onClick={() => setIsMenuOpen(true)}
+      {session ? (
+        <header className="sidebar">
+          {brand}
+          <button
+            type="button"
+            className="icon-button sidebar__menu-button"
+            aria-haspopup="dialog"
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen(true)}
+          >
+            <Menu size={22} aria-hidden="true" />
+            <span className="visually-hidden">{texts.navigation.menu}</span>
+          </button>
+          <div className="sidebar__content">{navigation}</div>
+        </header>
+      ) : (
+        <header className="app-header">
+          {brand}
+          <nav aria-label={texts.navigation.label}>
+            <ul className="nav">
+              <li>{languageButton}</li>
+              <li>
+                <NavLink to="/login" className="nav__link">
+                  {texts.navigation.login}
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/register" className="button button--secondary">
+                  {texts.navigation.register}
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+        </header>
+      )}
+      {session ? (
+        <Dialog
+          isOpen={isMenuOpen}
+          onClose={closeMenu}
+          title={texts.navigation.menu}
+          placement="side"
         >
-          <Menu size={22} aria-hidden="true" />
-          <span className="visually-hidden">{texts.navigation.menu}</span>
-        </button>
-        <div className="sidebar__content">{navigation}</div>
-      </header>
-      <Dialog
-        isOpen={isMenuOpen}
-        onClose={closeMenu}
-        title={texts.navigation.menu}
-        placement="side"
-      >
-        <div className="drawer-menu">{navigation}</div>
-      </Dialog>
-      {page}
+          <div className="drawer-menu">{navigation}</div>
+        </Dialog>
+      ) : null}
+      <main key={pathname} id="main" tabIndex={-1} className="page">
+        <Outlet />
+      </main>
     </div>
   );
 }
