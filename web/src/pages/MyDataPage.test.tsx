@@ -23,12 +23,11 @@ async function confirm(typed: string) {
 }
 
 describe('the page of my data', () => {
-  it('is reached from the account menu', async () => {
+  it('is reached from the sidebar', async () => {
     renderApp('/workflows', { session: VALID_SESSION });
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: english.navigation.account }));
-    await user.click(screen.getByRole('link', { name: english.navigation.myData }));
+    await user.click(await screen.findByRole('link', { name: english.navigation.myData }));
 
     expect(await screen.findByRole('heading', { level: 1, name: texts.title })).toBeInTheDocument();
   });

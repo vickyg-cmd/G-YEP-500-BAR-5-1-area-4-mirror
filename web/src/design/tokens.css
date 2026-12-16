@@ -1,15 +1,15 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  --font-family: 'Montserrat Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-family: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
   --font-family-code: ui-monospace, 'SF Mono', Consolas, 'Cascadia Mono', monospace;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.0625rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
 
   --weight-regular: 450;
   --weight-medium: 550;
@@ -27,39 +27,49 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
   --radius-full: 999px;
 
-  --content-width: 60rem;
+  --content-width: 76rem;
+  --sidebar-width: 15rem;
   --narrow-width: 26rem;
-  --header-height: 4rem;
 
-  --color-page: #f7f7f5;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f1ee;
-  --color-border: #e4e4df;
-  --color-border-strong: #cfcfc8;
-  --color-text: #1b1c1f;
-  --color-text-muted: #5f6168;
-  --color-text-faint: #8a8c93;
+  --color-page: light-dark(#fff7d6, #231b14);
+  --color-surface: light-dark(#ffffff, #2e241b);
+  --color-surface-muted: light-dark(#fdf3cf, #392d22);
+  --color-border: light-dark(#f3e3a6, #47382a);
+  /* Borders of fields and buttons: 3:1 against the page and the surface. */
+  --color-border-strong: light-dark(#9c8646, #8f7a5c);
+  --color-text: light-dark(#3b2c22, #fbf1d4);
+  --color-text-muted: light-dark(#6b5848, #d3c3a2);
+  --color-text-faint: light-dark(#7a6752, #b3a182);
 
-  --color-accent: #0f6b5c;
-  --color-accent-hover: #0b5a4d;
-  --color-accent-soft: #e3f1ed;
-  --color-accent-text: #ffffff;
-  --color-focus: #1f8a77;
+  --color-primary: #f6d160;
+  --color-primary-hover: #f9dc80;
+  --color-primary-edge: light-dark(#e0b93f, #b8942c);
+  --color-primary-text: #3b2c22;
+  --color-brand: #d6433a;
+  --color-switch-on: light-dark(#4f7d3c, #6f9b5a);
+  --color-title-mark: light-dark(#f6d160, #6e561a);
+  --color-wire: light-dark(#a87b12, #f6d160);
 
-  --color-success: #1b7a4b;
-  --color-success-soft: #e4f3ea;
-  --color-danger: #b4322f;
-  --color-danger-soft: #fbeae9;
-  --color-neutral-soft: #ecece8;
+  --color-accent: light-dark(#3b2c22, #f6d160);
+  --color-accent-hover: light-dark(#6b4a30, #f9dc80);
+  --color-accent-soft: light-dark(#fdeeb5, #4a3b1c);
+  --color-accent-text: light-dark(#ffffff, #3b2c22);
+  --color-focus: light-dark(#6b4a30, #f9dc80);
 
-  --shadow-sm: 0 1px 2px rgb(20 22 26 / 0.05);
-  --shadow-md: 0 1px 2px rgb(20 22 26 / 0.04), 0 4px 14px rgb(20 22 26 / 0.06);
-  --shadow-lg: 0 2px 4px rgb(20 22 26 / 0.04), 0 12px 32px rgb(20 22 26 / 0.08);
+  --color-success: light-dark(#17683f, #8fd6a8);
+  --color-success-soft: light-dark(#e4f3ea, #20362a);
+  --color-danger: light-dark(#a32d2a, #f59b94);
+  --color-danger-soft: light-dark(#fbeae9, #42231f);
+  --color-neutral-soft: light-dark(#efe4bc, #453828);
+
+  --shadow-sm: 0 1px 2px light-dark(rgb(150 110 20 / 0.1), rgb(0 0 0 / 0.3));
+  --shadow-md: 0 4px 18px light-dark(rgb(150 110 20 / 0.12), rgb(0 0 0 / 0.3));
+  --shadow-lg: 0 12px 32px light-dark(rgb(150 110 20 / 0.16), rgb(0 0 0 / 0.4));
 
   --duration-fast: 140ms;
   --duration-base: 220ms;
@@ -69,33 +79,10 @@
   --stagger-step: 45ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 
-    --color-page: #111214;
-    --color-surface: #18191c;
-    --color-surface-muted: #1f2024;
-    --color-border: #2a2b30;
-    --color-border-strong: #3a3c42;
-    --color-text: #ececea;
-    --color-text-muted: #a3a5ab;
-    --color-text-faint: #75777e;
-
-    --color-accent: #3cc4a8;
-    --color-accent-hover: #5ad2b9;
-    --color-accent-soft: #15302b;
-    --color-accent-text: #0c1715;
-    --color-focus: #5ad2b9;
-
-    --color-success: #5fcf92;
-    --color-success-soft: #16291f;
-    --color-danger: #f07a73;
-    --color-danger-soft: #331b1a;
-    --color-neutral-soft: #26272b;
-
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
-    --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

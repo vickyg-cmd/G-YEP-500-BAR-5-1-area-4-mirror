@@ -9,6 +9,29 @@ export interface WorkflowSummary {
   updatedAt: string;
 }
 
+export interface DefinitionNode {
+  id: string;
+  type: string;
+  params: Record<string, string>;
+}
+
+export interface WorkflowDefinition {
+  trigger: DefinitionNode;
+  steps: DefinitionNode[];
+  condition?: {
+    left: string;
+    operator: 'equals' | 'contains';
+    right: string;
+    then: DefinitionNode[];
+    else: DefinitionNode[];
+  };
+}
+
+/** GET /workflows/:id also sends the definition. */
+export interface Workflow extends WorkflowSummary {
+  definition?: WorkflowDefinition;
+}
+
 export interface RunNode {
   nodeId: string;
   input: Record<string, string>;

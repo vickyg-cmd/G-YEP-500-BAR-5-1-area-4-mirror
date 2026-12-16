@@ -121,7 +121,6 @@ describe('the session', () => {
     renderApp('/workflows', { session: VALID_SESSION });
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: english.navigation.account }));
     await user.click(screen.getByRole('button', { name: english.navigation.logout }));
 
     expect(

@@ -11,9 +11,6 @@
   gap: var(--space-3);
   padding: var(--space-12) var(--space-6);
   text-align: center;
-  background: transparent;
-  border: 1px dashed var(--color-border-strong);
-  box-shadow: none;
 }
 
 .empty-state h1 {
@@ -27,12 +24,17 @@
 .empty-state__icon {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: 4rem;
+  height: 4rem;
   margin-bottom: var(--space-1);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-full);
   background: var(--color-accent-soft);
   color: var(--color-accent);
+}
+
+.empty-state--danger .empty-state__icon {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .empty-state__text {
@@ -47,22 +49,30 @@
 }
 
 .workflow-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-4) var(--space-6);
   padding: var(--space-4) var(--space-5);
-  transition:
-    border-color var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+  transition: border-color var(--duration-base) var(--ease-out);
 }
 
 .workflow-row:hover {
   border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+}
+
+.workflow-row__name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.workflow-row__side {
+  position: relative;
+  z-index: 1;
 }
 
 .workflow-row__name {
@@ -215,12 +225,10 @@
 
 .values caption {
   padding-bottom: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  color: var(--color-text);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.06em;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .values th,
@@ -266,6 +274,43 @@
   .run-node {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.loading-state {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.skeleton__circle {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.skeleton__lines {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.skeleton__lines span {
+  width: 60%;
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.skeleton__lines span + span {
+  width: 35%;
 }
 
 .my-data {
