@@ -17,21 +17,6 @@
   background: #ffffff;
 }
 
-.service-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-4);
-}
-
-.service-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-}
-
-.service-card__title,
-.service-card__foot,
 .failing li {
   display: flex;
   flex-wrap: wrap;
@@ -39,19 +24,6 @@
   gap: var(--space-3);
 }
 
-.service-card__about {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.service-card__nodes {
-  flex: 1;
-  padding-left: var(--space-5);
-  font-size: var(--text-sm);
-  list-style: disc;
-}
-
-.service-card__foot,
 .failing li {
   justify-content: space-between;
 }
@@ -159,80 +131,33 @@
   background-color: var(--color-danger-soft);
 }
 
-.stored > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.stored dd {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.service-board {
-  display: grid;
-  gap: var(--space-3);
-}
-
 .service-row {
   display: grid;
-  grid-template-columns: auto minmax(9rem, 13rem) minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3) var(--space-6);
+  gap: var(--space-4);
+  min-height: 4.75rem;
   padding: var(--space-4) var(--space-5);
 }
 
-.service-row--connected {
-  box-shadow:
-    inset 4px 0 0 var(--color-wire),
-    var(--shadow-sm);
+.service-row__name {
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
 }
 
-.service-row__name h2 {
-  font-size: var(--text-lg);
-}
-
-.service-row__about {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.service-row__nodes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.service-row__nodes li {
-  padding: 0.125rem var(--space-3);
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-sm);
-}
-
-.service-row__foot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
-
-@media (max-width: 64rem) {
-  .service-row {
-    grid-template-columns: auto minmax(0, 1fr);
+/* The name and the count stay on one line, the meter goes under them. */
+@media (max-width: 40rem) {
+  .failing li {
+    flex-wrap: wrap;
   }
 
-  .service-row__nodes,
-  .service-row__foot {
-    grid-column: 1 / -1;
+  .failing li > :first-child {
+    flex: 1;
   }
 
-  .service-row__foot {
-    justify-content: space-between;
+  .failing__meter {
+    flex: 1 0 100%;
+    order: 1;
+    max-width: none;
   }
 }

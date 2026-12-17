@@ -162,5 +162,5 @@ Lighthouse also flagged one thing its score does not count: the language button 
 ## Limits (14/12/2026)
 
 - In Safari, clicking outside a pop-up window does not close it; Escape and the Close button do.
-- Services, Activity, Failed runs, My data and the editor are still sample screens. Their real data are issues #161, #126, #142 and #133.
+- Activity, Failed runs, Confirm email and the editor are still sample screens. Services and My data use the server.
 - Step names come from their type ("Create task") and are not translated yet.

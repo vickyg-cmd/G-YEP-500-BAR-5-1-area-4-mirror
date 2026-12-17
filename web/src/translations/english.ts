@@ -187,7 +187,8 @@ export const english = {
     averageDuration: 'Average time',
     noValue: '—',
     failedRuns: (count: number) => `${count} did not succeed`,
-    historyTitle: (count: number) => `The last ${count} runs, oldest first`,
+    historyTitle: (count: number) =>
+      count === 1 ? 'The last run' : `The last ${count} runs, oldest first`,
     historyItem: (when: string, outcome: string) => `${when}: ${outcome}`,
     tookTime: (duration: string) => `took ${duration}`,
   },

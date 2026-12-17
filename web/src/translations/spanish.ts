@@ -188,7 +188,8 @@ export const spanish: Texts = {
     averageDuration: 'Tiempo medio',
     noValue: '—',
     failedRuns: (count: number) => `${count} no tuvieron éxito`,
-    historyTitle: (count: number) => `Las últimas ${count} ejecuciones, de la más antigua a la más reciente`,
+    historyTitle: (count: number) =>
+      count === 1 ? 'La última ejecución' : `Las últimas ${count} ejecuciones, de la más antigua a la más reciente`,
     historyItem: (when: string, outcome: string) => `${when}: ${outcome}`,
     tookTime: (duration: string) => `duró ${duration}`,
   },
