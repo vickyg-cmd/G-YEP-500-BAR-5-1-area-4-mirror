@@ -86,4 +86,55 @@ describe('GET /health', () => {
     const response = await request(application.getHttpServer()).get('/health');
     expect(response.status).not.toBe(401);
   });
+
+  it('reports hook_runner as up when the scheduler is running', async () => {
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '19999');
+
+    const response = await request(application.getHttpServer()).get('/health');
+    expect(response.body.dependencies.hook_runner.status).toBe('up');
+    expect(response.body.dependencies.hook_runner.required).toBe(false);
+  });
+
+  it('reports a configured OAuth provider in dependencies', async () => {
+    const fakeProvider = await startFakeDb(15433);
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '15432');
+    vi.stubEnv('GITHUB_CLIENT_ID', 'fake-id');
+    vi.stubEnv('GITHUB_CLIENT_SECRET', 'fake-secret');
+
+    try {
+      const fakeDb = await startFakeDb(15432);
+      try {
+        const response = await request(application.getHttpServer()).get('/health');
+        expect(response.body.dependencies.github).toBeDefined();
+        expect(response.body.dependencies.github.required).toBe(false);
+      } finally {
+        await stopFakeDb(fakeDb);
+      }
+    } finally {
+      await stopFakeDb(fakeProvider);
+    }
+  });
+
+  it('does not report unconfigured providers', async () => {
+    vi.stubEnv('DB_HOST', '127.0.0.1');
+    vi.stubEnv('DB_PORT', '19999');
+
+    const response = await request(application.getHttpServer()).get('/health');
+    expect(response.body.dependencies.github).toBeUndefined();
+    expect(response.body.dependencies.dropbox).toBeUndefined();
+    expect(response.body.dependencies.notion).toBeUndefined();
+  });
+
+  it('answers within 1 second when all dependencies are unreachable', async () => {
+    vi.stubEnv('DB_HOST', '192.0.2.1');
+    vi.stubEnv('DB_PORT', '5432');
+    vi.stubEnv('GITHUB_CLIENT_ID', 'fake-id');
+    vi.stubEnv('GITHUB_CLIENT_SECRET', 'fake-secret');
+
+    const start = Date.now();
+    await request(application.getHttpServer()).get('/health');
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
 });

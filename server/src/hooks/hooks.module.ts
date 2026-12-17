@@ -31,5 +31,6 @@ import { PostgresHandledEventsRepository } from './postgres-handled-events.repos
       InMemoryHandledEventsRepository,
     ),
   ],
+  exports: [HookScheduler],
 })
 export class HooksModule {}

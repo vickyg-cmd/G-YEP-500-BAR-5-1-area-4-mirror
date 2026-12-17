@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as net from 'node:net';
+import { HookScheduler } from '../hooks/hook-scheduler.js';
+import { OAUTH_PROVIDERS } from '../oauth/oauth-providers.js';
 
 export interface DependencyStatus {
   status: 'up' | 'down';
@@ -28,17 +30,48 @@ function checkTcp(host: string, port: number): Promise<boolean> {
   });
 }
 
+function checkTcpFromUrl(urlString: string): Promise<boolean> {
+  const url = new URL(urlString);
+  const port = url.port ? Number(url.port) : (url.protocol === 'https:' ? 443 : 80);
+  return checkTcp(url.hostname, port);
+}
+
 @Injectable()
 export class HealthService {
-  async check(): Promise<HealthStatus> {
-    const host = process.env.DB_HOST ?? 'localhost';
-    const port = Number(process.env.DB_PORT ?? 5432);
+  constructor(private readonly scheduler: HookScheduler) {}
 
-    const dbUp = await checkTcp(host, port);
+  async check(): Promise<HealthStatus> {
+    const dbHost = process.env.DB_HOST ?? 'localhost';
+    const dbPort = Number(process.env.DB_PORT ?? 5432);
+
+    const configuredProviders = OAUTH_PROVIDERS.filter((p) => {
+      const prefix = p.id.toUpperCase();
+      return (
+        process.env[`${prefix}_CLIENT_ID`] &&
+        process.env[`${prefix}_CLIENT_SECRET`]
+      );
+    });
+
+    const checks: Promise<boolean>[] = [
+      checkTcp(dbHost, dbPort),
+      ...configuredProviders.map((p) => checkTcpFromUrl(p.authorizeUrl)),
+    ];
+
+    const results = await Promise.all(checks);
 
     const dependencies: Record<string, DependencyStatus> = {
-      database: { status: dbUp ? 'up' : 'down', required: true },
+      database: { status: results[0] ? 'up' : 'down', required: true },
     };
+
+    for (let i = 0; i < configuredProviders.length; i++) {
+      dependencies[configuredProviders[i].id] = {
+        status: results[i + 1] ? 'up' : 'down',
+        required: false,
+      };
+    }
+
+    const { running } = this.scheduler.getStatus();
+    dependencies.hook_runner = { status: running ? 'up' : 'down', required: false };
 
     const allRequiredUp = Object.values(dependencies)
       .filter((d) => d.required)
