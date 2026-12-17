@@ -76,7 +76,7 @@ npm run build
 
 In `mobile/`: `npm install`, then `npx tsc --noEmit`. From the root, `./scripts/secret-scan.sh` looks for secrets in the Git history.
 
-GitHub Actions runs these checks on every pull request and on `main`: lint, tests and build for the server and the web client, a type check for the mobile app, and the secret scan.
+GitHub Actions runs these checks on `main` after each merge. The checks run on a [mirror repository](https://github.com/vickyg-cmd/G-YEP-500-BAR-5-1-area-4-mirror) (`vickyg-cmd/G-YEP-500-BAR-5-1-area-4-mirror`) because the main organisation's Actions billing is inactive. Any `git push origin` goes to both repositories at once — `origin` is configured with two push URLs. For pull requests, run the checks locally before merging.
 
 ## Documentation
 
