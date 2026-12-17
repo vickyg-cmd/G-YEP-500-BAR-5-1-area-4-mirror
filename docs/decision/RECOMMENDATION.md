@@ -8,11 +8,11 @@ Issue #11, task P08. Date: 16/11/2026. Written by Francisco. Status: **decided**
 
 | Part | Document |
 |---|---|
-| Front-end | [`0001-frontend.md`](../docs/adr/0001-frontend.md) |
-| Back-end | [`0002-backend.md`](../docs/adr/0002-backend.md) |
-| Database | [`0003-database.md`](../docs/adr/0003-database.md) |
+| Front-end | [`0001-frontend.md`](../adr/0001-frontend.md) |
+| Back-end | [`0002-backend.md`](../adr/0002-backend.md) |
+| Database | [`0003-database.md`](../adr/0003-database.md) |
 
-All four matrices put A first, with no criterion more than 2 points apart ([`comparison.md`](../docs/decision/matrixes/comparison.md)):
+All four matrices put A first, with no criterion more than 2 points apart ([`comparison.md`](matrixes/comparison.md)):
 
 | Matrix | A | B | C |
 |---|---|---|---|

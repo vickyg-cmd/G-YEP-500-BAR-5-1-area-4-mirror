@@ -103,6 +103,6 @@ Why it is useful: four things I would do by hand every time a bug lands on me, d
 - **Apps:** FranciscooGarciaa registers the four OAuth2 apps (FIN-01). The four services give a free app and let us revoke tokens (checked by FranciscooGarciaa).
 - **Dropbox:** in development mode, other users have to be enabled on the app.
 - **Notion:** `created_time` is rounded to the minute, so `notion.new_row` remembers the ids it has already handled, not only a date. It looks at the rows of the last 7 days, and waits until a row has a title.
-- **New events:** each Action gives each event an id that stays the same, so it is not handled twice (see [research 10](../docs/research/10-hook-events.md)).
+- **New events:** each Action gives each event an id that stays the same, so it is not handled twice (see [research 10](../research/10-hook-events.md)).
 - **Google services (Gmail, Calendar, Drive) are not in this proposal.** Their sensitive scopes need an app review, and, as far as I know, an app in test mode has refresh tokens that expire after a few days, which would break a hook that runs unattended. To check before anyone chooses one.
 - **Where this list lives in the product:** the server declares these nodes in one registry, and the discovery endpoint (`about.json`) is built from it, so the clients show them without a second hard-coded list (ENG-EXT).

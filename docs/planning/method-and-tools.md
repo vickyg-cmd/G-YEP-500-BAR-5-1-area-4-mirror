@@ -80,7 +80,7 @@ GitHub does not enforce the rule, so each reviewer checks it before merging. Che
 
 ### Team discussion
 
-**Chosen: Microsoft Teams, proven.** We already use it: the matrix criteria, the weights and the survey were agreed there. A second chat (Discord, WhatsApp) would split the discussion in two. **Rule:** a decision taken in the chat is written into the repository, as we did for the criteria ([template.md](../docs/decision/matrixes/template.md)) and the matrix comparison ([comparison.md](../docs/decision/matrixes/comparison.md)). The evaluator reads the repository, not our chat.
+**Chosen: Microsoft Teams, proven.** We already use it: the matrix criteria, the weights and the survey were agreed there. A second chat (Discord, WhatsApp) would split the discussion in two. **Rule:** a decision taken in the chat is written into the repository, as we did for the criteria ([template.md](../decision/matrixes/template.md)) and the matrix comparison ([comparison.md](../decision/matrixes/comparison.md)). The evaluator reads the repository, not our chat.
 
 ### Documents
 

@@ -1,6 +1,6 @@
 # Decision matrix — AlecBeausoleil
 
-Filled before the comparison meeting (#10), following [template.md](template.md). Sources: [Stack A](../../../spikes/stack-a/SPIKE.md), [Stack B](../../../spikes/stack-b/SPIKE.md), [Stack C](../../../spikes/stack-c/SPIKE.md) and the team survey.
+Filled before the comparison meeting (#10), following [template.md](template.md). Sources: [Stack A](../../spikes/stack-a/SPIKE.md), [Stack B](../../spikes/stack-b/SPIKE.md), [Stack C](../../spikes/stack-c/SPIKE.md) and the team survey.
 
 Scale: **5** excellent, nothing missing · **4** good, small gaps · **3** OK, one real risk · **2** weak, several risks · **1** bad, could block the project.
 

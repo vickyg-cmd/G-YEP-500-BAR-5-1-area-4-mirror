@@ -1,6 +1,6 @@
 # Research 10: how a hook avoids handling the same event twice, even after a restart
 
-Issue #62 (Timer service and hook scheduler). Date: 29/11/2026. Owner: kamal999A. Status: **decided**. This answers my architecture question in [`architecture-questions.md`](../architecture-questions.md). It affects ENG-RETRY (#69 and the Final), which needs the same "already done" record.
+Issue #62 (Timer service and hook scheduler). Date: 29/11/2026. Owner: kamal999A. Status: **decided**. This answers my architecture question in [`architecture-questions.md`](../decision/architecture-questions.md). It affects ENG-RETRY (#69 and the Final), which needs the same "already done" record.
 
 ## Question
 
