@@ -140,6 +140,8 @@ With a database, the server needs `TOKEN_ENCRYPTION_KEY` in `.env` to encrypt th
 
 A service can be connected when the server has `<SERVICE>_CLIENT_ID` and `<SERVICE>_CLIENT_SECRET` (`GITHUB`, `DROPBOX`, `NOTION`, `TODOIST`). Register each app with the callback address `<OAUTH_CALLBACK_BASE_ADDRESS>/oauth/<service>/callback`, by default `http://localhost:<PORT>/oauth/<service>/callback`.
 
+**Notion:** register a public integration with the "read content" and "insert content" capabilities. When connecting, the user chooses the pages AREA can see: a database left out answers "not shared with AREA". A database with several data sources is not supported by the API version we use (`2022-06-28`).
+
 | Step | Call | Session |
 |---|---|---|
 | 1 | `GET /services`: which services exist, are available and are connected | yes |

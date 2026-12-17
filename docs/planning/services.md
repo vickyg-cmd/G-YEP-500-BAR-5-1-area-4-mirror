@@ -69,7 +69,7 @@ Each Action publishes keys that later nodes can reference, such as `{{ trigger.t
 | `notion.new_row` | Action | A new row in a database | `row_id`, `title` | react to something the team logs |
 | `notion.add_row` | REAction | Add a row to a database | `row_id`, `url` | keep a log of what the product did |
 
-Totals: Timer 2, Todoist 3, GitHub 4, Dropbox 2, Notion 2 = **13** (7 Actions and 6 REActions). **4 are on main** (2 Actions and 2 REActions).
+Totals: Timer 2, Todoist 3, GitHub 4, Dropbox 2, Notion 2 = **13** (7 Actions and 6 REActions). All are in the server except `todoist.task_completed`.
 
 ## Two workflows to demonstrate
 
@@ -102,7 +102,7 @@ Why it is useful: four things I would do by hand every time a bug lands on me, d
 
 - **Apps:** FranciscooGarciaa registers the four OAuth2 apps (FIN-01). The four services give a free app and let us revoke tokens (checked by FranciscooGarciaa).
 - **Dropbox:** in development mode, other users have to be enabled on the app.
-- **Notion:** `created_time` is rounded to the minute, so `notion.new_row` must remember the ids it has already handled, not only a date.
+- **Notion:** `created_time` is rounded to the minute, so `notion.new_row` remembers the ids it has already handled, not only a date. It looks at the rows of the last 7 days, and waits until a row has a title.
 - **New events:** each Action gives each event an id that stays the same, so it is not handled twice (see [research 10](../research/10-hook-events.md)).
 - **Google services (Gmail, Calendar, Drive) are not in this proposal.** Their sensitive scopes need an app review, and, as far as I know, an app in test mode has refresh tokens that expire after a few days, which would break a hook that runs unattended. To check before anyone chooses one.
 - **Where this list lives in the product:** the server declares these nodes in one registry, and the discovery endpoint (`about.json`) is built from it, so the clients show them without a second hard-coded list (ENG-EXT).
