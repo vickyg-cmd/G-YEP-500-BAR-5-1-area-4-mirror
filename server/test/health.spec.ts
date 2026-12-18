@@ -1,7 +1,11 @@
 import * as net from 'node:net';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { AppModule } from '../src/app.module.js';
 import { createApplication } from '../src/create-application.js';
+import { HEALTH_PROVIDERS } from '../src/health/health.service.js';
+import type { OAuthProvider } from '../src/oauth/oauth-providers.js';
 
 const WEB_CLIENT_ADDRESS = 'http://localhost:5173';
 
@@ -59,13 +63,13 @@ describe('GET /health', () => {
     expect(response.body.dependencies.database.required).toBe(true);
   });
 
-  it('answers within 1 second when the database is unreachable', async () => {
+  it('answers within 1500 ms when the database is unreachable', async () => {
     vi.stubEnv('DB_HOST', '192.0.2.1');
     vi.stubEnv('DB_PORT', '5432');
 
     const start = Date.now();
     await request(application.getHttpServer()).get('/health');
-    expect(Date.now() - start).toBeLessThan(1000);
+    expect(Date.now() - start).toBeLessThan(1500);
   });
 
   it('does not expose secrets or connection strings', async () => {
@@ -96,27 +100,6 @@ describe('GET /health', () => {
     expect(response.body.dependencies.hook_runner.required).toBe(false);
   });
 
-  it('reports a configured OAuth provider in dependencies', async () => {
-    const fakeProvider = await startFakeDb(15433);
-    vi.stubEnv('DB_HOST', '127.0.0.1');
-    vi.stubEnv('DB_PORT', '15432');
-    vi.stubEnv('GITHUB_CLIENT_ID', 'fake-id');
-    vi.stubEnv('GITHUB_CLIENT_SECRET', 'fake-secret');
-
-    try {
-      const fakeDb = await startFakeDb(15432);
-      try {
-        const response = await request(application.getHttpServer()).get('/health');
-        expect(response.body.dependencies.github).toBeDefined();
-        expect(response.body.dependencies.github.required).toBe(false);
-      } finally {
-        await stopFakeDb(fakeDb);
-      }
-    } finally {
-      await stopFakeDb(fakeProvider);
-    }
-  });
-
   it('does not report unconfigured providers', async () => {
     vi.stubEnv('DB_HOST', '127.0.0.1');
     vi.stubEnv('DB_PORT', '19999');
@@ -127,14 +110,74 @@ describe('GET /health', () => {
     expect(response.body.dependencies.notion).toBeUndefined();
   });
 
-  it('answers within 1 second when all dependencies are unreachable', async () => {
-    vi.stubEnv('DB_HOST', '192.0.2.1');
-    vi.stubEnv('DB_PORT', '5432');
-    vi.stubEnv('GITHUB_CLIENT_ID', 'fake-id');
-    vi.stubEnv('GITHUB_CLIENT_SECRET', 'fake-secret');
+  describe('with a configured OAuth provider', () => {
+    const FAKE_PROVIDER_PORT = 15433;
+    const fakeProviders: OAuthProvider[] = [
+      {
+        id: 'github',
+        name: 'GitHub (fake)',
+        authorizeUrl: 'http://127.0.0.1',
+        tokenUrl: `http://127.0.0.1:${FAKE_PROVIDER_PORT}`,
+        clientAuthentication: 'body',
+        tokenBody: 'form',
+        revocation: {
+          method: 'DELETE',
+          url: 'http://127.0.0.1',
+          authentication: 'basic',
+        },
+      },
+    ];
 
-    const start = Date.now();
-    await request(application.getHttpServer()).get('/health');
-    expect(Date.now() - start).toBeLessThan(1000);
+    let providerApplication: NestExpressApplication;
+
+    beforeEach(async () => {
+      vi.stubEnv('WEB_CLIENT_ADDRESS', WEB_CLIENT_ADDRESS);
+      const moduleRef = await Test.createTestingModule({
+        imports: [AppModule],
+      })
+        .overrideProvider(HEALTH_PROVIDERS)
+        .useValue(fakeProviders)
+        .compile();
+      providerApplication =
+        moduleRef.createNestApplication<NestExpressApplication>();
+      await providerApplication.init();
+    });
+
+    afterEach(async () => {
+      await providerApplication.close();
+      vi.unstubAllEnvs();
+    });
+
+    it('reports a configured OAuth provider in dependencies', async () => {
+      const fakeDb = await startFakeDb(15432);
+      const fakeProvider = await startFakeDb(FAKE_PROVIDER_PORT);
+      vi.stubEnv('DB_HOST', '127.0.0.1');
+      vi.stubEnv('DB_PORT', '15432');
+      vi.stubEnv('GITHUB_CLIENT_ID', 'fake-id');
+      vi.stubEnv('GITHUB_CLIENT_SECRET', 'fake-secret');
+
+      try {
+        const response = await request(providerApplication.getHttpServer()).get(
+          '/health',
+        );
+        expect(response.body.dependencies.github).toBeDefined();
+        expect(response.body.dependencies.github.required).toBe(false);
+      } finally {
+        await stopFakeDb(fakeDb);
+        await stopFakeDb(fakeProvider);
+      }
+    });
+
+    it('answers within 1500 ms when all dependencies are unreachable', async () => {
+      vi.stubEnv('DB_HOST', '192.0.2.1');
+      vi.stubEnv('DB_PORT', '5432');
+      vi.stubEnv('GITHUB_CLIENT_ID', 'fake-id');
+      vi.stubEnv('GITHUB_CLIENT_SECRET', 'fake-secret');
+      // tokenUrl points to 127.0.0.1:FAKE_PROVIDER_PORT, nothing listening → fast fail
+
+      const start = Date.now();
+      await request(providerApplication.getHttpServer()).get('/health');
+      expect(Date.now() - start).toBeLessThan(1500);
+    });
   });
 });

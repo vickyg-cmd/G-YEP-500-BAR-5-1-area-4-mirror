@@ -42,6 +42,7 @@ export class HookScheduler
   private checkTimer: NodeJS.Timeout | undefined;
   private isChecking = false;
   private lastTickAt: Date | undefined;
+  private lastCompletedTickAt: Date | undefined;
 
   constructor(
     @Inject(WORKFLOWS_REPOSITORY)
@@ -70,8 +71,18 @@ export class HookScheduler
     this.checkTimer = undefined;
   }
 
-  getStatus(): { running: boolean; lastTickAt: Date | undefined } {
-    return { running: this.checkTimer !== undefined, lastTickAt: this.lastTickAt };
+  getStatus(): {
+    running: boolean;
+    lastTickAt: Date | undefined;
+    lastCompletedTickAt: Date | undefined;
+    checkIntervalInSeconds: number;
+  } {
+    return {
+      running: this.checkTimer !== undefined,
+      lastTickAt: this.lastTickAt,
+      lastCompletedTickAt: this.lastCompletedTickAt,
+      checkIntervalInSeconds: this.settings.checkIntervalInSeconds,
+    };
   }
 
   async checkAllWorkflows(now: Date): Promise<void> {
@@ -90,6 +101,7 @@ export class HookScheduler
       );
     } finally {
       this.isChecking = false;
+      this.lastCompletedTickAt = new Date();
     }
   }
 

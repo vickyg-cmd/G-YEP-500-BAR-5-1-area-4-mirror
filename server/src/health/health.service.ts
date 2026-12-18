@@ -1,7 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import * as net from 'node:net';
 import { HookScheduler } from '../hooks/hook-scheduler.js';
-import { OAUTH_PROVIDERS } from '../oauth/oauth-providers.js';
+import type { OAuthProvider } from '../oauth/oauth-providers.js';
+
+export const HEALTH_PROVIDERS = Symbol('HealthProviders');
 
 export interface DependencyStatus {
   status: 'up' | 'down';
@@ -14,6 +16,7 @@ export interface HealthStatus {
 }
 
 const TIMEOUT_MS = 900;
+const STALE_TICKS = 3;
 
 function checkTcp(host: string, port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -38,13 +41,16 @@ function checkTcpFromUrl(urlString: string): Promise<boolean> {
 
 @Injectable()
 export class HealthService {
-  constructor(private readonly scheduler: HookScheduler) {}
+  constructor(
+    private readonly scheduler: HookScheduler,
+    @Inject(HEALTH_PROVIDERS) private readonly allProviders: OAuthProvider[],
+  ) {}
 
   async check(): Promise<HealthStatus> {
     const dbHost = process.env.DB_HOST ?? 'localhost';
     const dbPort = Number(process.env.DB_PORT ?? 5432);
 
-    const configuredProviders = OAUTH_PROVIDERS.filter((p) => {
+    const configuredProviders = this.allProviders.filter((p) => {
       const prefix = p.id.toUpperCase();
       return (
         process.env[`${prefix}_CLIENT_ID`] &&
@@ -54,7 +60,7 @@ export class HealthService {
 
     const checks: Promise<boolean>[] = [
       checkTcp(dbHost, dbPort),
-      ...configuredProviders.map((p) => checkTcpFromUrl(p.authorizeUrl)),
+      ...configuredProviders.map((p) => checkTcpFromUrl(p.tokenUrl)),
     ];
 
     const results = await Promise.all(checks);
@@ -70,8 +76,17 @@ export class HealthService {
       };
     }
 
-    const { running } = this.scheduler.getStatus();
-    dependencies.hook_runner = { status: running ? 'up' : 'down', required: false };
+    const { running, lastCompletedTickAt, checkIntervalInSeconds } =
+      this.scheduler.getStatus();
+    const staleLimitMs = STALE_TICKS * checkIntervalInSeconds * 1000;
+    const hookRunnerUp =
+      running &&
+      (lastCompletedTickAt === undefined ||
+        Date.now() - lastCompletedTickAt.getTime() < staleLimitMs);
+    dependencies.hook_runner = {
+      status: hookRunnerUp ? 'up' : 'down',
+      required: false,
+    };
 
     const allRequiredUp = Object.values(dependencies)
       .filter((d) => d.required)
